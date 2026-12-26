@@ -222,6 +222,18 @@ Turning this extension off ends the terminal and what runs in it, and so does
 logging out. Locking the screen does not, and neither does turning another
 extension off or updating it.
 
+A program that the kernel kills for running out of memory ends its own tab
+and leaves the others. Ghostty gives each tab and split a systemd scope for
+that, and the extension asks for it with `--linux-cgroup=always`, because
+Ghostty's default keeps it for a single instance, which the quick terminal is
+not. With the scopes, `linux-cgroup-memory-limit` and
+`linux-cgroup-processes-limit` in your Ghostty config, which do nothing
+without them, take effect for each tab. Where systemd does not grant a scope,
+the program in a tab starts about 0.2 s later and the tab stays with the
+others. If you have `linux-cgroup-hard-fail` on, the program does not start at
+all. To turn the scopes off, add `--linux-cgroup=never` to the extra
+arguments.
+
 If Ghostty cannot start, or closes before its window opens, a notification
 titled "Ghostty did not start" says so. The reason is in the system log:
 

@@ -131,6 +131,25 @@ grep -q "^app-gnome-.*\.scope $pid\$" "$sandbox/scopes" \
   || fail "no scope was asked for $pid: $(cat "$sandbox/scopes" 2>/dev/null)"
 step 'the terminal gets a scope of its own'
 
+# The extension starts Ghostty asking for a scope per tab, so that a program
+# killed for memory takes its own tab and leaves the others. The stand-in
+# only writes the request down. What systemd does with it was measured by
+# hand and is in decision record 0013.
+tab_scoped() {
+  local tab
+  while read -r tab; do
+    [[ "$(ps -o ppid= -p "$tab" 2>/dev/null | tr -d ' ')" == "$1" ]] && return 0
+  done < <(sed -n -E 's/^app-ghostty-surface-transient-([0-9]+)\.scope \1$/\1/p' "$sandbox/scopes" 2>/dev/null)
+  return 1
+}
+for _ in $(seq 20); do
+  tab_scoped "$pid" && break
+  sleep 0.25
+done
+tab_scoped "$pid" \
+  || fail "no scope was asked for the program in the terminal: $(cat "$sandbox/scopes" 2>/dev/null)"
+step 'the program in it gets a scope of its own too'
+
 # The shell disables whatever was enabled after the extension being turned
 # off, and enables it again.
 child=$(pgrep -P "$pid" | head -1)

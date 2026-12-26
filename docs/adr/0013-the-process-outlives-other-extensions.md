@@ -38,6 +38,13 @@ After spawning Ghostty the extension asks systemd for a scope with
 applications it launches. Where that fails, on a system without systemd for
 instance, the terminal stays where it was and a warning is logged.
 
+Ghostty is started with `--linux-cgroup=always`, which has it ask systemd for
+a scope for the program in each tab and split. Ghostty does that by default
+only when it runs as a single instance, and the extension starts it with
+single instance off. The flag is on the command line and not in the pinned
+config so that it can be undone: `--linux-cgroup=never` in the extra
+arguments comes later and wins.
+
 ## Alternatives
 
 **Always keep the process and end it a little later.** A timer that outlives
@@ -47,6 +54,22 @@ after being turned off.
 **Launch through `systemd-run --scope`.** It puts a second program between the
 shell and Ghostty, and makes systemd a requirement.
 
+**Give the scope `OOMPolicy=continue` and keep the tabs in it.** Measured, the
+other tabs survive a program the kernel kills.
+`GnomeDesktop.start_systemd_scope` takes no properties, so the extension would
+have to call `StartTransientUnit` itself, and the tabs would still be one
+cgroup to `systemd-oomd`, which kills every process in the cgroup it picks.
+
+**Set `linux-cgroup` in the pinned config.** Nothing the user wrote could undo
+it then. The pinned file is for what the drop-down cannot lose, and this is a
+default that somebody may have a reason to turn off.
+
+**Leave the flag out when the user's config sets `linux-cgroup`.** It is the
+only way to honour the user's main config, which the flag overrides. The
+extension reads that config in the background and would have to have it
+before the first launch. A user who wants the scopes off has the extra
+arguments.
+
 ## Consequences
 
 - The kept process relies on the state the shell sets, which is not a
@@ -55,10 +78,18 @@ shell and Ghostty, and makes systemd a requirement.
 - Between spawning and the move, Ghostty is in the shell's unit. The programs
   in the terminal start later and are born in the scope if the move is done by
   then.
-
-- The scope has systemd's default `OOMPolicy`, `stop`, so a program killed for
-  memory in one tab can still end the other tabs. The session is out of its
-  reach, which is what this decision is about.
+- The scope of the process keeps systemd's default `OOMPolicy`, `stop`. The
+  programs in the tabs are no longer in it, so one killed for memory ends its
+  own tab and leaves the others and Ghostty alone.
+- Where systemd does not grant a scope, Ghostty logs an error and a warning,
+  the tab stays in the scope of the process, and its program starts about
+  0.2 s later, after waiting for the scope.
+- `linux-cgroup-memory-limit` and `linux-cgroup-processes-limit` in the user's
+  Ghostty config, which do nothing without the scopes, take effect for each
+  tab.
+- `linux-cgroup-hard-fail` takes effect too. Somebody who has it on and no
+  systemd to ask gets a tab whose program never starts, where before the
+  setting did nothing.
 - A launch passed through before Ghostty has started has no process to keep. It
   is started over by the `enable()` that follows.
 
@@ -67,5 +98,40 @@ shell and Ghostty, and makes systemd a requirement.
 `test/headless/process.sh` disables another extension with the terminal open
 and hidden and checks the process and its shell are the same, and that
 disabling this extension still ends them. A stand-in for systemd records the
-scope and the pid it was asked to hold. The effect of the scope under memory
-pressure has not been measured.
+scope and the pid it was asked to hold, for the terminal and for the program
+in it.
+
+What systemd does with those scopes was measured by hand, on systemd 263 with
+Ghostty 1.3.1 and 1.4.0 and a headless compositor: two tabs, a `MemoryMax`
+set on a scope with `systemctl`, and a program in the second tab that
+allocates past it. With both tabs in the scope of the process and the limit on
+that scope, the kernel killed the program and systemd stopped the scope, which
+ended the first tab and Ghostty. With a scope per tab and the limit on the
+second tab's, the program was killed and the first tab and Ghostty kept
+running.
+
+Ghostty's reference says the scopes make starting up slower by a hundred
+milliseconds or so, and gives that as the reason for its default. Seven runs
+each way under systemd did not show it: the time from starting Ghostty to a
+command running in the first tab had a median of 537 ms with the scopes and
+548 ms without.
+
+Who wins was measured the same way, on both versions. The flag wins over
+`linux-cgroup = never` in the user's config, a file that config imports wins
+over the flag, and a `--linux-cgroup=never` later on the command line wins
+over the flag too.
+
+With no systemd on the session bus, both versions logged
+`creating transient cgroup scope failed` and
+`unable to create transient systemd scope` and started the tab all the same.
+Its first command took a median of 193 ms longer to run on 1.4.0 and 209 ms
+longer on 1.3.1, over five runs each way. Ghostty's `pre_exec.zig` has the
+program wait up to 250 ms to find itself in the scope. With
+`linux-cgroup-hard-fail = true` in the config as well, the command never ran,
+three times out of three on each version, and it ran every time with
+`--linux-cgroup=never` after the flag.
+
+systemd reported the scope of a tab with `MemoryHigh` and `TasksMax` taken
+from `linux-cgroup-memory-limit` and `linux-cgroup-processes-limit`, and with
+`ManagedOOMMemoryPressure=kill`, on both versions. `systemd-oomd` was not
+running, so what it does with a scope per tab was not measured.

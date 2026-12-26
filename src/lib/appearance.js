@@ -95,7 +95,7 @@ export function chromeCss({windowControls = true, mainMenu = true} = {}) {
         blocks.push(MAIN_MENU_CSS);
     if (blocks.length === 0)
         return '';
-    return `/* Written by the Ghostty quick terminal extension. */\n${blocks.join('\n')}\n`;
+    return `/* Written by Droptty. */\n${blocks.join('\n')}\n`;
 }
 
 // Ghostty reads its config one line at a time, so a value carrying a
@@ -142,9 +142,9 @@ export function appearanceConfig({
     shellPath = '', keybinds = {}, ghosttyKeybinds = [],
 } = {}) {
     const lines = [
-        '# Written by the Ghostty quick terminal extension on every change.',
+        '# Written by Droptty on every change.',
         '# Edits here are lost: these are the appearance settings in its',
-        '# preferences, and your own quick-terminal.conf overrides them.',
+        '# preferences, and your own droptty.conf overrides them.',
     ];
     // Hidden is about whether the bar shows at all, which is a different
     // Ghostty setting from where it sits, and `config` writes neither so
@@ -203,7 +203,7 @@ export function appearanceConfig({
         lines.push(`command = direct:${shellPath}`);
     // Ghostty binds 74 keys out of the box and the tab overview is not one of
     // them, so a drop-down with tabs has no way to show them: there is no
-    // title bar to click. This file is only read by the quick terminal, so
+    // title bar to click. This file is only read by the drop-down terminal, so
     // none of these keybinds reach the Ghostty windows that do have one.
     lines.push(...keybindLines(keybinds, ghosttyKeybinds, tabOverview));
     return `${lines.join('\n')}\n`;

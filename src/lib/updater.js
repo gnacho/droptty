@@ -15,7 +15,7 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 
 import {checkDelay, isNewer, readRelease, supportsShell} from './releases.js';
 
-const REPOSITORY = 'gnacho/gnome-extension-ghostty-quick-terminal';
+const REPOSITORY = 'gnacho/droptty';
 const RELEASE_PAGE = `https://github.com/${REPOSITORY}/releases/latest`;
 
 // After a check that failed, for want of a network as a rule.
@@ -30,7 +30,7 @@ export class Updater {
         this._version = version;
         this._latest = `https://api.github.com/repos/${REPOSITORY}/releases/latest`;
         this._downloads = `https://github.com/${REPOSITORY}/releases/download/`;
-        this._session = new Soup.Session({user_agent: 'ghostty-quick-terminal', timeout: 30});
+        this._session = new Soup.Session({user_agent: 'droptty', timeout: 30});
         this._cancellable = new Gio.Cancellable();
         this._notification = null;
         this._destroyId = 0;
@@ -92,7 +92,7 @@ export class Updater {
     _ask() {
         const asked = () => this._settings.set_boolean('update-check-asked', true);
         this._notify({
-            title: _('Check for new versions of the quick terminal?'),
+            title: _('Check for new versions of the drop-down terminal?'),
             body: _('Once a day it can ask GitHub for the latest release. Nothing is installed without asking.'),
             actions: [
                 [_('Check daily'), () => this._settings.set_boolean('update-check', true)],
@@ -138,7 +138,7 @@ export class Updater {
         if (!isNewer(release.version, this._version)) {
             if (manual) {
                 this._notify({
-                    title: _('The quick terminal is up to date'),
+                    title: _('The drop-down terminal is up to date'),
                     body: _('Version %s').replace('%s', this._version),
                 });
             }
@@ -157,7 +157,7 @@ export class Updater {
         if (installs)
             actions.unshift([_('Update'), () => this._update(release).catch(logError)]);
         this._notify({
-            title: _('Version %s of the quick terminal is out').replace('%s', release.version),
+            title: _('Version %s of the drop-down terminal is out').replace('%s', release.version),
             body: (installs
                 ? _('You have version %s. The new one loads the next time you log in.')
                 : _('You have version %s.')).replace('%s', this._version),
@@ -183,7 +183,7 @@ export class Updater {
             // On the same disk as its destination, so it can be moved there
             // in one step.
             work = Gio.File.new_for_path(GLib.build_filenamev(
-                [global.userdatadir, `ghostty-quick-terminal-${GLib.uuid_string_random()}`]));
+                [global.userdatadir, `droptty-${GLib.uuid_string_random()}`]));
             GLib.mkdir_with_parents(work.get_path(), 0o700);
             const zip = work.get_child('update.zip');
             zip.replace_contents(bytes.get_data(), null, false, Gio.FileCreateFlags.PRIVATE, null);
@@ -195,7 +195,7 @@ export class Updater {
                 return;
             console.warn(`${this._uuid}: could not update: ${e.message}`);
             this._notify({
-                title: _('The quick terminal was not updated'),
+                title: _('The drop-down terminal was not updated'),
                 body: e.message,
                 actions: [[_('Open the download page'), () => this._openPage()]],
             });

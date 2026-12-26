@@ -26,7 +26,8 @@ covered by unit tests run with `gjs`.
 | `lib/releases.js` | Reading GitHub's answer about the latest release, comparing versions and timing the check. Pure. |
 | `lib/updater.js` | The daily check, its notifications, and leaving an accepted update for GNOME to install |
 | `lib/scope.js` | Moving Ghostty out of the shell's systemd unit into a scope of its own |
-| `lib/shortcuts.js` | The names of the shell's shortcuts, and carrying over what was set under the old ones. Pure. |
+| `lib/oldSettings.js` | Copying over, once, what 0.2.5 saved under the schema it had. Pure. |
+| `lib/shortcuts.js` | The names of the shell's shortcuts. Pure. |
 | `lib/shellWrapper.js` | The script that keeps the tab menu's environment variable from the shell Ghostty runs. Pure. |
 | `lib/tabMenu.js` | Inserting the window actions into the interface file Ghostty builds its tab menu from, and the value the resource overlay takes. Pure. |
 | `lib/terminal.js` | The window state machine: adopt, place, resize, show, hide, toggle, autohide |
@@ -36,7 +37,7 @@ covered by unit tests run with `gjs`.
 | `lib/desktopShortcuts.js` | Reading the shortcuts GNOME and the settings panel have bound, out of the GSettings schemas. Gio and Gtk only, so it also runs outside the shell. |
 | `prefs.js` | The preferences window |
 | `schemas/` | The GSettings schema |
-| `quick-terminal.conf` | Ghostty keys pinned for the drop-down, passed with `--config-file` |
+| `droptty.conf` | Ghostty keys pinned for the drop-down, passed with `--config-file` |
 
 ## Verification
 

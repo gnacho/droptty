@@ -11,9 +11,9 @@ import {parseKeybinds} from './keybinds.js';
 // function that is called on every config reload.
 Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
 
-// Application id of the quick terminal. Distinct from Ghostty's default so
+// Application id of the drop-down terminal. Distinct from Ghostty's default so
 // the window never joins the user's regular Ghostty instance.
-export const APP_ID = 'is.abn.GhosttyQuickTerminal';
+export const APP_ID = 'io.github.gnacho.Droptty';
 
 const DEBOUNCE_MS = 500;
 const TOOL_TIMEOUT_MS = 2000;
@@ -22,7 +22,7 @@ const now = () => GLib.get_monotonic_time() / 1000;
 
 // Ghostty applies config-file imports after command line flags, so the
 // keys a drop-down must not lose live in a file passed as one.
-export const OVERRIDES_FILE = 'quick-terminal.conf';
+export const OVERRIDES_FILE = 'droptty.conf';
 
 // Config files are read in the order they are given, so the pinned file
 // comes last and the appearance written by the extension before it. The `?`

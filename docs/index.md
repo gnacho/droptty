@@ -1,10 +1,10 @@
 ---
 okf_version: "0.2"
-title: Ghostty Quick Terminal for GNOME Shell
-description: Documentation bundle for the Ghostty quick terminal GNOME Shell extension.
+title: Droptty
+description: Documentation bundle for Droptty.
 ---
 
-# Ghostty Quick Terminal for GNOME Shell
+# Droptty
 
 - [Overview](overview.md): what the extension is and why it exists.
 - [Design](design/index.md): approach, terminology and conventions.

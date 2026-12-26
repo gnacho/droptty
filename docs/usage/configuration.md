@@ -34,7 +34,7 @@ the extension's binding.
 
 ## In the extension
 
-Open the preferences with `gnome-extensions prefs ghostty-quick-terminal@gnacho.github.io`
+Open the preferences with `gnome-extensions prefs droptty@gnacho.github.io`
 or from the Extensions app.
 
 The settings are spread over four pages. While the terminal is on screen the
@@ -75,7 +75,7 @@ it, so a change can be watched as it is made even with autohide on.
 
 | Setting | Default | Effect |
 |---------|---------|--------|
-| Theme | from the Ghostty config | A Ghostty theme for the quick terminal only, picked from a searchable list of every theme Ghostty ships, 819 of them here. The ones Ghostty signs itself come first, then a short group of widely used ones, and the rest stays alphabetical. A list is offered rather than a name to type because Ghostty ignores a theme it does not know without saying so, which made a typo look like a setting that did nothing |
+| Theme | from the Ghostty config | A Ghostty theme for the drop-down terminal only, picked from a searchable list of every theme Ghostty ships, 819 of them here. The ones Ghostty signs itself come first, then a short group of widely used ones, and the rest stays alphabetical. A list is offered rather than a name to type because Ghostty ignores a theme it does not know without saying so, which made a typo look like a setting that did nothing |
 | Dark theme | from the Ghostty config | Filled in alongside the theme above, the two become Ghostty's `light:a,dark:b` and the terminal follows the system light and dark preference. Left empty, the theme above is used for both |
 | Window theme | From the Ghostty config | Which theme the window itself follows: the background colour, the system, or one of the two outright |
 | Background opacity | off, 0.95 | Makes the drop-down translucent without touching `background-opacity` in the Ghostty config. The slider runs from barely visible to opaque |
@@ -100,15 +100,14 @@ default, because editors, pagers and Ghostty's own search all use the key and
 none of them gets it while the switch is on.
 
 The rows after that, for tabs, going to a tab by number, splits and text, are
-the keybinds Ghostty itself
-answers to. They show what your Ghostty config gives each action until you
-change one. A combination is captured by pressing it and replaces the ones the
-action had, Backspace leaves the action with none, and the arrow at the end of
-the row puts back what it had. All of it is written to the config file only
-the quick terminal reads, so your other Ghostty windows keep their keys. A row
-names whatever already holds a combination, whether that is the shell, which
-hears it before the terminal does, or another Ghostty action, which gives it
-up.
+the keybinds Ghostty itself answers to. They show what your Ghostty config gives
+each action until you change one. A combination is captured by pressing it and
+replaces the ones the action had, Backspace leaves the action with none, and the
+arrow at the end of the row puts back what it had. All of it is written to the
+config file only the drop-down terminal reads, so your other Ghostty windows
+keep their keys. A row names whatever already holds a combination, whether that
+is the shell, which hears it before the terminal does, or another Ghostty
+action, which gives it up.
 
 Tab overview is `Ctrl+Shift+G`, one the extension brings: Ghostty leaves the
 overview unbound and draws its button in a title bar this window has not, so
@@ -175,14 +174,14 @@ Preferences, because none of them reaches the shell. Ghostty does have
 window running `gnome-extensions prefs`: the dialog opens, the command exits
 and Ghostty closes the window it ran in. A window does flash while that
 happens. The pinned config turns `wait-after-command` off so it cannot do
-otherwise, which costs that Ghostty setting inside the quick terminal and
+otherwise, which costs that Ghostty setting inside the drop-down terminal and
 buys a window that always goes away.
 
 The tab overview is in neither, because Ghostty does not publish an
 action for it, and it is not among Ghostty's 74 default keybinds either,
 while the button for it belongs to a title bar this window has not. So there
 was no way to it at all, which is why the extension writes one into the
-config file only the quick terminal reads:
+config file only the drop-down terminal reads:
 
 ```ini
 keybind = ctrl+shift+g=toggle_tab_overview
@@ -211,7 +210,7 @@ Ghostty window from your own config, which this file never touches.
 Tab bar, opacity and theme reach Ghostty in a config file the extension
 writes, and a change to any of them applies to the terminal that is already
 open: the file is rewritten and Ghostty is asked to read its configuration
-again. Your own `quick-terminal.conf` still overrides all three, since it is
+again. Your own `droptty.conf` still overrides all three, since it is
 loaded last. See the decision records on the
 [precedence](../adr/0009-appearance-overrides-on-the-command-line.md) and on
 the [file](../adr/0010-appearance-in-a-generated-config-file.md).
@@ -222,11 +221,11 @@ Turning this extension off ends the terminal and what runs in it, and so does
 logging out. Locking the screen does not, and neither does turning another
 extension off or updating it.
 
-A program that the kernel kills for running out of memory ends its own tab
-and leaves the others. Ghostty gives each tab and split a systemd scope for
-that, and the extension asks for it with `--linux-cgroup=always`, because
-Ghostty's default keeps it for a single instance, which the quick terminal is
-not. With the scopes, `linux-cgroup-memory-limit` and
+A program that the kernel kills for running out of memory ends its own tab and
+leaves the others. Ghostty gives each tab and split a systemd scope for that,
+and the extension asks for it with `--linux-cgroup=always`, because Ghostty's
+default keeps it for a single instance, which the drop-down terminal is not.
+With the scopes, `linux-cgroup-memory-limit` and
 `linux-cgroup-processes-limit` in your Ghostty config, which do nothing
 without them, take effect for each tab. Where systemd does not grant a scope,
 the program in a tab starts about 0.2 s later and the tab stays with the
@@ -248,8 +247,8 @@ and other keybinding tools:
 
 ```sh
 gdbus call --session --dest org.gnome.Shell \
-  --object-path /org/gnome/Shell/Extensions/GhosttyQuickTerminal \
-  --method is.abn.GhosttyQuickTerminal.Toggle
+  --object-path /org/gnome/Shell/Extensions/Droptty \
+  --method io.github.gnacho.Droptty.Toggle
 ```
 
 `Show`, `Hide` and `ReloadConfig` are available the same way.

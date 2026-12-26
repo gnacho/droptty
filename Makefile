@@ -1,11 +1,13 @@
 .DEFAULT_GOAL := help
 
-UUID   := ghostty-quick-terminal@gnacho.github.io
-SCHEMA := src/schemas/org.gnome.shell.extensions.ghostty-quick-terminal.gschema.xml
+UUID   := droptty@gnacho.github.io
+SCHEMA := src/schemas/org.gnome.shell.extensions.droptty.gschema.xml
+# What 0.2.5 saved is read from its own schema.
+OLD_SCHEMA := src/schemas/org.gnome.shell.extensions.ghostty-quick-terminal.gschema.xml
 ZIP    := dist/$(UUID).shell-extension.zip
 JS     := $(shell find src tests -name '*.js')
 PO     := $(wildcard po/*.po)
-POT    := po/ghostty-quick-terminal.pot
+POT    := po/droptty.pot
 
 ESLINT := node_modules/.bin/eslint
 
@@ -20,9 +22,9 @@ setup: ## Install git hooks and generate tool shims
 
 build: $(ZIP) ## Pack the extension into dist/
 
-$(ZIP): $(JS) src/metadata.json src/quick-terminal.conf $(SCHEMA) $(PO)
+$(ZIP): $(JS) src/metadata.json src/droptty.conf $(SCHEMA) $(OLD_SCHEMA) $(PO)
 	@mkdir -p dist
-	gnome-extensions pack --force --out-dir=dist --extra-source=lib --extra-source=quick-terminal.conf --schema=schemas/$(notdir $(SCHEMA)) --podir=../po src
+	gnome-extensions pack --force --out-dir=dist --extra-source=lib --extra-source=droptty.conf --schema=schemas/$(notdir $(SCHEMA)) --schema=schemas/$(notdir $(OLD_SCHEMA)) --podir=../po src
 
 install: build ## Install the packed extension for the current user
 	gnome-extensions install --force $(ZIP)
@@ -87,8 +89,8 @@ release/check: ## Check that TAG matches version-name in metadata.json
 # translate and quietly answers in English.
 po: ## Update the translation template and catalogues from the sources
 	@xgettext --from-code=UTF-8 --language=JavaScript --keyword=_ --keyword=N_ --keyword=translate \
-	  --package-name='Ghostty Quick Terminal' --copyright-holder='' \
-	  --msgid-bugs-address='https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/issues' \
+	  --package-name='Droptty' --copyright-holder='' \
+	  --msgid-bugs-address='https://github.com/gnacho/droptty/issues' \
 	  --add-comments=Translators --sort-by-file -o po/.full.pot \
 	  $(shell find src -name '*.js' | sort)
 	@sed '1,/^$$/d' po/.full.pot > po/.body.pot && rm -f po/.full.pot

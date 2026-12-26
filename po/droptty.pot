@@ -1,19 +1,19 @@
-# Translations for the Ghostty Quick Terminal GNOME extension.
+# Translations for the Droptty GNOME extension.
 # This file is distributed under the same licence as the extension.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Ghostty Quick Terminal\n"
-"Report-Msgid-Bugs-To: https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/issues\n"
+"Project-Id-Version: Droptty\n"
+"Report-Msgid-Bugs-To: https://github.com/gnacho/droptty/issues\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/extension.js:74
+#: src/extension.js:75
 msgid "Ghostty did not start"
 msgstr ""
 
-#: src/extension.js:75
+#: src/extension.js:76
 msgid "It closed before its window opened. The system log says why."
 msgstr ""
 
@@ -196,7 +196,7 @@ msgid ""
 msgstr ""
 
 #: src/lib/updater.js:87
-msgid "Check for new versions of the quick terminal?"
+msgid "Check for new versions of the drop-down terminal?"
 msgstr ""
 
 #: src/lib/updater.js:88
@@ -218,7 +218,7 @@ msgid "Could not check for new versions"
 msgstr ""
 
 #: src/lib/updater.js:133
-msgid "The quick terminal is up to date"
+msgid "The drop-down terminal is up to date"
 msgstr ""
 
 #: src/lib/updater.js:134 src/prefs.js:103
@@ -236,7 +236,7 @@ msgstr ""
 
 #: src/lib/updater.js:152
 #, javascript-format
-msgid "Version %s of the quick terminal is out"
+msgid "Version %s of the drop-down terminal is out"
 msgstr ""
 
 #: src/lib/updater.js:154
@@ -254,7 +254,7 @@ msgid "The download does not match its checksum."
 msgstr ""
 
 #: src/lib/updater.js:190
-msgid "The quick terminal was not updated"
+msgid "The drop-down terminal was not updated"
 msgstr ""
 
 #: src/lib/updater.js:192
@@ -345,7 +345,7 @@ msgid ""
 msgstr ""
 
 #: src/prefs.js:136
-msgid "Shows, focuses or hides the quick terminal"
+msgid "Shows, focuses or hides the drop-down terminal"
 msgstr ""
 
 #: src/prefs.js:137
@@ -633,7 +633,7 @@ msgstr ""
 
 #: src/prefs.js:412
 msgid ""
-"Applies to the quick terminal only, and to the one already open. Your "
+"Applies to the drop-down terminal only, and to the one already open. Your "
 "Ghostty config keeps everything left untouched here."
 msgstr ""
 
@@ -753,9 +753,9 @@ msgstr ""
 
 #: src/prefs.js:487
 msgid ""
-"From here on it is Ghostty that answers, and only inside the quick terminal. "
-"The combinations shown are the ones in your Ghostty config until you change "
-"them."
+"From here on it is Ghostty that answers, and only inside the drop-down "
+"terminal. The combinations shown are the ones in your Ghostty config until "
+"you change them."
 msgstr ""
 
 #: src/prefs.js:492 src/prefs.js:585

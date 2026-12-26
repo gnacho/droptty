@@ -15,7 +15,7 @@ export function shellWrapper(command) {
         return null;
     return {
         name: path.slice(path.lastIndexOf('/') + 1),
-        script: `#!/bin/sh\n# Written by the Ghostty quick terminal extension.\nunset G_RESOURCE_OVERLAYS\nexec ${path} "$@"\n`,
+        script: `#!/bin/sh\n# Written by Droptty.\nunset G_RESOURCE_OVERLAYS\nexec ${path} "$@"\n`,
     };
 }
 

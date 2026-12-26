@@ -21,7 +21,7 @@ import {conflictMessage, findConflict, humanizeKey, shortcutKeyAction} from './l
 
 const GHOSTTY_REFERENCE = 'https://ghostty.org/docs/config/reference#quick-terminal-position';
 
-const SHELL_OBJECT = '/org/gnome/Shell/Extensions/GhosttyQuickTerminal';
+const SHELL_OBJECT = '/org/gnome/Shell/Extensions/Droptty';
 
 const SHORTCUT_KEYS = [
     Shortcuts.TOGGLE, Shortcuts.TOGGLE_MAXIMIZE, Shortcuts.SIZE_INC, Shortcuts.SIZE_DEC,
@@ -66,7 +66,7 @@ function acceleratorLabel(accelerator) {
 
 const POSITIONS_WITH_CONFIG = ['config', ...POSITIONS];
 
-export default class GhosttyQuickTerminalPreferences extends ExtensionPreferences {
+export default class DropttyPreferences extends ExtensionPreferences {
     fillPreferencesWindow(window) {
         const settings = this.getSettings();
         window.add(this._page('terminal', _('Terminal'), 'utilities-terminal-symbolic', [
@@ -113,7 +113,7 @@ export default class GhosttyQuickTerminalPreferences extends ExtensionPreference
         now.add_suffix(new Gtk.Image({icon_name: 'view-refresh-symbolic', valign: Gtk.Align.CENTER}));
         // The answer is a notification, since the shell is what checks.
         now.connect('activated', () => {
-            Gio.DBus.session.call('org.gnome.Shell', SHELL_OBJECT, 'is.abn.GhosttyQuickTerminal',
+            Gio.DBus.session.call('org.gnome.Shell', SHELL_OBJECT, 'io.github.gnacho.Droptty',
                 'CheckForUpdates', null, null, Gio.DBusCallFlags.NO_AUTO_START, -1, null,
                 (connection, result) => {
                     try {
@@ -133,7 +133,7 @@ export default class GhosttyQuickTerminalPreferences extends ExtensionPreference
             description: _('A shortcut set here is taken by the shell, so pick combinations no application needs and that GNOME does not already use.'),
         });
         for (const [key, subtitle] of [
-            [Shortcuts.TOGGLE, _('Shows, focuses or hides the quick terminal')],
+            [Shortcuts.TOGGLE, _('Shows, focuses or hides the drop-down terminal')],
             [Shortcuts.TOGGLE_MAXIMIZE, _('Fills the work area and puts it back, size and span kept')],
         ])
             group.add(this._shortcutRow(window, settings, key, shortcutTitle(key), subtitle));
@@ -409,7 +409,7 @@ export default class GhosttyQuickTerminalPreferences extends ExtensionPreference
     _coloursGroup(settings) {
         const group = new Adw.PreferencesGroup({
             title: _('Colours'),
-            description: _('Applies to the quick terminal only, and to the one already open. Your Ghostty config keeps everything left untouched here.'),
+            description: _('Applies to the drop-down terminal only, and to the one already open. Your Ghostty config keeps everything left untouched here.'),
         });
         const themes = this._themeList(settings);
         group.add(this._themeRow(settings, 'theme', _('Theme'),
@@ -484,7 +484,7 @@ export default class GhosttyQuickTerminalPreferences extends ExtensionPreference
         const groups = KEYBIND_GROUPS.map(({key, title, actions}) => {
             const group = new Adw.PreferencesGroup({title: _(title)});
             if (key === 'tabs')
-                group.description = _('From here on it is Ghostty that answers, and only inside the quick terminal. The combinations shown are the ones in your Ghostty config until you change them.');
+                group.description = _('From here on it is Ghostty that answers, and only inside the drop-down terminal. The combinations shown are the ones in your Ghostty config until you change them.');
 
             for (const {action, title: name} of actions)
                 rows.push(this._keybindRow(window, settings, binds, this._keybindStore(settings, action), _(name)));
@@ -618,7 +618,7 @@ export default class GhosttyQuickTerminalPreferences extends ExtensionPreference
             const [, stdout] = proc.communicate_utf8(null, null);
             return proc.get_successful() ? stdout : '';
         } catch (error) {
-            console.debug(`ghostty-quick-terminal: no answer to ${args[0]}: ${error.message}`);
+            console.debug(`droptty: no answer to ${args[0]}: ${error.message}`);
             return '';
         }
     }

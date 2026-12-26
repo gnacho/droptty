@@ -37,7 +37,7 @@ tooling never ships in the extension.
 ## Translations
 
 Every string the preferences and the panel menu show goes through gettext,
-under the `ghostty-quick-terminal` domain declared in `metadata.json`. The
+under the `droptty` domain declared in `metadata.json`. The
 catalogues live in `po/`, and `gnome-extensions pack --podir` compiles them
 into the bundle, so there is no `.mo` file in the tree.
 

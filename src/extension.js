@@ -15,12 +15,13 @@ import {extendTabMenu, resourceOverlay} from './lib/tabMenu.js';
 import {DEFAULT_CONFIG, applyOverrides} from './lib/ghosttyConfig.js';
 import {PanelIcon} from './lib/panelIcon.js';
 import {PrefsWindow} from './lib/prefsWindow.js';
+import {OLD_SCHEMA, carryOver} from './lib/oldSettings.js';
 import {moveToScope} from './lib/scope.js';
 import * as Shortcuts from './lib/shortcuts.js';
 import {runsItsOwnCommand, shellWrapper} from './lib/shellWrapper.js';
 import {Updater} from './lib/updater.js';
 import {activateWindowAction} from './lib/windowActions.js';
-import {QuickTerminal} from './lib/terminal.js';
+import {DropDownTerminal} from './lib/terminal.js';
 
 // The shell disables extensions when the screen locks, and for a moment when
 // one enabled earlier is turned off. The Ghostty process, its visibility, the
@@ -51,10 +52,16 @@ const OVERRIDE_KEYS = ['position', 'autohide', 'animation', 'hide-animation', 's
 // for it.
 const APPEARANCE_COALESCE_MS = 120;
 
-export default class GhosttyQuickTerminalExtension extends Extension {
+export default class DropttyExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
-        Shortcuts.migrateShortcuts(this._settings);
+        // A courtesy, so a package without the old schema loses the copy and
+        // nothing else.
+        try {
+            carryOver(this._settings, () => this.getSettings(OLD_SCHEMA));
+        } catch (e) {
+            console.warn(`${this.uuid}: could not copy the settings of 0.2.5: ${e.message}`);
+        }
         this._bound = new Set();
         this._hideIdle = 0;
         this._cancellable = new Gio.Cancellable();
@@ -64,7 +71,7 @@ export default class GhosttyQuickTerminalExtension extends Extension {
         // Set before the terminal exists: adopting a parked one makes it
         // visible straight away, and the callback fires from in there.
         this._focusShortcuts = false;
-        this._terminal = new QuickTerminal({
+        this._terminal = new DropDownTerminal({
             settings: this._settings,
             launch: () => this._launch(),
             onVisibility: () => {
@@ -221,7 +228,7 @@ export default class GhosttyQuickTerminalExtension extends Extension {
         const display = (GLib.getenv('WAYLAND_DISPLAY') ?? 'display').replaceAll('/', '-');
         return GLib.build_filenamev([
             GLib.get_user_runtime_dir(),
-            'ghostty-quick-terminal',
+            'droptty',
             `appearance-${display}.conf`,
         ]);
     }

@@ -60,7 +60,7 @@ export const KEYBIND_GROUPS = [
 
 const ACTIONS = KEYBIND_GROUPS.flatMap(group => group.actions.map(({action}) => action));
 
-// `quick-terminal.conf` is read last and unbinds these, for reasons written
+// `droptty.conf` is read last and unbinds these, for reasons written
 // there, so a keybind on one of them would never answer.
 export const RESERVED_TRIGGERS = ['ctrl+enter', 'ctrl+shift+n'];
 

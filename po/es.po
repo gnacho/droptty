@@ -1,22 +1,21 @@
-# Spanish translation for the Ghostty Quick Terminal GNOME extension.
+# Spanish translation for the Droptty GNOME extension.
 # This file is distributed under the same licence as the extension.
 #
 msgid ""
 msgstr ""
-"Project-Id-Version: Ghostty Quick Terminal\n"
-"Report-Msgid-Bugs-To: https://github.com/gnacho/gnome-extension-ghostty-"
-"quick-terminal/issues\n"
+"Project-Id-Version: Droptty\n"
+"Report-Msgid-Bugs-To: https://github.com/gnacho/droptty/issues\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/extension.js:74
+#: src/extension.js:75
 msgid "Ghostty did not start"
 msgstr "Ghostty no ha arrancado"
 
-#: src/extension.js:75
+#: src/extension.js:76
 msgid "It closed before its window opened. The system log says why."
 msgstr ""
 "Se cerró antes de abrir su ventana. El motivo está en el registro del "
@@ -205,8 +204,8 @@ msgstr ""
 "deja de funcionar."
 
 #: src/lib/updater.js:87
-msgid "Check for new versions of the quick terminal?"
-msgstr "¿Buscar versiones nuevas del terminal rápido?"
+msgid "Check for new versions of the drop-down terminal?"
+msgstr "¿Buscar versiones nuevas del terminal desplegable?"
 
 #: src/lib/updater.js:88
 msgid ""
@@ -229,8 +228,8 @@ msgid "Could not check for new versions"
 msgstr "No se ha podido buscar versiones nuevas"
 
 #: src/lib/updater.js:133
-msgid "The quick terminal is up to date"
-msgstr "El terminal rápido está al día"
+msgid "The drop-down terminal is up to date"
+msgstr "El terminal desplegable está al día"
 
 #: src/lib/updater.js:134 src/prefs.js:103
 #, javascript-format
@@ -247,8 +246,8 @@ msgstr "Actualizar"
 
 #: src/lib/updater.js:152
 #, javascript-format
-msgid "Version %s of the quick terminal is out"
-msgstr "Ya está la versión %s del terminal rápido"
+msgid "Version %s of the drop-down terminal is out"
+msgstr "Ya está la versión %s del terminal desplegable"
 
 #: src/lib/updater.js:154
 #, javascript-format
@@ -266,8 +265,8 @@ msgid "The download does not match its checksum."
 msgstr "La descarga no coincide con su suma de comprobación."
 
 #: src/lib/updater.js:190
-msgid "The quick terminal was not updated"
-msgstr "El terminal rápido no se ha actualizado"
+msgid "The drop-down terminal was not updated"
+msgstr "El terminal desplegable no se ha actualizado"
 
 #: src/lib/updater.js:192
 msgid "Open the download page"
@@ -359,8 +358,8 @@ msgstr ""
 "que ninguna aplicación necesite y que GNOME no use ya."
 
 #: src/prefs.js:136
-msgid "Shows, focuses or hides the quick terminal"
-msgstr "Muestra, enfoca u oculta el terminal rápido"
+msgid "Shows, focuses or hides the drop-down terminal"
+msgstr "Muestra, enfoca u oculta el terminal desplegable"
 
 #: src/prefs.js:137
 msgid "Fills the work area and puts it back, size and span kept"
@@ -677,11 +676,11 @@ msgstr "Colores"
 
 #: src/prefs.js:412
 msgid ""
-"Applies to the quick terminal only, and to the one already open. Your "
+"Applies to the drop-down terminal only, and to the one already open. Your "
 "Ghostty config keeps everything left untouched here."
 msgstr ""
-"Se aplica solo al terminal rápido, también al que ya esté abierto. Lo que "
-"dejes sin tocar aquí lo sigue decidiendo tu configuración de Ghostty."
+"Se aplica solo al terminal desplegable, también al que ya esté abierto. Lo "
+"que dejes sin tocar aquí lo sigue decidiendo tu configuración de Ghostty."
 
 #: src/prefs.js:415
 msgid "Theme"
@@ -806,13 +805,13 @@ msgstr ""
 
 #: src/prefs.js:487
 msgid ""
-"From here on it is Ghostty that answers, and only inside the quick terminal. "
-"The combinations shown are the ones in your Ghostty config until you change "
-"them."
+"From here on it is Ghostty that answers, and only inside the drop-down "
+"terminal. The combinations shown are the ones in your Ghostty config until "
+"you change them."
 msgstr ""
-"De aquí en adelante responde Ghostty, y solo dentro del terminal rápido. Las "
-"combinaciones que ves son las de tu configuración de Ghostty hasta que las "
-"cambies."
+"De aquí en adelante responde Ghostty, y solo dentro del terminal "
+"desplegable. Las combinaciones que ves son las de tu configuración de "
+"Ghostty hasta que las cambies."
 
 #: src/prefs.js:492 src/prefs.js:585
 msgid "Tab overview"
@@ -930,22 +929,3 @@ msgstr "Cancelar"
 #: src/prefs.js:872
 msgid "Set anyway"
 msgstr "Asignar de todos modos"
-
-#~ msgid "Inside the terminal"
-#~ msgstr "Dentro del terminal"
-
-#~ msgid ""
-#~ "Ghostty binds no key to its tab overview, and a drop-down has no title "
-#~ "bar to click, so the extension adds this one to the config only the quick "
-#~ "terminal reads. Escape closes the overview: Ghostty answers its keybinds "
-#~ "on a terminal surface, and the overview is not one, so this combination "
-#~ "does not put it away again. Ghostty syntax, lower case, joined with plus "
-#~ "signs. Empty adds nothing."
-#~ msgstr ""
-#~ "Ghostty no asigna ninguna tecla a su vista de pestañas, y un desplegable "
-#~ "no tiene barra de título que pulsar, así que la extensión añade este "
-#~ "atajo a la configuración que solo lee el terminal rápido. La vista se "
-#~ "cierra con Escape: Ghostty atiende sus atajos sobre una superficie de "
-#~ "terminal, y la vista no lo es, así que esta combinación no la cierra. "
-#~ "Sintaxis de Ghostty, en minúsculas y unida con signos de más. Vacío no "
-#~ "añade nada."

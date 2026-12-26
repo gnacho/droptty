@@ -38,7 +38,7 @@ const N_ = text => text;
 // the command, taken as it is with no shell in between.
 //
 // What keeps that window from outliving the command is `wait-after-command`,
-// pinned off in `quick-terminal.conf`, which says why: with it on, measured,
+// pinned off in `droptty.conf`, which says why: with it on, measured,
 // the window stays, and a second window of this process has no decoration
 // and nothing that closes it.
 export function tabMenuSections(uuid, selectsClicked = true) {
@@ -89,7 +89,7 @@ const ANCHOR = '<menu id="tab_context_menu">';
 
 // Marks the file as ours, so a second pass over a file that already carries
 // the items leaves it alone rather than writing them twice.
-const MARK = '<!-- tab menu extended by the Ghostty quick terminal extension -->';
+const MARK = '<!-- tab menu extended by Droptty -->';
 
 function escapeXml(text) {
     return text

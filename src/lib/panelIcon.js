@@ -13,7 +13,7 @@ import {gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js'
 export const PanelIcon = GObject.registerClass(
 class PanelIconButton extends PanelMenu.Button {
     constructor({onToggle, onShow, onPreferences, onAbout, isVisible, hasWindow}) {
-        super(0.5, 'Ghostty Quick Terminal');
+        super(0.5, 'Droptty');
         // GNOME 51 opens a panel menu from a click gesture, and a gesture
         // claims the press before the actor is told about it, which left the
         // primary click opening the menu instead of the terminal. The

@@ -71,7 +71,7 @@ function unpatchWorkspaceAnimation() {
     originalShouldShowWindow = null;
 }
 
-export class QuickTerminal {
+export class DropDownTerminal {
     constructor({settings, launch, onVisibility = null, onFocus = null, onFailure = null, isCompanion = () => false}) {
         this._settings = settings;
         this._launch = launch;
@@ -340,7 +340,7 @@ export class QuickTerminal {
         if (!client) {
             this._setState('hidden');
             if (failure) {
-                console.warn(`Ghostty Quick Terminal: could not launch Ghostty: ${failure.message}`);
+                console.warn(`Droptty: could not launch Ghostty: ${failure.message}`);
                 this._onFailure?.(failure.message);
             }
             return;
@@ -574,7 +574,7 @@ export class QuickTerminal {
         this._client = null;
         if (this._state === 'launching') {
             this._setState('hidden');
-            console.warn('Ghostty Quick Terminal: Ghostty ended before its window opened');
+            console.warn('Droptty: Ghostty ended before its window opened');
             this._onFailure?.(null);
         }
     }
@@ -808,7 +808,7 @@ export class QuickTerminal {
                 this.hide();
         }).catch(e => {
             if (!(e instanceof GLib.Error && e.matches(Gio.IOErrorEnum, Gio.IOErrorEnum.CANCELLED)))
-                console.warn(`Ghostty Quick Terminal: focus check failed: ${e.message}`);
+                console.warn(`Droptty: focus check failed: ${e.message}`);
         });
     }
 

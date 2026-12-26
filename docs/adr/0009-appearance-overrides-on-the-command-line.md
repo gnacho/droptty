@@ -21,7 +21,7 @@ that has no title bar to draw tabs in. Setting those in the Ghostty config
 changes every Ghostty window, which is the opposite of what was asked.
 
 Ghostty loads the user's config first, then the command line, then files
-passed with `--config-file`. The pinned `quick-terminal.conf` is passed that
+passed with `--config-file`. The pinned `droptty.conf` is passed that
 way precisely so a drop-down cannot lose the keys it needs. Measured on
 Ghostty 1.4.0 with a `command` key set to a different value in each place:
 the command line beat the user config, and the file passed with
@@ -29,7 +29,7 @@ the command line beat the user config, and the file passed with
 
 ## Decision
 
-Three settings describe the quick terminal window only: `tab-bar`,
+Three settings describe the drop-down terminal window only: `tab-bar`,
 `opacity` behind `override-opacity`, and `theme`. They are turned into
 Ghostty flags by `lib/appearance.js` and placed before `--config-file`, so
 they override the user's config and the pinned file still wins over them.

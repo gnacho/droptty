@@ -48,7 +48,7 @@ settings. Wayland clients own their size, so after asking Mutter to move and
 resize the frame the extension keeps re-applying the geometry until the
 frame matches, then stops listening.
 
-Because the quick terminal runs without window decorations, `ResizeHandle`
+Because the drop-down terminal runs without window decorations, `ResizeHandle`
 places a thin reactive Clutter actor in `global.window_group` directly above
 the terminal actor along its open edge, using a primary-button pan gesture
 and stage grab to resize the frame live while pointer drags cross other
@@ -114,8 +114,8 @@ disables it for a moment when an extension enabled earlier is turned off, and
 then the process is kept with its window as it was, see
 [0013](../adr/0013-the-process-outlives-other-extensions.md). When the shell
 disables extensions because the screen locked, the process, its visibility and
-its window id are kept across the lock. A hidden terminal, or a visible one
-with `quick-terminal-autohide` enabled, stays hidden on lock and re-adopts as
-hidden on unlock, and keeping the window id makes unlock re-adopt the quick
-terminal rather than another window of the same Ghostty process, whether
-parked visible or hidden.
+its window id are kept across the lock. A hidden terminal, or a visible one with
+`quick-terminal-autohide` enabled, stays hidden on lock and re-adopts as hidden
+on unlock, and keeping the window id makes unlock re-adopt the drop-down
+terminal rather than another window of the same Ghostty process, whether parked
+visible or hidden.

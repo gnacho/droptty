@@ -52,7 +52,8 @@ handling so the terminal rides along the switch.
 
 Hook `WorkspaceGroup.prototype._shouldShowWindow` during extension
 initialisation and remove the hook on teardown. When the inspected window
-belongs to the quick terminal and the terminal is not visible, return `false`.
+belongs to the drop-down terminal and the terminal is not visible, return
+`false`.
 
 Completely remove `actor.set_clip(0, 0, 0, 0)` and `actor.remove_clip()`.
 Wrap actor operations in `_completeHide` and `destroy` defensively to handle

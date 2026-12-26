@@ -1,4 +1,4 @@
-// Invisible grab strip along the open edge of the quick terminal window.
+// Invisible grab strip along the open edge of the drop-down terminal window.
 // Lets the user drag-resize the drop-down even without window decorations.
 
 import Clutter from 'gi://Clutter';

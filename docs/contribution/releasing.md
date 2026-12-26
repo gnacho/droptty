@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Releasing
-description: How Release Please cuts a release from conventional commits, and how the package reaches GitHub and extensions.gnome.org.
+description: How Release Please cuts a release from conventional commits, and how the package reaches GitHub.
 status: draft
 ---
 
@@ -23,10 +23,8 @@ version or writes a changelog by hand.
    release with generated notes.
 4. The same workflow run then calls the release workflow: it checks out
    the tag, runs `make check`, verifies the tag against `version-name`,
-   packs the extension, attaches the zip to the GitHub release, and waits
-   for approval on the `extensions.gnome.org` environment before uploading
-   with the `gnome-extensions upload` command that ships with GNOME Shell
-   49 and later.
+   packs the extension and attaches the zip to the GitHub release. The fork
+   is not uploaded to extensions.gnome.org.
 
 Calling the release workflow from the Release Please run is deliberate. A
 tag created with the workflow token does not trigger other workflows, so
@@ -55,25 +53,5 @@ extension on its own. `make check` refuses a metadata file that carries one.
 
 ## One-time repository setup
 
-1. Create the `extensions.gnome.org` environment under Settings, then
-   Environments, and add yourself as a required reviewer. Every upload then
-   pauses for a manual approval.
-2. Add `EGO_USERNAME` and `EGO_PASSWORD` as secrets on that environment.
-   Use a dedicated account if you can; the password is used as is by the
-   upload command.
-3. Allow GitHub Actions to create pull requests, under Settings, Actions,
-   General, Workflow permissions. Release Please needs it.
-
-## After uploading
-
-Every version goes through manual review on extensions.gnome.org before it
-is listed. Watch the review page for feedback. Two things in this extension
-deserve an explanation to reviewers when asked:
-
-- The extension spawns a Ghostty process as a Wayland client. It is an
-  ordinary user process, not privileged, and it is ended on disable.
-- Across a screen lock the Ghostty client is kept in module scope so a
-  running terminal survives the lock. The guidelines want dynamic state
-  freed on disable; if a reviewer objects, the fallback is to drop the
-  client on every disable and re-adopt the window by its application id on
-  the next enable.
+Allow GitHub Actions to create pull requests, under Settings, Actions,
+General, Workflow permissions. Release Please needs it.

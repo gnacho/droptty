@@ -21,8 +21,7 @@ Read the output, do not trust the claim.
 ## Releasing
 
 Merge the release pull request Release Please keeps open. That creates
-the tag and the GitHub release, packs the extension, and waits for your
-approval before uploading to extensions.gnome.org. See
+the tag and the GitHub release, and attaches the packed extension to it. See
 [Releasing](releasing.md).
 
 ## Docs

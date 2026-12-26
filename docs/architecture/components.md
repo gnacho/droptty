@@ -23,13 +23,15 @@ covered by unit tests run with `gjs`.
 | `lib/prefsWindow.js` | Keeps the preferences above the terminal while it is on screen, known by their window and by the process behind it |
 | `lib/panelIcon.js` | The optional top bar button that toggles the terminal |
 | `lib/resizeHandle.js` | The invisible open-edge drag strip and pointer pan gesture for live resizing |
+| `lib/releases.js` | Reading GitHub's answer about the latest release, comparing versions and timing the check. Pure. |
+| `lib/updater.js` | The daily check, its notifications, and leaving an accepted update for GNOME to install |
 | `lib/scope.js` | Moving Ghostty out of the shell's systemd unit into a scope of its own |
 | `lib/shortcuts.js` | The names of the shell's shortcuts, and carrying over what was set under the old ones. Pure. |
 | `lib/shellWrapper.js` | The script that keeps the tab menu's environment variable from the shell Ghostty runs. Pure. |
 | `lib/tabMenu.js` | Inserting the window actions into the interface file Ghostty builds its tab menu from, and the value the resource overlay takes. Pure. |
 | `lib/terminal.js` | The window state machine: adopt, place, resize, show, hide, toggle, autohide |
 | `lib/wlclipboard.js` | Recognising `wl-copy` and `wl-paste` surfaces by title and process command line |
-| `lib/dbus.js` | The `Toggle`, `Show`, `Hide` and `ReloadConfig` D-Bus methods |
+| `lib/dbus.js` | The `Toggle`, `Show`, `Hide`, `ReloadConfig` and `CheckForUpdates` D-Bus methods |
 | `lib/shortcutConflicts.js` | Matching an accelerator against the actions that already answer to it, and the wording shown when one does. Pure. |
 | `lib/desktopShortcuts.js` | Reading the shortcuts GNOME and the settings panel have bound, out of the GSettings schemas. Gio and Gtk only, so it also runs outside the shell. |
 | `prefs.js` | The preferences window |

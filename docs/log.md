@@ -470,3 +470,5 @@ elsewhere.
   and added installing from a release to the installation page.
 - Added decision record 0014 on the extension id, and how to move to it on the
   installation page.
+- Added decision record 0015 on updates, and described them on the installation
+  page.

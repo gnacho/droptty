@@ -23,8 +23,8 @@ so Ghostty can stay a plain application.
 
 - Works on GNOME Shell with Mutter on Wayland.
 - Elegant: one keybinding, no surprises, animations that stay out of the way.
-- Low footprint: no polling, no timers left running, nothing blocking the
-  shell main loop.
+- Low footprint: no polling, no timers beyond an optional daily check for a new
+  version, nothing blocking the shell main loop.
 - Maintainable: small surface, settings through a schema, documented
   decisions.
 

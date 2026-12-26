@@ -21,6 +21,8 @@ import {conflictMessage, findConflict, humanizeKey, shortcutKeyAction} from './l
 
 const GHOSTTY_REFERENCE = 'https://ghostty.org/docs/config/reference#quick-terminal-position';
 
+const SHELL_OBJECT = '/org/gnome/Shell/Extensions/GhosttyQuickTerminal';
+
 const SHORTCUT_KEYS = [
     Shortcuts.TOGGLE, Shortcuts.TOGGLE_MAXIMIZE, Shortcuts.SIZE_INC, Shortcuts.SIZE_DEC,
     Shortcuts.OPACITY_INC, Shortcuts.OPACITY_DEC,
@@ -71,6 +73,7 @@ export default class GhosttyQuickTerminalPreferences extends ExtensionPreference
             this._placementGroup(settings),
             this._behaviourGroup(settings),
             this._ghosttyGroup(window, settings),
+            this._updateGroup(window, settings),
         ]));
         window.add(this._page('tabs', _('Tabs'), 'tab-new-symbolic', [
             this._tabBarGroup(settings),
@@ -92,6 +95,36 @@ export default class GhosttyQuickTerminalPreferences extends ExtensionPreference
         for (const group of groups)
             page.add(group);
         return page;
+    }
+
+    _updateGroup(window, settings) {
+        const group = new Adw.PreferencesGroup({
+            title: _('Updates'),
+            description: _('Version %s').replace('%s', this.metadata['version-name']),
+        });
+        const daily = new Adw.SwitchRow({
+            title: _('Check for new versions'),
+            subtitle: _('Asks GitHub once a day and says when there is one'),
+        });
+        settings.bind('update-check', daily, 'active', Gio.SettingsBindFlags.DEFAULT);
+        group.add(daily);
+
+        const now = new Adw.ActionRow({title: _('Check now'), activatable: true});
+        now.add_suffix(new Gtk.Image({icon_name: 'view-refresh-symbolic', valign: Gtk.Align.CENTER}));
+        // The answer is a notification, since the shell is what checks.
+        now.connect('activated', () => {
+            Gio.DBus.session.call('org.gnome.Shell', SHELL_OBJECT, 'is.abn.GhosttyQuickTerminal',
+                'CheckForUpdates', null, null, Gio.DBusCallFlags.NO_AUTO_START, -1, null,
+                (connection, result) => {
+                    try {
+                        connection.call_finish(result);
+                    } catch {
+                        window.add_toast(new Adw.Toast({title: _('Turn the extension on to check')}));
+                    }
+                });
+        });
+        group.add(now);
+        return group;
     }
 
     _shortcutGroup(window, settings) {

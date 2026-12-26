@@ -48,6 +48,10 @@ Schema id: `org.gnome.shell.extensions.ghostty-quick-terminal`.
 | `cursor-blink` | `s` | `'config'` | Cursor blink: `config`, `on` or `off` |
 | `confirm-close` | `s` | `'config'` | Confirm closing a tab or split: `config`, `on` or `off` |
 | `panel-icon` | `b` | `true` | Shows a top bar button that toggles the terminal |
+| `update-check` | `b` | `false` | Asks GitHub once a day for the latest release |
+| `update-check-asked` | `b` | `false` | Whether the question about that check was answered |
+| `update-last-check` | `x` | `0` | Unix time of the last check that got an answer |
+| `update-dismissed` | `s` | `''` | The release the daily check no longer announces |
 | `ghostty-command` | `s` | `'ghostty'` | Program launched for the terminal; it must run Ghostty directly or `exec` it. No row in the preferences |
 | `extra-args` | `as` | `[]` | Extra command line arguments for Ghostty |
 

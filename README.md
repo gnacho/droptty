@@ -47,6 +47,7 @@ Ghostty command and its arguments:
 | Look | From your Ghostty config | Own theme, opacity, font size, padding and cursor |
 | Animation | One duration | Separate for showing and hiding, sliding or fading |
 | Top bar icon | None | Toggles the terminal, with a small menu |
+| New versions | None | Says when there is one and installs it, if you turn it on |
 | Languages | English | English and Spanish |
 | Turning off another extension | Can end the terminal | Leaves it running |
 
@@ -157,8 +158,9 @@ Every setting is explained in the
 
 The extension starts a Ghostty process of its own and finds its window by
 process id. Hiding asks Mutter to stop showing the window, so the shell and
-other extensions see it as hidden, and nothing runs while it is away. Locking
-the screen keeps the process, and disabling the extension ends it.
+other extensions see it as hidden, and nothing runs while it is away except the
+daily check for a new version, if you turned it on. Locking the screen keeps the
+process, and disabling the extension ends it.
 
 The decisions behind this are in [docs/adr](docs/adr/index.md). The original
 author wrote up the first ones in

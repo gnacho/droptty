@@ -47,6 +47,7 @@ Ghostty y sus argumentos:
 | Aspecto | El de tu configuración | Tema, opacidad, letra, márgenes y cursor propios |
 | Animación | Una sola duración | Distinta al mostrar y al ocultar, deslizando o fundiendo |
 | Icono en la barra | No tiene | Muestra y oculta el terminal, con un menú breve |
+| Versiones nuevas | No avisa | Avisa cuando hay una y la instala, si lo activas |
 | Idiomas | Inglés | Inglés y español |
 | Desactivar otra extensión | Puede cerrar el terminal | Lo deja en marcha |
 
@@ -160,8 +161,8 @@ Cada ajuste está explicado en la
 La extensión arranca un proceso de Ghostty propio y reconoce su ventana por el
 identificador del proceso. Al ocultarla pide a Mutter que deje de mostrarla, de
 modo que el shell y las demás extensiones la ven oculta, y nada se ejecuta
-mientras no está. Bloquear la pantalla conserva el proceso, y desactivar la
-extensión lo termina.
+mientras no está, salvo la búsqueda diaria de versiones nuevas si la activaste.
+Bloquear la pantalla conserva el proceso, y desactivar la extensión lo termina.
 
 Las decisiones están en [docs/adr](docs/adr/index.md). El autor original contó
 las primeras en

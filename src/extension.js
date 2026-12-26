@@ -18,6 +18,7 @@ import {PrefsWindow} from './lib/prefsWindow.js';
 import {moveToScope} from './lib/scope.js';
 import * as Shortcuts from './lib/shortcuts.js';
 import {runsItsOwnCommand, shellWrapper} from './lib/shellWrapper.js';
+import {Updater} from './lib/updater.js';
 import {activateWindowAction} from './lib/windowActions.js';
 import {QuickTerminal} from './lib/terminal.js';
 
@@ -117,7 +118,13 @@ export default class GhosttyQuickTerminalExtension extends Extension {
         this._panelIconChangedId = this._settings.connect('changed::panel-icon',
             () => this._syncPanelIcon());
         this._syncPanelIcon();
-        this._dbus = new DBusApi(this._terminal, () => this._reloadConfig());
+        this._updater = new Updater({
+            settings: this._settings, uuid: this.uuid, version: this.metadata['version-name'],
+        });
+        this._dbus = new DBusApi(this._terminal, {
+            reloadConfig: () => this._reloadConfig(),
+            checkForUpdates: () => this._updater.checkNow(),
+        });
         this._watcher = new ConfigWatcher(() => this._reloadConfig());
         this._reloadConfig();
     }
@@ -140,6 +147,8 @@ export default class GhosttyQuickTerminalExtension extends Extension {
         this._watcher = null;
         this._dbus.destroy();
         this._dbus = null;
+        this._updater.destroy();
+        this._updater = null;
         this._syncFocusShortcuts(false);
         for (const name of [...this._bound])
             this._unbind(name);

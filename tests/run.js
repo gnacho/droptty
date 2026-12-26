@@ -579,7 +579,11 @@ eq(conflictMessage(takenByShell).includes('would not reach'), true, 'what the sh
 // The config watcher, on a directory of its own.
 const configHome = GLib.dir_make_tmp('gqt-XXXXXX');
 GLib.setenv('XDG_CONFIG_HOME', configHome, true);
-const {ConfigWatcher, binaryStamp} = await import('../src/lib/ghostty.js');
+const {ConfigWatcher, binaryStamp, launchArgs} = await import('../src/lib/ghostty.js');
+const launched = launchArgs('ghostty', '/x/quick-terminal.conf', ['--linux-cgroup=never']);
+eq(launched.includes('--linux-cgroup=always'), true, 'Ghostty is asked for a scope per tab');
+eq(launched.lastIndexOf('--linux-cgroup=never') > launched.indexOf('--linux-cgroup=always'), true,
+    'and an extra argument comes after it, where it wins');
 eq(stepOpacity(0.95, 0.05), 1, 'opacity steps up');
 eq(stepOpacity(1, 0.05), 1, 'and stops at opaque');
 eq(stepOpacity(0.1, -0.05), 0.1, 'and before it is gone');

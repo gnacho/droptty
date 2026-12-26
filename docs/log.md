@@ -473,3 +473,6 @@ elsewhere.
 - Added decision record 0015 on updates, and described them on the installation
   page.
 - Dropped the upload to extensions.gnome.org from the releasing page.
+- Updated decision record 0013 with the scope Ghostty gives each tab and what
+  was measured under a memory limit, and said on the configuration page what a
+  program out of memory takes with it and how to turn the scopes off.

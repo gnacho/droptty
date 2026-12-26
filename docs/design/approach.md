@@ -22,7 +22,8 @@ and when it is visible.
    small config file the extension ships and passes with `--config-file`.
    Ghostty applies such imports after command line flags, so the pin holds
    even when the user's own drop-ins say otherwise.
-   The process is then moved into a systemd scope of its own, see
+   The process is then moved into a systemd scope of its own, and Ghostty is
+   asked to give the program in each tab one too, see
    [0013](../adr/0013-the-process-outlives-other-extensions.md).
    If it cannot be started, or ends before it has a window, a notification
    says so.

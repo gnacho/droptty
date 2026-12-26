@@ -28,11 +28,19 @@ export const OVERRIDES_FILE = 'quick-terminal.conf';
 // comes last and the appearance written by the extension before it. The `?`
 // marks the appearance file as optional: it lives in the runtime directory
 // and the terminal has to start even if it is not there.
+//
+// Ghostty gives every tab and split a systemd scope of its own, and by
+// default only as a single instance, which this is not. Left that way the
+// tabs share the scope of the process, and systemd stops a whole scope when
+// the kernel kills one program in it for memory. It is asked for with a flag
+// and not in the pinned file so that it can be undone: of two flags the later
+// one wins, and the extra arguments come last.
 export function launchArgs(command, overridesPath, extraArgs = [], appearancePath = null) {
     return [
         command,
         `--class=${APP_ID}`,
         '--gtk-single-instance=false',
+        '--linux-cgroup=always',
         ...appearancePath ? [`--config-file=?${appearancePath}`] : [],
         `--config-file=${overridesPath}`,
         ...extraArgs,

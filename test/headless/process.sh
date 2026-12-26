@@ -367,6 +367,10 @@ use_github() {
 use_github
 expect 'the question about checking' "$(said)" 'Check for new versions of the quick terminal?'
 expect 'checking before the answer' "$(ev "String($updater._timer)")" 0
+# GSettings can report a key as changed when it was not.
+ev "(() => { Main.extensionManager.lookup('$uuid').stateObj._settings.emit('changed::update-check', 'update-check'); return 'emitted'; })()" >/dev/null
+expect 'the question after a change that was none' "$(said)" 'Check for new versions of the quick terminal?'
+expect 'the answer after a change that was none' "$(ext_settings get update-check-asked)" false
 answer 'No'
 expect 'checking after a no' "$(ext_settings get update-check)" false
 use_github

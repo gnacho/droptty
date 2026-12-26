@@ -39,8 +39,9 @@ export class Updater {
         this._manual = false;
         this._asking = false;
         this._changedId = settings.connect('changed::update-check', () => this._onSwitched());
+        this._checks = settings.get_boolean('update-check');
         this._schedule();
-        if (!settings.get_boolean('update-check') && !settings.get_boolean('update-check-asked'))
+        if (!this._checks && !settings.get_boolean('update-check-asked'))
             this._ask();
     }
 
@@ -50,8 +51,15 @@ export class Updater {
         this._check().catch(logError);
     }
 
-    // The switch in the preferences answers the question as well.
+    // The switch in the preferences answers the question as well. GSettings
+    // also reports every key as changed when another write lands while it
+    // starts to listen, as the shell's own does on enabling, and that is
+    // nobody's answer.
     _onSwitched() {
+        const checks = this._settings.get_boolean('update-check');
+        if (checks === this._checks)
+            return;
+        this._checks = checks;
         this._settings.set_boolean('update-check-asked', true);
         if (this._asking)
             this._clearNotification();

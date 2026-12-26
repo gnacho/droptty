@@ -205,6 +205,10 @@ pointer_to 1800
 ext_settings set size 60
 sleep 1
 expect 'the monitor after a resize' "$(ev "String($window.get_monitor())")" 0
+# GSettings can report a key as changed when it was not.
+ev "(() => { Main.extensionManager.lookup('$uuid').stateObj._settings.emit('changed::monitor', 'monitor'); return 'emitted'; })()" >/dev/null
+sleep 1
+expect 'the monitor after a change that was none' "$(ev "String($window.get_monitor())")" 0
 ext_call Hide
 sleep 1
 ext_call Show
@@ -212,6 +216,13 @@ sleep 1
 expect 'the monitor when shown again' "$(ev "String($window.get_monitor())")" 1
 ext_settings reset monitor
 ext_settings reset size
+sleep 1
+expect 'the monitor after a reset' "$(ev "String($window.get_monitor())")" 0
+# A change that is one still picks, and the pointer is on the second monitor.
+ext_settings set monitor pointer
+sleep 1
+expect 'the monitor after the setting changed' "$(ev "String($window.get_monitor())")" 1
+ext_settings reset monitor
 sleep 1
 step 'the monitor is picked when the terminal is shown'
 
@@ -386,6 +397,10 @@ use_github() {
 use_github
 expect 'the question about checking' "$(said)" 'Check for new versions of the quick terminal?'
 expect 'checking before the answer' "$(ev "String($updater._timer)")" 0
+# GSettings can report a key as changed when it was not.
+ev "(() => { Main.extensionManager.lookup('$uuid').stateObj._settings.emit('changed::update-check', 'update-check'); return 'emitted'; })()" >/dev/null
+expect 'the question after a change that was none' "$(said)" 'Check for new versions of the quick terminal?'
+expect 'the answer after a change that was none' "$(ext_settings get update-check-asked)" false
 answer 'No'
 expect 'checking after a no' "$(ext_settings get update-check)" false
 use_github

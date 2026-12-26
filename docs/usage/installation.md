@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Installation
-description: Building and installing the extension from source.
+description: Installing the extension from a release or from source.
 status: draft
 ---
 
@@ -11,8 +11,22 @@ status: draft
 
 - GNOME Shell 50 or 51 on Wayland.
 - Ghostty 1.3 or later on the path.
-- `make`, `glib-compile-schemas` and `gnome-extensions`, which ship with
-  GNOME.
+- `make`, `glib-compile-schemas` and `gnome-extensions` to build it.
+
+This fork has the same extension id as the original by abn. Installing one
+replaces the other.
+
+## From a release
+
+Download the zip from the
+[latest release](https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/releases/latest)
+and install it:
+
+```sh
+gnome-extensions install --force ghostty-quick-terminal@abn.is.shell-extension.zip
+```
+
+Then log out and back in, and enable it as below.
 
 ## Build and install
 

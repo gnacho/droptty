@@ -1,26 +1,85 @@
 # Ghostty Quick Terminal for GNOME Shell
 
-A drop-down terminal for GNOME on Wayland, rendered by Ghostty.
+[English](README.md) | [Español](README.es.md)
+
+[![Release](https://img.shields.io/github/v/release/gnacho/gnome-extension-ghostty-quick-terminal)](https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/releases/latest)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/hero-en-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/hero-en-light.png">
+  <img alt="Ghostty dropped down from the top of a GNOME desktop, with its tab bar along the bottom edge" src="assets/hero-en-light.png" width="800">
+</picture>
+
+A drop-down [Ghostty](https://ghostty.org) terminal for GNOME on Wayland. This
+is my fork of [abn/gnome-extension-ghostty-quick-terminal](https://github.com/abn/gnome-extension-ghostty-quick-terminal),
+which gets Ghostty to drop down on GNOME in the first place. The fork adds the
+tabs, shortcuts and settings I missed from ddterm.
 
 Ghostty has a quick terminal of its own, but on Linux it needs the
-`wlr-layer-shell` protocol, and Mutter does not implement it. On GNOME the
-feature is simply disabled. This extension fills that gap from the other
-side: the shell launches a dedicated Ghostty process as its own Wayland
-client and does what the layer shell would have done, which is placing the
-window, keeping it above everything, sticking it to every workspace, hiding
-it from the switcher and sliding it in and out. Ghostty does everything a
-terminal does, with your own config, fonts, theme and shell integration.
+`wlr-layer-shell` protocol, and Mutter does not implement it. So the shell
+places the window, keeps it on top and slides it in and out, and Ghostty does
+everything a terminal does, with your own config.
 
-## Requirements
+## Why this fork
 
-- GNOME Shell 50 or 51 on Wayland
-- Ghostty 1.3 or later on the path
+I was using ddterm. It draws the terminal with VTE, and in the version I had
+Shift+Enter and Ctrl+Enter reached my programs as a plain Enter. Ghostty tells
+them apart. The original extension already solved the hard part, but I wanted
+to pick the monitor, have the tabs at the bottom and resize from the keyboard, so I
+[asked for that upstream](https://github.com/abn/gnome-extension-ghostty-quick-terminal/issues/11)
+and started building it here.
+
+## What it adds
+
+Compared with upstream 0.2.1, whose settings are the shortcut, the size, the
+Ghostty command and its arguments:
+
+| | Upstream 0.2.1 | This fork |
+|---|---|---|
+| Tabs | Bar at the top, from the second tab on | Bar at the bottom, the top or hidden, with buttons for new tab, splits and open tabs |
+| Tab menu | Change the title | Also new tab, close, copy, paste, command palette and preferences |
+| Monitor | Primary or under the pointer | Also the focused one, or a fixed one by name |
+| Size | Along the drop axis | Also the width and alignment, and maximize |
+| Keyboard | Toggle | Also resize, maximize, opacity, and hide with Escape |
+| Ghostty's keybinds | From your Ghostty config | Can be changed for the quick terminal alone |
+| Taken shortcuts | Not checked | Warns and names the GNOME action that has them |
+| Look | From your Ghostty config | Own theme, opacity, font size, padding and cursor |
+| Animation | One duration | Separate for showing and hiding, sliding or fading |
+| Top bar icon | None | Toggles the terminal, with a small menu |
+| Languages | English | English and Spanish |
+| Turning off another extension | Can end the terminal | Leaves it running |
+
+Two defaults differ as well: the shortcut is Ctrl+Escape, because grave is a
+dead key on a Spanish keyboard, and the terminal opens at 80 percent of the
+screen.
+
+## Screenshots
+
+**Position, size and behaviour**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-prefs-en-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/screenshot-prefs-en-light.png">
+  <img alt="Preferences with rows for position, monitor, size, span, maximize and animation" src="assets/screenshot-prefs-en-light.png" width="500">
+</picture>
+
+**Shortcuts, the shell's and Ghostty's**
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/screenshot-shortcuts-en-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/screenshot-shortcuts-en-light.png">
+  <img alt="Shortcuts page with rows to toggle, maximize, grow, shrink and change the opacity, and a switch to hide with Escape" src="assets/screenshot-shortcuts-en-light.png" width="500">
+</picture>
 
 ## Install
 
+You need GNOME Shell 50 or 51 on Wayland, and Ghostty 1.3 or later on the path.
+I use it on GNOME 51 with Ghostty 1.4.
+
 ```sh
-make build
-make install
+curl -LO https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/releases/latest/download/ghostty-quick-terminal@abn.is.shell-extension.zip
+gnome-extensions install --force ghostty-quick-terminal@abn.is.shell-extension.zip
 ```
 
 Log out and back in, then enable it:
@@ -29,61 +88,31 @@ Log out and back in, then enable it:
 gnome-extensions enable ghostty-quick-terminal@abn.is
 ```
 
-Press Control and Escape to drop the terminal down.
-Press it again to put it away. `Ctrl+Down` and `Ctrl+Up` resize it while it
-has the keyboard. All three can be changed in the preferences, which also
-offer shortcuts for the opacity and hiding with Escape.
+The fork keeps the original extension id, so it replaces upstream if you had it
+installed, and the two cannot run side by side.
 
-The icon in the top bar does the same with the pointer: a primary click
-toggles the terminal, and a secondary click offers a Show switch, the
-preferences and About Ghostty. A right click on a tab has the tab actions,
-copy and paste, and one inside the terminal opens Ghostty's own menu.
-
-The tab bar sits at the bottom and carries a new tab button, a View Open Tabs button and a menu
-with the four splits. GTK keeps those in the title bar, which a drop-down
-has not, so the tab bar is drawn as the title bar to hold them. Turning that
-off in the preferences leaves no button for any of them.
-
-The bar brings minimise, close and a main menu button along with it, and all
-three are hidden by default: a drop-down cannot be minimised in any useful
-way, and the main menu holds nothing that a right click on the terminal does
-not. Preferences bring them back.
-
-`Ctrl+Shift+G` opens Ghostty's tab overview. Ghostty leaves the overview
-unbound and draws its button in a title bar this window has not, so the
-extension adds the keybind to the config only the quick terminal reads. That
-combination is a preference, like the ones for tabs, splits, copy and paste:
-the Shortcuts page shows what your Ghostty config gives each of them and lets
-you press another for the quick terminal alone.
-
-## Configure
-
-Position, autohide, animation duration and screen come from the Ghostty
-config, so one file drives both the quick terminal here and the one Ghostty
-would give you on a layer-shell compositor:
-
-```
-quick-terminal-position = bottom
-quick-terminal-autohide = true
-quick-terminal-animation-duration = 0.15
-```
-
-Changes apply when the file is saved, and the preferences mirror those three
-rows so you can override them for the quick terminal alone without touching
-the file every other Ghostty window reads too.
-
-The rest the extension keeps on its own: the shortcuts, the size along the
-drop axis, how much of the edge it covers and where, which monitor to drop
-on, whether to show the panel icon, and the look of this window alone, from the tab
-bar and the background opacity to the theme, font size, padding and cursor.
-Every appearance row has a value meaning the Ghostty config decides, which
-is where they start, except for the tab bar at the bottom. Open them with:
+`main` can be ahead of the last release. To build it yourself:
 
 ```sh
-gnome-extensions prefs ghostty-quick-terminal@abn.is
+git clone https://github.com/gnacho/gnome-extension-ghostty-quick-terminal.git
+cd gnome-extension-ghostty-quick-terminal
+make build
+make install
 ```
 
-Scripts and other keybinding tools can toggle the terminal over D-Bus:
+## Use
+
+| Shortcut | Does |
+|---|---|
+| Ctrl+Escape | Shows the terminal, focuses it or puts it away |
+| Ctrl+Down, Ctrl+Up | Grow and shrink it while it has the keyboard |
+| Ctrl+Shift+G | Opens the tab overview |
+
+All of them can be changed in the preferences. The rest of Ghostty's keybinds
+work as in any other window. A right click on a tab opens the tab menu, and one
+inside the terminal opens Ghostty's.
+
+Scripts can toggle the terminal over D-Bus:
 
 ```sh
 gdbus call --session --dest org.gnome.Shell \
@@ -91,37 +120,65 @@ gdbus call --session --dest org.gnome.Shell \
   --method is.abn.GhosttyQuickTerminal.Toggle
 ```
 
+## Configure
+
+Position, autohide, animation and screen start from your Ghostty config:
+
+```
+quick-terminal-position = bottom
+quick-terminal-autohide = true
+quick-terminal-animation-duration = 0.15
+```
+
+The preferences can override them, and hold nearly everything else. What you
+change there reaches the quick terminal alone, and your other Ghostty windows
+stay as they are.
+
+```sh
+gnome-extensions prefs ghostty-quick-terminal@abn.is
+```
+
+Every setting is explained in the
+[configuration guide](docs/usage/configuration.md).
+
+## Limits
+
+- Tabs are not restored after logging out. Ghostty can only save its windows on
+  macOS.
+- The tab menu needs the `gresource` tool from GLib's development package.
+  Without it the terminal works and the menu stays as Ghostty ships it.
+- It is not on extensions.gnome.org.
+
 ## How it works
 
-The extension launches a dedicated Ghostty process and matches its window
-by pid, so it knows which window is its own without guessing by class or
-title. Hiding asks
-Mutter to stop showing the window, so the shell and other extensions see it
-as hidden, and hands focus back; showing lets Mutter show it again, then
-activates and animates it. Nothing polls, and no timer runs while the
-terminal sits idle. Disabling the extension
-ends the terminal. A screen lock or another extension being turned off does
-not, so a running job survives both.
+The extension starts a Ghostty process of its own and finds its window by
+process id. Hiding asks Mutter to stop showing the window, so the shell and
+other extensions see it as hidden, and nothing runs while it is away. Locking
+the screen keeps the process, and disabling the extension ends it.
 
-The design and its alternatives, including why Ghostty's wasm build and
-libghostty were not used, are recorded in [docs/adr](docs/adr/index.md), and
-written up at length in [A drop-down Ghostty on
-GNOME](https://abn.is/void/a-drop-down-ghostty-on-gnome/).
+The decisions behind this are in [docs/adr](docs/adr/index.md). The original
+author wrote up the first ones in
+[A drop-down Ghostty on GNOME](https://abn.is/void/a-drop-down-ghostty-on-gnome/).
 
 ## Develop
 
 ```sh
 make check          # lint, schema, metadata and unit tests
-make test/headless  # drive the built extension in an isolated headless shell
+make test/headless  # drive the built extension in a private headless shell
 make help           # everything else
 ```
 
-The headless harness boots a private GNOME Shell on its own session bus and
-config directories, installs the package, toggles the terminal over D-Bus
-and checks where the window ends up. See [docs](docs/index.md) for the
-full documentation bundle and [AGENTS.md](AGENTS.md) for the working
+Bugs and ideas about this fork go in
+[its issues](https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/issues). The
+[docs](docs/index.md) cover the design, and [AGENTS.md](AGENTS.md) the working
 conventions.
 
-## License
+## Credits and license
 
-[MIT](LICENSE)
+The original extension is by
+[Arun Babu Neelicattu](https://github.com/abn/gnome-extension-ghostty-quick-terminal), with
+contributions from Nikolas Honnef and vijay-prema. The fork includes everything
+in upstream 0.2.1. ddterm was a reference for behaviour, and none of its code is
+here.
+
+[MIT](LICENSE), like the original.

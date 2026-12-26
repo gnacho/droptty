@@ -466,3 +466,5 @@ elsewhere.
 - Described the second headless script in the testing guide.
 - Said when the terminal ends, and what a failed launch shows, on the
   configuration page.
+- Rewrote the readme for the fork, in English and Spanish, with screenshots,
+  and added installing from a release to the installation page.

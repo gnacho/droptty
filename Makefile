@@ -88,7 +88,7 @@ release/check: ## Check that TAG matches version-name in metadata.json
 po: ## Update the translation template and catalogues from the sources
 	@xgettext --from-code=UTF-8 --language=JavaScript --keyword=_ --keyword=N_ --keyword=translate \
 	  --package-name='Ghostty Quick Terminal' --copyright-holder='' \
-	  --msgid-bugs-address='https://github.com/abn/gnome-extension-ghostty-quick-terminal/issues' \
+	  --msgid-bugs-address='https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/issues' \
 	  --add-comments=Translators --sort-by-file -o po/.full.pot \
 	  $(shell find src -name '*.js' | sort)
 	@sed '1,/^$$/d' po/.full.pot > po/.body.pot && rm -f po/.full.pot

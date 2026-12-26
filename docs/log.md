@@ -454,3 +454,15 @@ elsewhere.
   Shortcuts page, and rewrote that part of the configuration page. Updated
   decision record 0012 with the script that keeps the tab menu's variable from
   the programs in the terminal.
+
+## 2026-12-26
+
+- Added decision record 0013 on keeping the Ghostty process when another
+  extension is disabled and on giving it a systemd scope.
+- Documented the prefixed shortcut keys and the ones they replace, the opacity
+  and Escape shortcuts, the rows for going to a tab and the settings for
+  hiding. The rows for the grow and shrink shortcuts are back.
+- Corrected the shortcut on the installation page.
+- Described the second headless script in the testing guide.
+- Said when the terminal ends, and what a failed launch shows, on the
+  configuration page.

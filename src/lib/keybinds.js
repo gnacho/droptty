@@ -19,6 +19,19 @@ export const KEYBIND_GROUPS = [
         ],
     },
     {
+        key: 'goto', title: N_('Go to a tab'), actions: [
+            {action: 'goto_tab:1', title: N_('Tab 1')},
+            {action: 'goto_tab:2', title: N_('Tab 2')},
+            {action: 'goto_tab:3', title: N_('Tab 3')},
+            {action: 'goto_tab:4', title: N_('Tab 4')},
+            {action: 'goto_tab:5', title: N_('Tab 5')},
+            {action: 'goto_tab:6', title: N_('Tab 6')},
+            {action: 'goto_tab:7', title: N_('Tab 7')},
+            {action: 'goto_tab:8', title: N_('Tab 8')},
+            {action: 'last_tab', title: N_('Last tab')},
+        ],
+    },
+    {
         key: 'splits', title: N_('Splits'), actions: [
             {action: 'new_split:right', title: N_('Split right')},
             {action: 'new_split:down', title: N_('Split down')},

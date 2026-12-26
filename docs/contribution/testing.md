@@ -76,6 +76,17 @@ checks the failure is logged rather than thrown, and finally disables the
 extension with the terminal hidden and checks the terminal went with it
 without being shown again. A screenshot lands under `build/headless/`.
 
+A second script, `test/headless/process.sh`, runs after it with two monitors
+and covers what happens around the Ghostty process. It turns another extension
+off and checks the terminal and its shell survive, open and hidden. A stand-in
+for systemd on the private bus records the scope each terminal is given. It
+opens the terminal at several moments right after enabling, makes `gresource`
+slow and then stuck, disables the extension half way through a launch, and
+points the command at programs that are missing or end at once. It also checks
+that a window dressed as the preferences is not raised, that resizing leaves
+the terminal on its monitor, and the opacity, Escape and animation settings.
+Its log is in `build/process/`.
+
 The private environment is exported before the session bus starts. That
 matters: services the bus activates, dconf above all, inherit it, and
 without it sandbox writes would land in your real profile.

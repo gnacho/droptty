@@ -20,7 +20,8 @@ submission. Sources:
   remove every transition, unexport every D-Bus object, remove every
   keybinding.
 - Never disable selectively. The one sanctioned survivor in this project
-  is the Ghostty client parked across a screen lock; the reason is written
+  is the Ghostty client, parked across a screen lock and while the shell
+  disables another extension (ADR 0013); the reason is written
   next to the code, and re-adoption on enable is the recovery path. The
   mapped inhibit on a hidden terminal also outlives `disable()`, but only
   until the process terminated right after takes its window down; lifting
@@ -70,7 +71,7 @@ submission. Sources:
   is user controlled and unprivileged by construction.
 - Never spawn anything privileged. Never install packages without an
   explicit user action.
-- Spawned processes exit cleanly on disable, except the lock case above.
+- Spawned processes exit cleanly on disable, except the parked cases above.
 
 ## Settings and metadata
 
@@ -104,5 +105,6 @@ submission. Sources:
   uploading. Remove any comment that reads as a prompt or an AI marker.
 - Reviewers may approve without testing, so correctness rests on
   `make check` and `make test/headless`, not on the review.
-- Expect to explain the spawned process, the lock-screen parking, and why
+- Expect to explain the spawned process, the parking across a lock
+  and another extension being disabled, and why
   a hidden window keeps its mapped inhibit until its process exits.

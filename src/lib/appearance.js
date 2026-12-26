@@ -26,6 +26,13 @@ function clampOpacity(value) {
     return Math.min(1, Math.max(MIN_OPACITY, Math.round(n * 100) / 100));
 }
 
+export const OPACITY_STEP = 0.05;
+
+// One press of an opacity shortcut, kept inside what the setting allows.
+export function stepOpacity(value, delta) {
+    return clampOpacity(Number(value) + delta);
+}
+
 // These keys reach Ghostty as a config file of their own rather than as
 // command line flags, because a reload re-reads the files but re-applies the
 // command line the process was started with, so a change made while the

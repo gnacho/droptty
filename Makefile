@@ -46,6 +46,7 @@ test: ## Run unit tests for the pure modules
 
 test/headless: build ## Drive the built extension in an isolated headless shell
 	@./test/headless/run.sh $(ZIP) $(UUID)
+	@./test/headless/process.sh $(ZIP) $(UUID)
 
 clean: ## Remove build artifacts
 	rm -rf build dist

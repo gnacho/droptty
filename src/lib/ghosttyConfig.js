@@ -1,12 +1,16 @@
 // Parses `ghostty +show-config` output into the settings the extension
 // takes from Ghostty. No GNOME imports, unit tested.
 
-import {POSITIONS} from './geometry.js';
+import {ANIMATION_STYLES, POSITIONS} from './geometry.js';
 
 export const DEFAULT_CONFIG = Object.freeze({
     position: 'top',
     autohide: false,
     animationMs: 200,
+    hideMs: 200,
+    showStyle: 'slide',
+    hideStyle: 'slide',
+    opacity: 1,
     screen: 'primary',
     shell: '',
 });
@@ -41,7 +45,9 @@ export function quickTerminalSettings(map) {
     const autohide = last(map, 'quick-terminal-autohide');
     const duration = Number(last(map, 'quick-terminal-animation-duration'));
     const screen = last(map, 'quick-terminal-screen');
+    const opacity = Number(last(map, 'background-opacity'));
     return {
+        ...DEFAULT_CONFIG,
         position: POSITIONS.includes(position) ? position : DEFAULT_CONFIG.position,
         autohide: autohide === 'true',
         animationMs: Number.isFinite(duration) && duration >= 0
@@ -49,23 +55,32 @@ export function quickTerminalSettings(map) {
             : DEFAULT_CONFIG.animationMs,
         screen: screen === 'mouse' ? 'pointer' : 'primary',
         shell: last(map, 'command') ?? '',
+        opacity: Number.isFinite(opacity) ? Math.min(1, Math.max(0, opacity)) : DEFAULT_CONFIG.opacity,
     };
 }
 
 // What the preferences say on top of what Ghostty's config said. Ghostty
 // remains the source of truth and `config` everywhere leaves it untouched;
-// these three describe the drop-down the shell draws, which is why they are
+// these describe the drop-down the shell draws, which is why they are
 // settled here rather than in the file Ghostty reads.
 export function applyOverrides(config, {
-    position = 'config', autohide = 'config', animationMs = -1,
+    position = 'config', autohide = 'config', animationMs = -1, hideMs = -1,
+    showStyle = 'slide', hideStyle = 'slide',
 } = {}) {
-    const duration = Math.round(Number(animationMs));
+    const milliseconds = (value, fallback) => {
+        const n = Math.round(Number(value));
+        return Number.isFinite(n) && n >= 0 ? Math.min(2000, n) : fallback;
+    };
+    const showMs = milliseconds(animationMs, config.animationMs);
+    const style = value => ANIMATION_STYLES.includes(value) ? value : 'slide';
     return {
         ...config,
         position: POSITIONS.includes(position) ? position : config.position,
         autohide: autohide === 'on' || (autohide === 'config' && config.autohide),
-        animationMs: Number.isFinite(duration) && duration >= 0
-            ? Math.min(2000, duration)
-            : config.animationMs,
+        animationMs: showMs,
+        // Hiding takes as long as showing unless it is given its own.
+        hideMs: milliseconds(hideMs, showMs),
+        showStyle: style(showStyle),
+        hideStyle: style(hideStyle),
     };
 }

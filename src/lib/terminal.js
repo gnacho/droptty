@@ -22,7 +22,7 @@ import {
     targetRect,
 } from './geometry.js';
 import {DEFAULT_CONFIG} from './ghosttyConfig.js';
-import {resolveMonitor} from './monitors.js';
+import {followsMoment, resolveMonitor} from './monitors.js';
 import {ResizeHandle} from './resizeHandle.js';
 import {isWlClipboard, looksLikeWlClipboard} from './wlclipboard.js';
 
@@ -72,14 +72,17 @@ function unpatchWorkspaceAnimation() {
 }
 
 export class QuickTerminal {
-    constructor({settings, launch, onVisibility = null, onFocus = null, isCompanion = () => false}) {
+    constructor({settings, launch, onVisibility = null, onFocus = null, onFailure = null, isCompanion = () => false}) {
         this._settings = settings;
         this._launch = launch;
         this._onVisibility = onVisibility;
         this._onFocus = onFocus;
+        this._onFailure = onFailure;
         this._isCompanion = isCompanion;
         this._config = DEFAULT_CONFIG;
         this._client = null;
+        this._launching = null;
+        this._reloadPending = false;
         this._window = null;
         this._actor = null;
         this._target = null;
@@ -139,6 +142,11 @@ export class QuickTerminal {
             global.display.focus_window === this._window;
     }
 
+    // Started, and its window still to come.
+    get launching() {
+        return this._state === 'launching';
+    }
+
     get autohide() {
         return this._config.autohide;
     }
@@ -166,15 +174,21 @@ export class QuickTerminal {
         this._place();
     }
 
-    // Re-applies placement after the size setting changed.
-    replace() {
-        this._place();
+    // Re-applies placement after the size setting changed. `pick` chooses the
+    // monitor again, for a change to the monitor setting itself.
+    replace({pick = false} = {}) {
+        this._place({pick});
     }
 
     // Asks a running terminal to read its configuration again. Nothing to do
-    // when there is none: the next one starts with the new file.
+    // when there is none: the next one starts with the new file. One without
+    // a window yet may not be listening, and the signal would end it, so it
+    // is asked as soon as the window is there.
     reloadConfig() {
-        this._client?.reloadConfig();
+        if (this._window)
+            this._client?.reloadConfig();
+        else
+            this._reloadPending = true;
     }
 
     // Fills the work area and puts the terminal back. Like the resize, it
@@ -199,10 +213,12 @@ export class QuickTerminal {
     }
 
     // Adopts a client launched earlier, for instance before a screen lock.
-    adopt(client, {visible, windowId} = {}) {
+    adopt(client, {visible, windowId, launching = false} = {}) {
         this._client = client;
         client.onExit = () => this._onClientExit(client);
         this._adoptOwnedWindow(null, {visible, windowId});
+        if (launching && !this._window)
+            this._setState('launching');
     }
 
     // Takes the window the client owns, preferring the parked window id, then
@@ -227,7 +243,7 @@ export class QuickTerminal {
         // would otherwise be left saying the opposite.
         if (visible === false) {
             this._setState('hidden');
-            this._setActorState(hiddenState(this._config.position, this._target));
+            this._setActorState(this._outOfSight(this._config.showStyle));
             this._setHidden(true);
             if (global.display.focus_window === window)
                 this._restoreFocus();
@@ -253,18 +269,10 @@ export class QuickTerminal {
     }
 
     show() {
+        if (this._launching)
+            return;
         if (!this._client?.alive) {
-            let client;
-            try {
-                client = this._launch();
-            } catch (e) {
-                this._setState('hidden');
-                console.warn(`Ghostty Quick Terminal: could not launch Ghostty: ${e.message}`);
-                return;
-            }
-            this._client = client;
-            this._setState('launching');
-            client.onExit = () => this._onClientExit(client);
+            this._start();
             return;
         }
         if (!this._window) {
@@ -283,29 +291,62 @@ export class QuickTerminal {
         const window = this._window;
         const actor = this._actor;
         this._handle.hide();
-        this._place();
+        this._place({pick: true});
         actor.remove_all_transitions();
         // Focus goes back here on the next hide unless it moves on its own
         // first, as it does under autohide.
         const focus = global.display.focus_window;
         if (focus && focus !== window)
             this._returnFocus = focus;
-        const wasVisible = this.visible;
+        // Caught on its way out, it turns round from where it is.
+        const wasHidden = this._state === 'hidden';
         this._setState('showing');
-        if (!wasVisible)
-            this._setActorState(hiddenState(this._config.position, this._target));
+        if (wasHidden)
+            this._setActorState(this._outOfSight(this._config.showStyle));
         // Mutter shows the window and its actor on its next visibility pass.
         // Activating the window runs that pass at once, so focus lands on a
         // showing window.
         this._setHidden(false);
         Main.activateWindow(window);
-        this._ease({x: 0, y: 0, opacity: 255}, Clutter.AnimationMode.EASE_OUT_QUAD,
+        this._ease({x: 0, y: 0, opacity: 255}, this._config.animationMs, Clutter.AnimationMode.EASE_OUT_QUAD,
             () => {
                 if (this._window !== window || this._state !== 'showing')
                     return;
                 this._setState('visible');
                 this._syncHandle();
             });
+    }
+
+    // Starting takes a moment before there is even a process, so the launch
+    // has a token of its own: one that comes back to a terminal that was
+    // torn down in the meantime is not kept.
+    async _start() {
+        const token = {};
+        this._launching = token;
+        this._reloadPending = false;
+        this._setState('launching');
+        let client = null;
+        let failure = null;
+        try {
+            client = await this._launch();
+        } catch (e) {
+            failure = e;
+        }
+        if (this._launching !== token) {
+            client?.terminate();
+            return;
+        }
+        this._launching = null;
+        if (!client) {
+            this._setState('hidden');
+            if (failure) {
+                console.warn(`Ghostty Quick Terminal: could not launch Ghostty: ${failure.message}`);
+                this._onFailure?.(failure.message);
+            }
+            return;
+        }
+        this._client = client;
+        client.onExit = () => this._onClientExit(client);
     }
 
     hide() {
@@ -317,7 +358,7 @@ export class QuickTerminal {
         this._dragPercent = null;
         this._handle.hide();
         actor.remove_all_transitions();
-        this._ease(hiddenState(this._config.position, this._target), Clutter.AnimationMode.EASE_IN_QUAD,
+        this._ease(this._outOfSight(this._config.hideStyle), this._config.hideMs, Clutter.AnimationMode.EASE_IN_QUAD,
             () => this._completeHide(window));
     }
 
@@ -412,6 +453,7 @@ export class QuickTerminal {
         this._detach();
         this._handle.destroy();
         this._handle = null;
+        this._launching = null;
         const client = this._client;
         if (client)
             client.onExit = null;
@@ -422,8 +464,11 @@ export class QuickTerminal {
         return client;
     }
 
-    _ease(state, mode, onComplete) {
-        const duration = this._config.animationMs;
+    _outOfSight(style) {
+        return hiddenState(this._config.position, this._target, style);
+    }
+
+    _ease(state, duration, mode, onComplete) {
         if (duration === 0) {
             this._setActorState(state);
             onComplete();
@@ -453,7 +498,7 @@ export class QuickTerminal {
         this._attach(window, {place: false});
         // Take over the first map: skip the shell's zoom and slide instead.
         Main.wm.skipNextEffect(this._actor);
-        this._setActorState(hiddenState(this._config.position, this._target));
+        this._setActorState(this._outOfSight(this._config.showStyle));
         this._mapId = global.window_manager.connect('map', (wm, actor) => {
             if (actor !== this._actor)
                 return;
@@ -484,7 +529,11 @@ export class QuickTerminal {
         if (place)
             this._place();
         else
-            this._target = this._computeTarget();
+            this._target = this._computeTarget(this._monitorIndex({pick: true}));
+        if (this._reloadPending) {
+            this._reloadPending = false;
+            this._client.reloadConfig();
+        }
     }
 
     _onUnmanaged() {
@@ -523,12 +572,20 @@ export class QuickTerminal {
         if (client !== this._client)
             return;
         this._client = null;
-        if (this._state === 'launching')
+        if (this._state === 'launching') {
             this._setState('hidden');
+            console.warn('Ghostty Quick Terminal: Ghostty ended before its window opened');
+            this._onFailure?.(null);
+        }
     }
 
-    _monitorIndex() {
-        return resolveMonitor(this._settings.get_string('monitor'), this._monitorContext());
+    _monitorIndex({pick = false} = {}) {
+        const preference = this._settings.get_string('monitor');
+        const context = this._monitorContext();
+        const current = this._window?.get_monitor() ?? -1;
+        if (!pick && current >= 0 && followsMoment(preference, context))
+            return current;
+        return resolveMonitor(preference, context);
     }
 
     // Connector names are indexed by monitor so a setting naming an output
@@ -563,7 +620,7 @@ export class QuickTerminal {
             this._settings.get_string('alignment'));
     }
 
-    _computeTarget(monitor = this._monitorIndex()) {
+    _computeTarget(monitor) {
         const workArea = Main.layoutManager.getWorkAreaForMonitor(monitor);
         // Maximized is a state of its own rather than a size of 100: the
         // size and span keep their values, so turning it off puts the
@@ -573,10 +630,10 @@ export class QuickTerminal {
         return this._sizedRect(workArea);
     }
 
-    _place() {
+    _place({pick = false} = {}) {
         if (!this._window)
             return;
-        const monitor = this._monitorIndex();
+        const monitor = this._monitorIndex({pick});
         this._target = this._computeTarget(monitor);
         if (this._mapId !== 0)
             return;

@@ -31,7 +31,8 @@ gnome-extensions enable ghostty-quick-terminal@abn.is
 
 Press Control and Escape to drop the terminal down.
 Press it again to put it away. `Ctrl+Down` and `Ctrl+Up` resize it while it
-is on screen. The first one can be changed in the preferences.
+has the keyboard. All three can be changed in the preferences, which also
+offer shortcuts for the opacity and hiding with Escape.
 
 The icon in the top bar does the same with the pointer: a primary click
 toggles the terminal, and a secondary click offers a Show switch, the
@@ -99,8 +100,8 @@ Mutter to stop showing the window, so the shell and other extensions see it
 as hidden, and hands focus back; showing lets Mutter show it again, then
 activates and animates it. Nothing polls, and no timer runs while the
 terminal sits idle. Disabling the extension
-ends the terminal, except when the screen locks, where the process is kept
-so a running job survives the lock.
+ends the terminal. A screen lock or another extension being turned off does
+not, so a running job survives both.
 
 The design and its alternatives, including why Ghostty's wasm build and
 libghostty were not used, are recorded in [docs/adr](docs/adr/index.md), and

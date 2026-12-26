@@ -6,7 +6,7 @@ import Gtk from 'gi://Gtk';
 
 import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Extensions/js/extensions/prefs.js';
 
-import {ALIGNMENTS, POSITIONS} from './lib/geometry.js';
+import {ALIGNMENTS, ANIMATION_STYLES, POSITIONS} from './lib/geometry.js';
 import {desktopShortcutOwners, normalizeAccelerator} from './lib/desktopShortcuts.js';
 import {CURSOR_STYLES, TAB_BARS, TRISTATE, WINDOW_THEMES} from './lib/appearance.js';
 import {formatArgs, parseArgs} from './lib/extraArgs.js';
@@ -14,21 +14,26 @@ import {
     KEYBIND_GROUPS, RESERVED_TRIGGERS, effectiveKeybinds, keyFromTrigger, parseKeybinds, triggerFromKey,
 } from './lib/keybinds.js';
 import {monitorLabel} from './lib/monitors.js';
+import * as Shortcuts from './lib/shortcuts.js';
 import {inhibitSystemShortcuts} from './lib/systemShortcuts.js';
 import {parseThemes, themeSections, themeValues} from './lib/themes.js';
 import {conflictMessage, findConflict, humanizeKey, shortcutKeyAction} from './lib/shortcutConflicts.js';
 
 const GHOSTTY_REFERENCE = 'https://ghostty.org/docs/config/reference#quick-terminal-position';
 
-// The resize pair has no row, but a combination it holds is still taken.
-const SHORTCUT_KEYS = ['toggle', 'size-inc', 'size-dec', 'toggle-maximize'];
+const SHORTCUT_KEYS = [
+    Shortcuts.TOGGLE, Shortcuts.TOGGLE_MAXIMIZE, Shortcuts.SIZE_INC, Shortcuts.SIZE_DEC,
+    Shortcuts.OPACITY_INC, Shortcuts.OPACITY_DEC,
+];
 
 function shortcutTitle(key) {
     return {
-        'toggle': _('Toggle the terminal'),
-        'size-inc': _('Grow the terminal'),
-        'size-dec': _('Shrink the terminal'),
-        'toggle-maximize': _('Maximize the terminal'),
+        [Shortcuts.TOGGLE]: _('Toggle the terminal'),
+        [Shortcuts.SIZE_INC]: _('Grow the terminal'),
+        [Shortcuts.SIZE_DEC]: _('Shrink the terminal'),
+        [Shortcuts.TOGGLE_MAXIMIZE]: _('Maximize the terminal'),
+        [Shortcuts.OPACITY_INC]: _('More opaque'),
+        [Shortcuts.OPACITY_DEC]: _('More transparent'),
     }[key];
 }
 
@@ -77,6 +82,7 @@ export default class GhosttyQuickTerminalPreferences extends ExtensionPreference
         ]));
         window.add(this._page('shortcuts', _('Shortcuts'), 'input-keyboard-symbolic', [
             this._shortcutGroup(window, settings),
+            this._focusedShortcutGroup(window, settings),
             ...this._keybindGroups(window, settings),
         ]));
     }
@@ -94,10 +100,42 @@ export default class GhosttyQuickTerminalPreferences extends ExtensionPreference
             description: _('A shortcut set here is taken by the shell, so pick combinations no application needs and that GNOME does not already use.'),
         });
         for (const [key, subtitle] of [
-            ['toggle', _('Shows, focuses or hides the quick terminal')],
-            ['toggle-maximize', _('Fills the work area and puts it back, size and span kept')],
+            [Shortcuts.TOGGLE, _('Shows, focuses or hides the quick terminal')],
+            [Shortcuts.TOGGLE_MAXIMIZE, _('Fills the work area and puts it back, size and span kept')],
         ])
             group.add(this._shortcutRow(window, settings, key, shortcutTitle(key), subtitle));
+        return group;
+    }
+
+    _focusedShortcutGroup(window, settings) {
+        const group = new Adw.PreferencesGroup({
+            title: _('While the terminal has the keyboard'),
+            description: _('The programs in the terminal never see these. Clear one to give its combination back to them.'),
+        });
+        for (const [key, subtitle] of [
+            [Shortcuts.SIZE_INC, _('5 percent at a time')],
+            [Shortcuts.SIZE_DEC, _('5 percent at a time')],
+            [Shortcuts.OPACITY_INC, _('Turns on the opacity override')],
+            [Shortcuts.OPACITY_DEC, _('Turns on the opacity override')],
+        ])
+            group.add(this._shortcutRow(window, settings, key, shortcutTitle(key), subtitle));
+
+        // A switch rather than a row, since Escape on its own is what cancels
+        // the capture dialog.
+        const escape = new Adw.SwitchRow({
+            title: _('Hide with Escape'),
+            subtitle: _('Editors, pagers and Ghostty’s own search then never get the key'),
+        });
+        const sync = () => {
+            escape.active = settings.get_strv(Shortcuts.HIDE).length > 0;
+        };
+        sync();
+        escape.connect('notify::active', () => {
+            if (escape.active !== settings.get_strv(Shortcuts.HIDE).length > 0)
+                settings.set_strv(Shortcuts.HIDE, escape.active ? ['Escape'] : []);
+        });
+        settings.connect(`changed::${Shortcuts.HIDE}`, sync);
+        group.add(escape);
         return group;
     }
 
@@ -230,9 +268,22 @@ export default class GhosttyQuickTerminalPreferences extends ExtensionPreference
             TRISTATE, [_('From the Ghostty config'), _('On'), _('Off')]));
         const animation = Adw.SpinRow.new_with_range(-1, 2000, 10);
         animation.title = _('Animation duration');
-        animation.subtitle = _('Milliseconds to slide in and out; 0 is instant, -1 the Ghostty config');
+        animation.subtitle = _('Milliseconds; 0 is instant, -1 the Ghostty config');
         settings.bind('animation', animation, 'value', Gio.SettingsBindFlags.DEFAULT);
         group.add(animation);
+
+        const hideAnimation = Adw.SpinRow.new_with_range(-1, 2000, 10);
+        hideAnimation.title = _('Duration when hiding');
+        hideAnimation.subtitle = _('Milliseconds; -1 is the same as when showing');
+        settings.bind('hide-animation', hideAnimation, 'value', Gio.SettingsBindFlags.DEFAULT);
+        group.add(hideAnimation);
+        for (const [key, title] of [
+            ['show-style', _('Animation when showing')],
+            ['hide-style', _('Animation when hiding')],
+        ]) {
+            group.add(this._comboRow(settings, key, title, _('A centered terminal always fades'),
+                ANIMATION_STYLES, [_('Slide'), _('Fade')]));
+        }
 
         const panelIcon = new Adw.SwitchRow({
             title: _('Panel icon'),
@@ -473,7 +524,8 @@ export default class GhosttyQuickTerminalPreferences extends ExtensionPreference
         }));
         const sync = (active, shell) => {
             const triggers = active.filter(({action}) => action === store.action).map(({trigger}) => trigger);
-            const [first = '', ...others] = triggers.map(triggerAccelerator).filter(Boolean);
+            // Ghostty binds `alt+1` and `alt+digit_1`, which read the same.
+            const [first = '', ...others] = new Set(triggers.map(triggerAccelerator).filter(Boolean));
             label.accelerator = first;
             row.subtitle = others.length === 0 ? '' : GLib.markup_escape_text(
                 // Translators: %s is a list of key combinations.

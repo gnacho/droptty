@@ -14,3 +14,4 @@ One decision per file, numbered in order of acceptance.
 - [0010 Appearance reaches Ghostty in a generated config file](0010-appearance-in-a-generated-config-file.md)
 - [0011 The preferences may override the Ghostty config](0011-the-preferences-may-override-the-ghostty-config.md) (amends 0003)
 - [0012 The tab menu is extended by replacing Ghostty's interface resource](0012-tab-menu-by-replacing-the-interface-resource.md)
+- [0013 The Ghostty process outlives other extensions and leaves the shell's unit](0013-the-process-outlives-other-extensions.md)

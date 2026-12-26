@@ -17,6 +17,21 @@
       <summary>Shrink shortcut</summary>
       <description>Keybinding that shrinks the focused terminal along its drop axis. The default is the arrow pointing the way the free edge travels, which for a terminal dropping from the top is back up towards the panel. Registered only while the terminal has the keyboard, so the combination stays with the rest of the desktop the rest of the time.</description>
     </key>
+    <key name="quick-terminal-opacity-inc" type="as">
+      <default><![CDATA[[]]]></default>
+      <summary>More opaque shortcut</summary>
+      <description>Keybinding that raises the background opacity of the focused terminal by 5 percent and turns the override on. Registered only while the terminal has the keyboard.</description>
+    </key>
+    <key name="quick-terminal-opacity-dec" type="as">
+      <default><![CDATA[[]]]></default>
+      <summary>More transparent shortcut</summary>
+      <description>Keybinding that lowers the background opacity of the focused terminal by 5 percent and turns the override on. Registered only while the terminal has the keyboard.</description>
+    </key>
+    <key name="quick-terminal-hide" type="as">
+      <default><![CDATA[[]]]></default>
+      <summary>Hide shortcut</summary>
+      <description>Keybinding that puts the focused terminal away. The preferences offer Escape for it. Registered only while the terminal has the keyboard.</description>
+    </key>
     <key name="size" type="i">
       <range min="10" max="100"/>
       <default>80</default>
@@ -114,6 +129,30 @@
       <default>-1</default>
       <summary>Animation duration</summary>
       <description>Milliseconds the terminal takes to slide in and out. Zero drops it instantly and -1 takes quick-terminal-animation-duration from the Ghostty config.</description>
+    </key>
+    <key name="hide-animation" type="i">
+      <range min="-1" max="2000"/>
+      <default>-1</default>
+      <summary>Animation duration when hiding</summary>
+      <description>Milliseconds the terminal takes to go away. Zero is instant and -1 takes as long as showing it.</description>
+    </key>
+    <key name="show-style" type="s">
+      <choices>
+        <choice value="slide"/>
+        <choice value="fade"/>
+      </choices>
+      <default>'slide'</default>
+      <summary>Animation when showing</summary>
+      <description>Whether the terminal slides or fades as it comes into view. A centered terminal always fades.</description>
+    </key>
+    <key name="hide-style" type="s">
+      <choices>
+        <choice value="slide"/>
+        <choice value="fade"/>
+      </choices>
+      <default>'slide'</default>
+      <summary>Animation when hiding</summary>
+      <description>Whether the terminal slides or fades as it goes away. A centered terminal always fades.</description>
     </key>
     <key name="theme-dark" type="s">
       <default>''</default>

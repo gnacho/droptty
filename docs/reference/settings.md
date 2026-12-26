@@ -15,10 +15,16 @@ Schema id: `org.gnome.shell.extensions.ghostty-quick-terminal`.
 | `quick-terminal-size-inc` | `as` | `['<Control>Down']` | Keybinding that grows the focused terminal by 5 percent, the arrow following the edge a top drop grows towards; registered only while the terminal has the focus |
 | `quick-terminal-size-dec` | `as` | `['<Control>Up']` | Keybinding that shrinks the focused terminal by 5 percent, back the way it came; registered only while the terminal has the focus |
 | `quick-terminal-toggle-maximize` | `as` | `[]` | Keybinding that fills the work area with the focused terminal and puts it back |
+| `quick-terminal-opacity-inc` | `as` | `[]` | Keybinding that raises the background opacity by 5 percent and turns `override-opacity` on; registered only while the terminal has the focus |
+| `quick-terminal-opacity-dec` | `as` | `[]` | Keybinding that lowers it, the same way |
+| `quick-terminal-hide` | `as` | `[]` | Keybinding that hides the focused terminal; the preferences offer Escape for it. Registered only while the terminal has the focus |
 | `maximize` | `b` | `false` | Fills the work area, leaving `size` and `span` untouched |
 | `position` | `s` | `'config'` | Edge to drop from: `config`, `top`, `bottom`, `left`, `right` or `center` |
 | `autohide` | `s` | `'config'` | Hide on focus loss: `config`, `on` or `off` |
-| `animation` | `i` | `-1` | Slide duration in milliseconds, 0 to 2000; `-1` takes it from the Ghostty config |
+| `animation` | `i` | `-1` | Animation duration in milliseconds, 0 to 2000; `-1` takes it from the Ghostty config |
+| `hide-animation` | `i` | `-1` | Animation duration when hiding, 0 to 2000; `-1` takes as long as showing |
+| `show-style` | `s` | `'slide'` | How the terminal comes into view: `slide` or `fade` |
+| `hide-style` | `s` | `'slide'` | How it goes away: `slide` or `fade` |
 | `monitor` | `s` | `'config'` | Monitor to drop on: `config`, `focused`, `primary`, `pointer`, or a connector name such as `DP-1` |
 | `size` | `i` | `80` | Percentage of the work area along the drop axis, 10 to 100 |
 | `span` | `i` | `100` | Percentage of the work area across the drop axis, 10 to 100; not used when centered |

@@ -53,7 +53,9 @@ it, so a change can be watched as it is made even with autohide on.
 | Maximize | Off | Fills the work area for as long as it is on, as a switch and as a shortcut of its own. Size and Span keep their values, so turning it off puts the terminal back where it was, and the three rows are greyed out while it is on. The resize shortcuts do nothing either and the drag handle on the open edge goes away, since there is nothing left to resize |
 | Hide when it loses focus | From the Ghostty config | Puts the terminal away as soon as another window takes the keyboard, overriding `quick-terminal-autohide` |
 | Confirm before closing | From the Ghostty config | Asks before closing a tab or split with something still running in it |
-| Animation duration | From the Ghostty config | Milliseconds to slide in and out. Zero drops it instantly and -1 takes `quick-terminal-animation-duration` from the Ghostty config |
+| Animation duration | From the Ghostty config | Milliseconds. Zero drops it instantly and -1 takes `quick-terminal-animation-duration` from the Ghostty config |
+| Duration when hiding | Same as showing | Milliseconds the terminal takes to go away, -1 for as long as it takes to show |
+| Animation when showing, when hiding | Slide | Slides past its edge or fades in place, chosen for each direction. A centered terminal always fades |
 | Panel icon | On | Adds a terminal button to the top bar. The primary button toggles the drop-down, the secondary one opens Ghostty's own menu |
 | Extra arguments | none | Appended to the Ghostty command line. Quotes work as in a shell, and text with one left open is not saved |
 
@@ -89,7 +91,15 @@ it, so a change can be watched as it is made even with autohide on.
 
 Maximizing has a shortcut on this page too, unset by default.
 
-The rows under it, for tabs, splits and text, are the keybinds Ghostty itself
+The next group works only while the terminal has the keyboard: growing and
+shrinking it, making it more opaque or more transparent, and hiding it with
+Escape. The opacity pair is unset by default. It starts from what is on screen
+and turns the opacity override on. Hiding with Escape is a switch, off by
+default, because editors, pagers and Ghostty's own search all use the key and
+none of them gets it while the switch is on.
+
+The rows after that, for tabs, going to a tab by number, splits and text, are
+the keybinds Ghostty itself
 answers to. They show what your Ghostty config gives each action until you
 change one. A combination is captured by pressing it and replaces the ones the
 action had, Backspace leaves the action with none, and the arrow at the end of
@@ -106,14 +116,13 @@ keybinds on a terminal surface, and the overview is not one, so pressing the
 combination a second time does nothing.
 
 `Ctrl+Down` and `Ctrl+Up` resize the focused terminal by 5 percent along its
-drop axis, and have no row here. The arrow points the way the free edge
+drop axis. The arrow points the way the free edge
 travels when dropping from the top. The shell can only take a combination
 from every application at once, so the two are registered while the terminal
 has the keyboard and given back the moment it loses it. Until then they do not
 reach whatever is running inside it, which matters for a TUI that uses them.
-The keys behind them, `quick-terminal-size-inc` and `quick-terminal-size-dec`,
-can still be set directly, for instance to swap them for a terminal that drops
-from the bottom.
+Clear their rows to give the combinations back to it, or swap them for a terminal
+that drops from the bottom.
 
 The binary to launch is a setting too, `ghostty-command`, but not a row: a
 settings dialog is not where you go looking for a path, and the handful of

@@ -243,7 +243,7 @@ export class QuickTerminal {
         // would otherwise be left saying the opposite.
         if (visible === false) {
             this._setState('hidden');
-            this._setActorState(hiddenState(this._config.position, this._target));
+            this._setActorState(this._outOfSight(this._config.showStyle));
             this._setHidden(true);
             if (global.display.focus_window === window)
                 this._restoreFocus();
@@ -298,16 +298,17 @@ export class QuickTerminal {
         const focus = global.display.focus_window;
         if (focus && focus !== window)
             this._returnFocus = focus;
-        const wasVisible = this.visible;
+        // Caught on its way out, it turns round from where it is.
+        const wasHidden = this._state === 'hidden';
         this._setState('showing');
-        if (!wasVisible)
-            this._setActorState(hiddenState(this._config.position, this._target));
+        if (wasHidden)
+            this._setActorState(this._outOfSight(this._config.showStyle));
         // Mutter shows the window and its actor on its next visibility pass.
         // Activating the window runs that pass at once, so focus lands on a
         // showing window.
         this._setHidden(false);
         Main.activateWindow(window);
-        this._ease({x: 0, y: 0, opacity: 255}, Clutter.AnimationMode.EASE_OUT_QUAD,
+        this._ease({x: 0, y: 0, opacity: 255}, this._config.animationMs, Clutter.AnimationMode.EASE_OUT_QUAD,
             () => {
                 if (this._window !== window || this._state !== 'showing')
                     return;
@@ -357,7 +358,7 @@ export class QuickTerminal {
         this._dragPercent = null;
         this._handle.hide();
         actor.remove_all_transitions();
-        this._ease(hiddenState(this._config.position, this._target), Clutter.AnimationMode.EASE_IN_QUAD,
+        this._ease(this._outOfSight(this._config.hideStyle), this._config.hideMs, Clutter.AnimationMode.EASE_IN_QUAD,
             () => this._completeHide(window));
     }
 
@@ -463,8 +464,11 @@ export class QuickTerminal {
         return client;
     }
 
-    _ease(state, mode, onComplete) {
-        const duration = this._config.animationMs;
+    _outOfSight(style) {
+        return hiddenState(this._config.position, this._target, style);
+    }
+
+    _ease(state, duration, mode, onComplete) {
         if (duration === 0) {
             this._setActorState(state);
             onComplete();
@@ -494,7 +498,7 @@ export class QuickTerminal {
         this._attach(window, {place: false});
         // Take over the first map: skip the shell's zoom and slide instead.
         Main.wm.skipNextEffect(this._actor);
-        this._setActorState(hiddenState(this._config.position, this._target));
+        this._setActorState(this._outOfSight(this._config.showStyle));
         this._mapId = global.window_manager.connect('map', (wm, actor) => {
             if (actor !== this._actor)
                 return;

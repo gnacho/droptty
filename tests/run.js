@@ -19,7 +19,7 @@ import {
     triggerFromKey, validTrigger,
 } from '../src/lib/keybinds.js';
 import {runsItsOwnCommand, shellWrapper} from '../src/lib/shellWrapper.js';
-import {appearanceConfig, chromeCss} from '../src/lib/appearance.js';
+import {appearanceConfig, chromeCss, stepOpacity} from '../src/lib/appearance.js';
 import {parseShowConfig, quickTerminalSettings, applyOverrides, DEFAULT_CONFIG} from '../src/lib/ghosttyConfig.js';
 import {followsMoment, monitorLabel, resolveMonitor} from '../src/lib/monitors.js';
 import {POPULAR, parseThemes, themeSections, themeValues} from '../src/lib/themes.js';
@@ -90,6 +90,7 @@ eq(hiddenState('bottom', rect), {x: 0, y: 307, opacity: 255}, 'hidden below the 
 eq(hiddenState('left', rect), {x: -1280, y: 0, opacity: 255}, 'hidden left');
 eq(hiddenState('right', rect), {x: 1280, y: 0, opacity: 255}, 'hidden right');
 eq(hiddenState('center', rect), {x: 0, y: 0, opacity: 0}, 'center fades');
+eq(hiddenState('top', rect, 'fade'), {x: 0, y: 0, opacity: 0}, 'an edge can fade too');
 
 eq(sameRect(rect, {...rect}), true, 'same rect');
 eq(sameRect(rect, {...rect, height: 1}), false, 'different rect');
@@ -243,7 +244,10 @@ eq(lines({confirmClose: 'config'}), [], 'closing left to the Ghostty config');
 
 // The three settings that never reach Ghostty, because they describe the
 // window the shell draws rather than the terminal inside it.
-const fromGhostty = Object.freeze({position: 'left', autohide: true, animationMs: 150, screen: 'pointer'});
+const fromGhostty = Object.freeze({
+    position: 'left', autohide: true, animationMs: 150, hideMs: 150,
+    showStyle: 'slide', hideStyle: 'slide', opacity: 1, screen: 'pointer', shell: '',
+});
 eq(applyOverrides(fromGhostty), fromGhostty, 'no override leaves the Ghostty config alone');
 eq(applyOverrides(fromGhostty, {position: 'bottom'}).position, 'bottom', 'the position is overridden');
 eq(applyOverrides(fromGhostty, {position: 'sideways'}).position, 'left',
@@ -255,6 +259,10 @@ eq(applyOverrides({...fromGhostty, autohide: false}, {autohide: 'config'}).autoh
 eq(applyOverrides(fromGhostty, {animationMs: 0}).animationMs, 0, 'no animation is an animation');
 eq(applyOverrides(fromGhostty, {animationMs: -1}).animationMs, 150,
     'minus one animation means the Ghostty config decides');
+eq(applyOverrides(fromGhostty, {animationMs: 300}).hideMs, 300, 'hiding takes as long as showing');
+eq(applyOverrides(fromGhostty, {animationMs: 300, hideMs: 0}).hideMs, 0, 'unless it has a duration of its own');
+eq(applyOverrides(fromGhostty, {hideStyle: 'fade'}).hideStyle, 'fade', 'and a style of its own');
+eq(applyOverrides(fromGhostty, {showStyle: 'spin'}).showStyle, 'slide', 'an unknown style slides');
 eq(applyOverrides(fromGhostty, {animationMs: 9000}).animationMs, 2000, 'the animation is capped');
 eq(applyOverrides(fromGhostty, {position: 'top'}).screen, 'pointer',
     'overriding one setting leaves the others as Ghostty reported them');
@@ -277,7 +285,10 @@ const map = parseShowConfig(sample);
 eq(map.get('keybind'), ['ctrl+shift+t=new_tab', 'super+grave=toggle_quick_terminal'], 'repeated keys accumulate');
 eq(map.get('title'), [''], 'empty value parses');
 eq(map.has('# comment'), false, 'comments skipped');
-eq(quickTerminalSettings(map), {position: 'bottom', autohide: true, animationMs: 350, screen: 'pointer', shell: ''}, 'quick terminal settings');
+eq(quickTerminalSettings(map), {
+    ...DEFAULT_CONFIG, position: 'bottom', autohide: true, animationMs: 350, screen: 'pointer',
+}, 'quick terminal settings');
+eq(quickTerminalSettings(parseShowConfig('background-opacity = 0.8')).opacity, 0.8, 'the opacity is read');
 eq(quickTerminalSettings(new Map()), DEFAULT_CONFIG, 'defaults when keys are absent');
 eq(quickTerminalSettings(parseShowConfig('quick-terminal-position = diagonal\nquick-terminal-animation-duration = -1')),
     DEFAULT_CONFIG, 'invalid values fall back');
@@ -568,6 +579,9 @@ eq(conflictMessage(takenByShell).includes('would not reach'), true, 'what the sh
 const configHome = GLib.dir_make_tmp('gqt-XXXXXX');
 GLib.setenv('XDG_CONFIG_HOME', configHome, true);
 const {ConfigWatcher, binaryStamp} = await import('../src/lib/ghostty.js');
+eq(stepOpacity(0.95, 0.05), 1, 'opacity steps up');
+eq(stepOpacity(1, 0.05), 1, 'and stops at opaque');
+eq(stepOpacity(0.1, -0.05), 0.1, 'and before it is gone');
 
 const moment = {screen: 'primary', connectors: ['DP-1', 'HDMI-1']};
 eq(followsMoment('pointer', moment), true, 'the pointer moves on');

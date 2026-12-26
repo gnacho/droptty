@@ -6,6 +6,9 @@ export const TOGGLE = 'quick-terminal-toggle';
 export const TOGGLE_MAXIMIZE = 'quick-terminal-toggle-maximize';
 export const SIZE_INC = 'quick-terminal-size-inc';
 export const SIZE_DEC = 'quick-terminal-size-dec';
+export const OPACITY_INC = 'quick-terminal-opacity-inc';
+export const OPACITY_DEC = 'quick-terminal-opacity-dec';
+export const HIDE = 'quick-terminal-hide';
 
 const OLD_NAMES = {
     'toggle': TOGGLE,

@@ -7,7 +7,7 @@ import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
 import {ExtensionState} from 'resource:///org/gnome/shell/misc/extensionUtils.js';
 
-import {appearanceConfig, chromeCss} from './lib/appearance.js';
+import {OPACITY_STEP, appearanceConfig, chromeCss, stepOpacity} from './lib/appearance.js';
 import {DBusApi} from './lib/dbus.js';
 import {SIZE_STEP} from './lib/geometry.js';
 import {ConfigWatcher, GhosttyClient, OVERRIDES_FILE, binaryStamp, launchArgs, loadQuickTerminalConfig, windowUi} from './lib/ghostty.js';
@@ -41,7 +41,7 @@ const APPEARANCE_KEYS = [
 // Settings that describe the window the shell draws rather than the terminal
 // Ghostty draws, so they never reach the config file: they override what was
 // read from Ghostty's own.
-const OVERRIDE_KEYS = ['position', 'autohide', 'animation'];
+const OVERRIDE_KEYS = ['position', 'autohide', 'animation', 'hide-animation', 'show-style', 'hide-style'];
 
 // A slider dragged in the preferences writes its key on every step it
 // passes, and a write used to be a file rewritten and a SIGUSR2 for Ghostty
@@ -55,6 +55,7 @@ export default class GhosttyQuickTerminalExtension extends Extension {
         this._settings = this.getSettings();
         Shortcuts.migrateShortcuts(this._settings);
         this._bound = new Set();
+        this._hideIdle = 0;
         this._cancellable = new Gio.Cancellable();
         // The interface file and the binary it was read from.
         this._windowUi = null;
@@ -142,6 +143,9 @@ export default class GhosttyQuickTerminalExtension extends Extension {
         this._syncFocusShortcuts(false);
         for (const name of [...this._bound])
             this._unbind(name);
+        if (this._hideIdle)
+            GLib.Source.remove(this._hideIdle);
+        this._hideIdle = 0;
         this._settings.disconnect(this._maximizeChangedId);
         this._settings.disconnect(this._sizeChangedId);
         this._settings.disconnect(this._spanChangedId);
@@ -425,16 +429,43 @@ export default class GhosttyQuickTerminalExtension extends Extension {
             return;
         this._focusShortcuts = focused;
         if (!focused) {
-            this._unbind(Shortcuts.SIZE_INC);
-            this._unbind(Shortcuts.SIZE_DEC);
+            for (const name of [Shortcuts.SIZE_INC, Shortcuts.SIZE_DEC,
+                Shortcuts.OPACITY_INC, Shortcuts.OPACITY_DEC, Shortcuts.HIDE])
+                this._unbind(name);
             return;
         }
         // Autorepeat is wanted here: holding the key resizes continuously.
         for (const [name, handler] of [
             [Shortcuts.SIZE_INC, () => this._terminal.adjustSize(SIZE_STEP)],
             [Shortcuts.SIZE_DEC, () => this._terminal.adjustSize(-SIZE_STEP)],
+            [Shortcuts.OPACITY_INC, () => this._adjustOpacity(OPACITY_STEP)],
+            [Shortcuts.OPACITY_DEC, () => this._adjustOpacity(-OPACITY_STEP)],
         ])
             this._bind(name, Meta.KeyBindingFlags.NONE, Shell.ActionMode.NORMAL, handler);
+        this._bind(Shortcuts.HIDE, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+            Shell.ActionMode.NORMAL, () => this._hideSoon());
+    }
+
+    // Hiding takes this very shortcut away, which has to wait until Mutter is
+    // done running it.
+    _hideSoon() {
+        if (this._hideIdle)
+            return;
+        this._hideIdle = GLib.idle_add(GLib.PRIORITY_DEFAULT, () => {
+            this._hideIdle = 0;
+            this._terminal.hide();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    // Starts from what is on screen, which is Ghostty's own value until the
+    // override is on.
+    _adjustOpacity(delta) {
+        const current = this._settings.get_boolean('override-opacity')
+            ? this._settings.get_double('opacity')
+            : this._ghosttyConfig.opacity;
+        this._settings.set_double('opacity', stepOpacity(current, delta));
+        this._settings.set_boolean('override-opacity', true);
     }
 
     _syncPanelIcon() {
@@ -469,6 +500,9 @@ export default class GhosttyQuickTerminalExtension extends Extension {
             position: this._settings.get_string('position'),
             autohide: this._settings.get_string('autohide'),
             animationMs: this._settings.get_int('animation'),
+            hideMs: this._settings.get_int('hide-animation'),
+            showStyle: this._settings.get_string('show-style'),
+            hideStyle: this._settings.get_string('hide-style'),
         }));
     }
 

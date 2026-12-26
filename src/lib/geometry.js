@@ -2,6 +2,7 @@
 
 export const POSITIONS = ['top', 'bottom', 'left', 'right', 'center'];
 export const HANDLE_THICKNESS = 8;
+export const ANIMATION_STYLES = ['slide', 'fade'];
 
 // Percentage points one keyboard resize step moves, matching the step of
 // the size control in the preferences.
@@ -83,8 +84,11 @@ export function targetRect(workArea, position, fraction, span = 1, alignment = '
 }
 
 // Actor translation and opacity that put a window at `position` out of
-// sight. Edge positions slide off their edge; center fades.
-export function hiddenState(position, rect) {
+// sight. Edge positions slide off their edge or fade in place; center has no
+// edge to slide off, so it always fades.
+export function hiddenState(position, rect, style = 'slide') {
+    if (style === 'fade')
+        return {x: 0, y: 0, opacity: 0};
     switch (position) {
     case 'bottom':
         return {x: 0, y: rect.height, opacity: 255};

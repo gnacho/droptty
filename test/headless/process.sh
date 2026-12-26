@@ -214,6 +214,50 @@ expect 'the lookalike above the terminal' "$state" 'false Ghostty Quick Terminal
 sleep 1
 step 'a window dressed as the preferences gets no special treatment'
 
+ext_call Show
+sleep 1
+ext_settings set quick-terminal-opacity-dec "['<Control><Alt>o']"
+sleep 1
+key 'imports.gi.Clutter.KEY_Control_L, imports.gi.Clutter.KEY_Alt_L, imports.gi.Clutter.KEY_o'
+expect 'the opacity' "$(printf %.2f "$(ext_settings get opacity)")" 0.95
+expect 'the opacity override' "$(ext_settings get override-opacity)" true
+key 'imports.gi.Clutter.KEY_Control_L, imports.gi.Clutter.KEY_Alt_L, imports.gi.Clutter.KEY_o'
+expect 'the opacity' "$(printf %.2f "$(ext_settings get opacity)")" 0.90
+grep -q 'background-opacity = 0.9' "$XDG_RUNTIME_DIR/ghostty-quick-terminal/appearance-$WAYLAND_DISPLAY.conf" \
+  || fail 'the opacity did not reach the config'
+key 'imports.gi.Clutter.KEY_Escape'
+expect 'the terminal after Escape, unset' "$(shown)" true
+ext_settings set quick-terminal-hide "['Escape']"
+sleep 1
+key 'imports.gi.Clutter.KEY_Escape'
+expect 'the terminal after Escape' "$(shown)" false
+ext_settings reset quick-terminal-hide
+step 'opacity and Escape shortcuts work in the focused terminal'
+
+# Read part way through, slowly enough to be sure of where it is.
+ext_call Show
+sleep 1
+ext_settings set hide-animation 2000
+ext_settings set hide-style fade
+sleep 0.5
+ext_call Hide
+sleep 0.7
+state=$(ev "(() => { const a = $window.get_compositor_private(); return [a.translation_y === 0, a.opacity < 255 && a.opacity > 0].join(' '); })()")
+expect 'a fade part way through' "$state" 'true true'
+# Turned round half way, it goes on from there.
+ext_call Show
+sleep 1
+expect 'the terminal shown while hiding' "$(ev "(() => { const a = $window.get_compositor_private(); return [a.visible, a.translation_y, a.opacity].join(' '); })()")" 'true 0 255'
+ext_settings reset hide-style
+ext_call Hide
+sleep 0.7
+state=$(ev "(() => { const a = $window.get_compositor_private(); return [a.translation_y < 0, a.opacity].join(' '); })()")
+expect 'a slide part way through' "$state" 'true 255'
+sleep 2
+expect 'the terminal after sliding' "$(shown)" false
+ext_settings reset hide-animation
+step 'hiding has its own duration and style'
+
 # Someone else holding a name must neither break ours nor lose theirs.
 bind="(() => String(Main.wm.addKeybinding('quick-terminal-size-dec', Main.extensionManager.lookup('$uuid').stateObj._settings, imports.gi.Meta.KeyBindingFlags.NONE, imports.gi.Shell.ActionMode.NORMAL, () => {})))()"
 [[ "$(ev "$bind")" != 0 ]] || fail 'the harness could not take the shortcut name'

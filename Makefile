@@ -1,6 +1,6 @@
 .DEFAULT_GOAL := help
 
-UUID   := ghostty-quick-terminal@abn.is
+UUID   := ghostty-quick-terminal@gnacho.github.io
 SCHEMA := src/schemas/org.gnome.shell.extensions.ghostty-quick-terminal.gschema.xml
 ZIP    := dist/$(UUID).shell-extension.zip
 JS     := $(shell find src tests -name '*.js')

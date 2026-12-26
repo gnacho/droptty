@@ -451,7 +451,7 @@ const UI = `<interface><template class="GhosttyWindow">${SETUP}</template>` +
     '<menu id="tab_context_menu"><item><attribute name="label" translatable="yes">' +
     'Change Tab Title\u2026</attribute><attribute name="action">' +
     'win.prompt-context-tab-title</attribute></item></menu></interface>';
-const UUID = 'ghostty-quick-terminal@abn.is';
+const UUID = 'ghostty-quick-terminal@gnacho.github.io';
 const extended = extendTabMenu(UI, text => text, UUID);
 eq(extended.includes('win.prompt-context-tab-title'), true,
     'the item Ghostty ships is still there');

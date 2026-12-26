@@ -72,7 +72,7 @@ ext_settings() {
 }
 fail() {
   printf 'process: FAIL %s\n' "$1" >&2
-  grep -iE 'ghostty quick|abn.is|JS ERROR' "$sandbox/shell.log" | tail -15 >&2
+  grep -iE "ghostty quick|$uuid|JS ERROR" "$sandbox/shell.log" | tail -15 >&2
   exit 1
 }
 step() { printf 'process: %s\n' "$1"; }

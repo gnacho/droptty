@@ -20,9 +20,11 @@ covered by unit tests run with `gjs`.
 | `lib/ghostty.js` | Launching Ghostty, loading its config, watching the config directory |
 | `lib/keybinds.js` | The Ghostty keybinds the preferences offer, the spelling of a combination, and the config lines for the ones that were changed. Pure. |
 | `lib/monitors.js` | Resolving the monitor setting against the shell's monitors and the Ghostty config, with a fallback when a named output is gone. Pure. |
-| `lib/prefsWindow.js` | Keeps the preferences above the terminal while it is on screen |
+| `lib/prefsWindow.js` | Keeps the preferences above the terminal while it is on screen, known by their window and by the process behind it |
 | `lib/panelIcon.js` | The optional top bar button that toggles the terminal |
 | `lib/resizeHandle.js` | The invisible open-edge drag strip and pointer pan gesture for live resizing |
+| `lib/scope.js` | Moving Ghostty out of the shell's systemd unit into a scope of its own |
+| `lib/shortcuts.js` | The names of the shell's shortcuts, and carrying over what was set under the old ones. Pure. |
 | `lib/shellWrapper.js` | The script that keeps the tab menu's environment variable from the shell Ghostty runs. Pure. |
 | `lib/tabMenu.js` | Inserting the window actions into the interface file Ghostty builds its tab menu from, and the value the resource overlay takes. Pure. |
 | `lib/terminal.js` | The window state machine: adopt, place, resize, show, hide, toggle, autohide |
@@ -39,4 +41,5 @@ covered by unit tests run with `gjs`.
 `tests/` holds unit tests for the pure modules. `test/headless/` holds an
 integration harness that boots an isolated headless GNOME Shell on a private
 session bus, installs the built extension, drives it over D-Bus and checks
-the window geometry. See the [testing guide](../contribution/testing.md).
+the window geometry. A second script there covers what happens around the
+Ghostty process. See the [testing guide](../contribution/testing.md).

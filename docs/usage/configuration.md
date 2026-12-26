@@ -21,7 +21,7 @@ Changes are picked up when the file is saved.
 | `quick-terminal-position` | `top`, `bottom`, `left`, `right`, `center` | Which edge the terminal slides in from |
 | `quick-terminal-autohide` | `true`, `false` | Hide when focus moves elsewhere. Clipboard tools such as `wl-copy` do not count |
 | `quick-terminal-animation-duration` | seconds, `0` disables | Slide duration |
-| `quick-terminal-screen` | `mouse` for the monitor under the pointer, anything else for the primary monitor | Which monitor, unless the extension's Monitor setting names one |
+| `quick-terminal-screen` | `mouse` for the monitor under the pointer, anything else for the primary monitor | Which monitor, picked when the terminal is shown, unless the extension's Monitor setting names one |
 
 Everything else in the Ghostty config applies as usual: font, theme,
 shell integration, keybinds inside the terminal. The extension's preferences
@@ -46,7 +46,7 @@ it, so a change can be watched as it is made even with autohide on.
 | Setting | Default | Effect |
 |---------|---------|--------|
 | Position | From the Ghostty config | Edge the terminal drops from. Same five values as `quick-terminal-position`, which is where the default comes from |
-| Monitor | From the Ghostty config | Which screen the terminal drops on. Beyond what `quick-terminal-screen` offers, it can follow the focused window or stay on one output picked by connector name |
+| Monitor | From the Ghostty config | Which screen the terminal drops on. Beyond what `quick-terminal-screen` offers, it can follow the focused window or stay on one output picked by connector name. A terminal that follows the pointer or the focus picks its screen when it is shown and keeps it while it is open |
 | Size | 80 percent | Height for top and bottom, width for left and right, both for center. Percentages are of the work area, the screen minus the top bar and anything else reserved, so a maximized terminal does not cover the top bar either. Dragging the open edge or resizing via the window manager updates it |
 | Span | 100 percent | How much of the other axis the terminal covers: width for top and bottom, height for left and right. Full width across an ultrawide is a long way for the eyes to travel, and Ghostty has no setting of its own for this. A centered terminal is sized on both axes by Size, so Span does not apply to it |
 | Alignment | Center | Where a terminal narrower than the work area sits along its edge. Start is left for top and bottom, top for left and right. Resizing the window sideways updates Span, and Alignment then decides where the narrower window sits |
@@ -110,9 +110,10 @@ drop axis, and have no row here. The arrow points the way the free edge
 travels when dropping from the top. The shell can only take a combination
 from every application at once, so the two are registered while the terminal
 has the keyboard and given back the moment it loses it. Until then they do not
-reach whatever is running inside it, which matters for a TUI that uses them. The
-keys behind them, `size-inc` and `size-dec`, can still be set directly, for
-instance to swap them for a terminal that drops from the bottom.
+reach whatever is running inside it, which matters for a TUI that uses them.
+The keys behind them, `quick-terminal-size-inc` and `quick-terminal-size-dec`,
+can still be set directly, for instance to swap them for a terminal that drops
+from the bottom.
 
 The binary to launch is a setting too, `ghostty-command`, but not a row: a
 settings dialog is not where you go looking for a path, and the handful of
@@ -204,6 +205,19 @@ again. Your own `quick-terminal.conf` still overrides all three, since it is
 loaded last. See the decision records on the
 [precedence](../adr/0009-appearance-overrides-on-the-command-line.md) and on
 the [file](../adr/0010-appearance-in-a-generated-config-file.md).
+
+## When the terminal ends
+
+Turning this extension off ends the terminal and what runs in it, and so does
+logging out. Locking the screen does not, and neither does turning another
+extension off or updating it.
+
+If Ghostty cannot start, or closes before its window opens, a notification
+titled "Ghostty did not start" says so. The reason is in the system log:
+
+```sh
+journalctl --user -b | grep -i ghostty
+```
 
 ## From the command line
 

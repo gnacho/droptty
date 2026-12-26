@@ -21,7 +21,7 @@ import {
 import {runsItsOwnCommand, shellWrapper} from '../src/lib/shellWrapper.js';
 import {appearanceConfig, chromeCss} from '../src/lib/appearance.js';
 import {parseShowConfig, quickTerminalSettings, applyOverrides, DEFAULT_CONFIG} from '../src/lib/ghosttyConfig.js';
-import {monitorLabel, resolveMonitor} from '../src/lib/monitors.js';
+import {followsMoment, monitorLabel, resolveMonitor} from '../src/lib/monitors.js';
 import {POPULAR, parseThemes, themeSections, themeValues} from '../src/lib/themes.js';
 import {actionTarget} from '../src/lib/windowActions.js';
 import {extendTabMenu, resourceOverlay, settingsItem, tabMenuSections} from '../src/lib/tabMenu.js';
@@ -35,6 +35,7 @@ import {
     KEYBINDING_SCHEMAS,
     shortcutKeyAction,
 } from '../src/lib/shortcutConflicts.js';
+import {SIZE_INC, migrateShortcuts} from '../src/lib/shortcuts.js';
 import {inhibitSystemShortcuts} from '../src/lib/systemShortcuts.js';
 
 let failures = 0;
@@ -567,6 +568,33 @@ eq(conflictMessage(takenByShell).includes('would not reach'), true, 'what the sh
 const configHome = GLib.dir_make_tmp('gqt-XXXXXX');
 GLib.setenv('XDG_CONFIG_HOME', configHome, true);
 const {ConfigWatcher, binaryStamp} = await import('../src/lib/ghostty.js');
+
+const moment = {screen: 'primary', connectors: ['DP-1', 'HDMI-1']};
+eq(followsMoment('pointer', moment), true, 'the pointer moves on');
+eq(followsMoment('focused', moment), true, 'so does the focus');
+eq(followsMoment('primary', moment), false, 'the primary monitor stays');
+eq(followsMoment('HDMI-1', moment), false, 'so does a named one');
+eq(followsMoment('config', moment), false, 'the Ghostty config can name the primary');
+eq(followsMoment('config', {...moment, screen: 'pointer'}), true, 'or the pointer');
+eq(followsMoment('DP-9', {...moment, screen: 'pointer'}), true, 'a missing monitor falls back to it');
+
+function fakeSettings(values) {
+    return {
+        values,
+        get_user_value: key => values[key] ?? null,
+        set_value: (key, value) => {
+            values[key] = value;
+        },
+        reset: key => delete values[key],
+    };
+}
+const fresh = fakeSettings({'size-inc': 'old'});
+migrateShortcuts(fresh);
+eq(fresh.values, {[SIZE_INC]: 'old'}, 'an old shortcut is carried over');
+const chosen = fakeSettings({'size-inc': 'old', [SIZE_INC]: 'new'});
+migrateShortcuts(chosen);
+eq(chosen.values, {[SIZE_INC]: 'new'}, 'but not over a newer one');
+
 let noticed = 0;
 const watcher = new ConfigWatcher(() => noticed++);
 const sleep = ms => new Promise(resolve => GLib.timeout_add(GLib.PRIORITY_DEFAULT, ms, () => {

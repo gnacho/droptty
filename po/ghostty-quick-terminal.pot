@@ -9,11 +9,19 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
+#: src/extension.js:72
+msgid "Ghostty did not start"
+msgstr ""
+
+#: src/extension.js:73
+msgid "It closed before its window opened. The system log says why."
+msgstr ""
+
 #: src/lib/desktopShortcuts.js:54
 msgid "A custom shortcut"
 msgstr ""
 
-#: src/lib/keybinds.js:11 src/prefs.js:70
+#: src/lib/keybinds.js:11 src/prefs.js:71
 msgid "Tabs"
 msgstr ""
 
@@ -147,265 +155,265 @@ msgid ""
 "action stops working."
 msgstr ""
 
-#: src/prefs.js:28
+#: src/prefs.js:29
 msgid "Toggle the terminal"
 msgstr ""
 
-#: src/prefs.js:29
+#: src/prefs.js:30
 msgid "Grow the terminal"
 msgstr ""
 
-#: src/prefs.js:30
+#: src/prefs.js:31
 msgid "Shrink the terminal"
 msgstr ""
 
-#: src/prefs.js:31
+#: src/prefs.js:32
 msgid "Maximize the terminal"
 msgstr ""
 
-#: src/prefs.js:65
+#: src/prefs.js:66
 msgid "Terminal"
 msgstr ""
 
-#: src/prefs.js:74
+#: src/prefs.js:75
 msgid "Appearance"
 msgstr ""
 
-#: src/prefs.js:78
+#: src/prefs.js:79
 msgid "Shortcuts"
 msgstr ""
 
-#: src/prefs.js:93
+#: src/prefs.js:94
 msgid "Anywhere"
 msgstr ""
 
-#: src/prefs.js:94
+#: src/prefs.js:95
 msgid ""
 "A shortcut set here is taken by the shell, so pick combinations no "
 "application needs and that GNOME does not already use."
 msgstr ""
 
-#: src/prefs.js:97
+#: src/prefs.js:98
 msgid "Shows, focuses or hides the quick terminal"
 msgstr ""
 
-#: src/prefs.js:98
+#: src/prefs.js:99
 msgid "Fills the work area and puts it back, size and span kept"
 msgstr ""
 
-#: src/prefs.js:111 src/prefs.js:458
+#: src/prefs.js:112 src/prefs.js:459
 msgid "Not set"
 msgstr ""
 
-#: src/prefs.js:169
+#: src/prefs.js:170
 msgid "Position and size"
 msgstr ""
 
-#: src/prefs.js:170
+#: src/prefs.js:171
 msgid "Position"
 msgstr ""
 
-#: src/prefs.js:171
+#: src/prefs.js:172
 msgid "Edge the terminal drops from"
 msgstr ""
 
-#: src/prefs.js:173
+#: src/prefs.js:174
 msgid "Bottom"
 msgstr ""
 
-#: src/prefs.js:173 src/prefs.js:191
+#: src/prefs.js:174 src/prefs.js:192
 msgid "Center"
 msgstr ""
 
-#: src/prefs.js:173 src/prefs.js:226 src/prefs.js:230 src/prefs.js:256
-#: src/prefs.js:339 src/prefs.js:381 src/prefs.js:384 src/prefs.js:575
-#: src/prefs.js:660
+#: src/prefs.js:174 src/prefs.js:227 src/prefs.js:231 src/prefs.js:257
+#: src/prefs.js:340 src/prefs.js:382 src/prefs.js:385 src/prefs.js:576
+#: src/prefs.js:661
 msgid "From the Ghostty config"
 msgstr ""
 
-#: src/prefs.js:173
+#: src/prefs.js:174
 msgid "Left"
 msgstr ""
 
-#: src/prefs.js:173
+#: src/prefs.js:174
 msgid "Right"
 msgstr ""
 
-#: src/prefs.js:173
+#: src/prefs.js:174
 msgid "Top"
 msgstr ""
 
-#: src/prefs.js:177
+#: src/prefs.js:178
 msgid "Size"
 msgstr ""
 
-#: src/prefs.js:178
+#: src/prefs.js:179
 msgid "Percent of the work area along the drop axis"
 msgstr ""
 
-#: src/prefs.js:183
+#: src/prefs.js:184
 msgid "Span"
 msgstr ""
 
-#: src/prefs.js:184
+#: src/prefs.js:185
 msgid "Percent of the work area across the drop axis, ignored when centered"
 msgstr ""
 
-#: src/prefs.js:189
+#: src/prefs.js:190
 msgid "Alignment"
 msgstr ""
 
-#: src/prefs.js:190
+#: src/prefs.js:191
 msgid "Where a terminal narrower than the work area sits along its edge"
 msgstr ""
 
-#: src/prefs.js:191
+#: src/prefs.js:192
 msgid "End"
 msgstr ""
 
-#: src/prefs.js:191
+#: src/prefs.js:192
 msgid "Start"
 msgstr ""
 
-#: src/prefs.js:214
+#: src/prefs.js:215
 msgid "Maximize"
 msgstr ""
 
-#: src/prefs.js:215
+#: src/prefs.js:216
 msgid "Fills the work area; size and span keep their values"
 msgstr ""
 
-#: src/prefs.js:223
+#: src/prefs.js:224
 msgid "Behaviour"
 msgstr ""
 
-#: src/prefs.js:224
+#: src/prefs.js:225
 msgid "Hide when it loses focus"
 msgstr ""
 
-#: src/prefs.js:225
+#: src/prefs.js:226
 msgid "Puts the terminal away as soon as another window takes the keyboard"
 msgstr ""
 
-#: src/prefs.js:226 src/prefs.js:230 src/prefs.js:384
+#: src/prefs.js:227 src/prefs.js:231 src/prefs.js:385
 msgid "Off"
 msgstr ""
 
-#: src/prefs.js:226 src/prefs.js:230 src/prefs.js:384
+#: src/prefs.js:227 src/prefs.js:231 src/prefs.js:385
 msgid "On"
 msgstr ""
 
-#: src/prefs.js:228
+#: src/prefs.js:229
 msgid "Confirm before closing"
 msgstr ""
 
-#: src/prefs.js:229
+#: src/prefs.js:230
 msgid "Asks before closing a tab or split with something still running in it"
 msgstr ""
 
-#: src/prefs.js:232
+#: src/prefs.js:233
 msgid "Animation duration"
 msgstr ""
 
-#: src/prefs.js:233
+#: src/prefs.js:234
 msgid "Milliseconds to slide in and out; 0 is instant, -1 the Ghostty config"
 msgstr ""
 
-#: src/prefs.js:238
+#: src/prefs.js:239
 msgid "Panel icon"
 msgstr ""
 
-#: src/prefs.js:239
+#: src/prefs.js:240
 msgid "Adds a terminal button to the top bar"
 msgstr ""
 
-#: src/prefs.js:250 src/prefs.js:253
+#: src/prefs.js:251 src/prefs.js:254
 msgid "Tab bar"
 msgstr ""
 
-#: src/prefs.js:254
+#: src/prefs.js:255
 msgid "Left and right are missing because Ghostty has no such thing"
 msgstr ""
 
-#: src/prefs.js:256
+#: src/prefs.js:257
 msgid "At the bottom"
 msgstr ""
 
-#: src/prefs.js:256
+#: src/prefs.js:257
 msgid "At the top"
 msgstr ""
 
-#: src/prefs.js:256
+#: src/prefs.js:257
 msgid "Hidden"
 msgstr ""
 
-#: src/prefs.js:265
+#: src/prefs.js:266
 msgid "Tab bar with a single tab"
 msgstr ""
 
-#: src/prefs.js:266
+#: src/prefs.js:267
 msgid "Off brings it in as soon as there are two"
 msgstr ""
 
-#: src/prefs.js:270
+#: src/prefs.js:271
 msgid "Buttons in the tab bar"
 msgstr ""
 
-#: src/prefs.js:271
+#: src/prefs.js:272
 msgid "A new tab button, the open tabs button and the menu holding the splits"
 msgstr ""
 
-#: src/prefs.js:272
+#: src/prefs.js:273
 msgid ""
 "GTK keeps those buttons in the title bar, and a drop-down has none, so the "
 "tab bar is drawn as the title bar to hold them. Off leaves no button for any "
 "of them anywhere. The window controls come along, since they share that box."
 msgstr ""
 
-#: src/prefs.js:278
+#: src/prefs.js:279
 msgid "Window controls in the tab bar"
 msgstr ""
 
-#: src/prefs.js:279
+#: src/prefs.js:280
 msgid ""
 "Minimise and close, which come with the bar standing in for the title bar"
 msgstr ""
 
-#: src/prefs.js:280
+#: src/prefs.js:281
 msgid ""
 "Off hides them: a drop-down cannot be minimised in any useful way and the "
 "key that opened it closes it again, so they take room in a bar whose point "
 "is the tabs."
 msgstr ""
 
-#: src/prefs.js:285
+#: src/prefs.js:286
 msgid "Main menu button in the tab bar"
 msgstr ""
 
-#: src/prefs.js:286
+#: src/prefs.js:287
 msgid "Off leaves the new tab button and the open tabs button on their own"
 msgstr ""
 
-#: src/prefs.js:287
+#: src/prefs.js:288
 msgid ""
 "Everything in that menu is also in the one a right click on the terminal "
 "itself opens, splits and the Ghostty config included, and the new tab button "
 "keeps its own dropdown for the splits either way."
 msgstr ""
 
-#: src/prefs.js:311
+#: src/prefs.js:312
 msgid "Tab menu"
 msgstr ""
 
-#: src/prefs.js:316
+#: src/prefs.js:317
 msgid "Window actions on the tab menu"
 msgstr ""
 
-#: src/prefs.js:317
+#: src/prefs.js:318
 msgid "Takes effect the next time the terminal starts"
 msgstr ""
 
-#: src/prefs.js:318
+#: src/prefs.js:319
 msgid ""
 "A secondary click on a tab offers one item, Change Tab Title. This adds a "
 "new tab, closing the tab, copy, paste, the command palette and these "
@@ -414,245 +422,245 @@ msgid ""
 "tool: without it the menu stays as Ghostty ships it."
 msgstr ""
 
-#: src/prefs.js:327
+#: src/prefs.js:328
 msgid "Colours"
 msgstr ""
 
-#: src/prefs.js:328
+#: src/prefs.js:329
 msgid ""
 "Applies to the quick terminal only, and to the one already open. Your "
 "Ghostty config keeps everything left untouched here."
 msgstr ""
 
-#: src/prefs.js:331
+#: src/prefs.js:332
 msgid "Theme"
 msgstr ""
 
-#: src/prefs.js:332
+#: src/prefs.js:333
 msgid ""
 "Every theme Ghostty ships, searchable. The ones it signs itself come first, "
 "then a few widely used ones, and the rest stays alphabetical."
 msgstr ""
 
-#: src/prefs.js:334
+#: src/prefs.js:335
 msgid "Dark theme"
 msgstr ""
 
-#: src/prefs.js:335
+#: src/prefs.js:336
 msgid ""
 "Filled in alongside the theme above, the terminal follows the system light "
 "and dark preference. Left empty, the theme above is used for both."
 msgstr ""
 
-#: src/prefs.js:337
+#: src/prefs.js:338
 msgid "Window theme"
 msgstr ""
 
-#: src/prefs.js:338
+#: src/prefs.js:339
 msgid "Which theme the window itself follows"
 msgstr ""
 
-#: src/prefs.js:339
+#: src/prefs.js:340
 msgid "From the background colour"
 msgstr ""
 
-#: src/prefs.js:339
+#: src/prefs.js:340
 msgid "From the system"
 msgstr ""
 
-#: src/prefs.js:340
+#: src/prefs.js:341
 msgid "Dark"
 msgstr ""
 
-#: src/prefs.js:340
+#: src/prefs.js:341
 msgid "Ghostty colours"
 msgstr ""
 
-#: src/prefs.js:340
+#: src/prefs.js:341
 msgid "Light"
 msgstr ""
 
-#: src/prefs.js:343
+#: src/prefs.js:344
 msgid "Override the background opacity"
 msgstr ""
 
-#: src/prefs.js:344
+#: src/prefs.js:345
 msgid "Off keeps background-opacity from the Ghostty config"
 msgstr ""
 
-#: src/prefs.js:357
+#: src/prefs.js:358
 msgid "Background opacity"
 msgstr ""
 
-#: src/prefs.js:366
+#: src/prefs.js:367
 msgid "Text and cursor"
 msgstr ""
 
-#: src/prefs.js:368
+#: src/prefs.js:369
 msgid "Font size"
 msgstr ""
 
-#: src/prefs.js:369
+#: src/prefs.js:370
 msgid "Points; 0 takes the size from the Ghostty config"
 msgstr ""
 
-#: src/prefs.js:374
+#: src/prefs.js:375
 msgid "Window padding"
 msgstr ""
 
-#: src/prefs.js:375
+#: src/prefs.js:376
 msgid ""
 "Pixels between the text and the edge; -1 takes it from the Ghostty config"
 msgstr ""
 
-#: src/prefs.js:379
+#: src/prefs.js:380
 msgid "Cursor"
 msgstr ""
 
-#: src/prefs.js:380
+#: src/prefs.js:381
 msgid "Shape of the cursor"
 msgstr ""
 
-#: src/prefs.js:381
+#: src/prefs.js:382
 msgid "Bar"
 msgstr ""
 
-#: src/prefs.js:381
+#: src/prefs.js:382
 msgid "Block"
 msgstr ""
 
-#: src/prefs.js:381
+#: src/prefs.js:382
 msgid "Hollow block"
 msgstr ""
 
-#: src/prefs.js:381
+#: src/prefs.js:382
 msgid "Underline"
 msgstr ""
 
-#: src/prefs.js:382
+#: src/prefs.js:383
 msgid "Cursor blink"
 msgstr ""
 
-#: src/prefs.js:383
+#: src/prefs.js:384
 msgid ""
 "The Ghostty config also leaves it to whatever is running in the terminal"
 msgstr ""
 
-#: src/prefs.js:403
+#: src/prefs.js:404
 msgid ""
 "From here on it is Ghostty that answers, and only inside the quick terminal. "
 "The combinations shown are the ones in your Ghostty config until you change "
 "them."
 msgstr ""
 
-#: src/prefs.js:408 src/prefs.js:500
+#: src/prefs.js:409 src/prefs.js:501
 msgid "Tab overview"
 msgstr ""
 
-#: src/prefs.js:461
+#: src/prefs.js:462
 msgid "Put back what it had"
 msgstr ""
 
 #. Translators: %s is a list of key combinations.
-#: src/prefs.js:480
+#: src/prefs.js:481
 #, javascript-format
 msgid "Also %s"
 msgstr ""
 
-#: src/prefs.js:561
+#: src/prefs.js:562
 msgid "From Ghostty"
 msgstr ""
 
-#: src/prefs.js:562
+#: src/prefs.js:563
 msgid "Widely used"
 msgstr ""
 
-#: src/prefs.js:563
+#: src/prefs.js:564
 msgid "Everything else"
 msgstr ""
 
-#: src/prefs.js:564
+#: src/prefs.js:565
 msgid "Not installed"
 msgstr ""
 
-#: src/prefs.js:660
+#: src/prefs.js:661
 msgid "Focused window"
 msgstr ""
 
-#: src/prefs.js:660
+#: src/prefs.js:661
 msgid "Monitor under the pointer"
 msgstr ""
 
-#: src/prefs.js:660
+#: src/prefs.js:661
 msgid "Primary monitor"
 msgstr ""
 
 #. Translators: %s is a monitor name.
-#: src/prefs.js:669
+#: src/prefs.js:670
 #, javascript-format
 msgid "%s (not connected)"
 msgstr ""
 
-#: src/prefs.js:672
+#: src/prefs.js:673
 msgid "Monitor"
 msgstr ""
 
-#: src/prefs.js:673
+#: src/prefs.js:674
 msgid "Screen the terminal drops on"
 msgstr ""
 
-#: src/prefs.js:684
+#: src/prefs.js:685
 msgid "Ghostty"
 msgstr ""
 
-#: src/prefs.js:685
+#: src/prefs.js:686
 msgid ""
 "Position, monitor, autohide and animation start from the quick-terminal keys "
 "in your Ghostty config. Anything set here wins over the file."
 msgstr ""
 
-#: src/prefs.js:687
+#: src/prefs.js:688
 msgid "Extra arguments"
 msgstr ""
 
-#: src/prefs.js:700
+#: src/prefs.js:701
 msgid "Not saved: a quote is left open in the extra arguments"
 msgstr ""
 
-#: src/prefs.js:706
+#: src/prefs.js:707
 msgid "Ghostty configuration reference"
 msgstr ""
 
-#: src/prefs.js:707
+#: src/prefs.js:708
 msgid "quick-terminal-position and related keys"
 msgstr ""
 
-#: src/prefs.js:721
+#: src/prefs.js:722
 msgid "Set shortcut"
 msgstr ""
 
-#: src/prefs.js:731
+#: src/prefs.js:732
 msgid "Press a key combination."
 msgstr ""
 
-#: src/prefs.js:736
+#: src/prefs.js:737
 msgid ""
 "Backspace on its own clears it. Escape on its own cancels. With a modifier "
 "they are shortcuts like any other."
 msgstr ""
 
-#: src/prefs.js:755
+#: src/prefs.js:756
 msgid "That combination cannot be used here. Press another one."
 msgstr ""
 
-#: src/prefs.js:783
+#: src/prefs.js:784
 msgid "Combination already in use"
 msgstr ""
 
-#: src/prefs.js:786
+#: src/prefs.js:787
 msgid "Cancel"
 msgstr ""
 
-#: src/prefs.js:787
+#: src/prefs.js:788
 msgid "Set anyway"
 msgstr ""

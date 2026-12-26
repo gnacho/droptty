@@ -14,6 +14,7 @@ import {
     KEYBIND_GROUPS, RESERVED_TRIGGERS, effectiveKeybinds, keyFromTrigger, parseKeybinds, triggerFromKey,
 } from './lib/keybinds.js';
 import {monitorLabel} from './lib/monitors.js';
+import * as Shortcuts from './lib/shortcuts.js';
 import {inhibitSystemShortcuts} from './lib/systemShortcuts.js';
 import {parseThemes, themeSections, themeValues} from './lib/themes.js';
 import {conflictMessage, findConflict, humanizeKey, shortcutKeyAction} from './lib/shortcutConflicts.js';
@@ -21,14 +22,14 @@ import {conflictMessage, findConflict, humanizeKey, shortcutKeyAction} from './l
 const GHOSTTY_REFERENCE = 'https://ghostty.org/docs/config/reference#quick-terminal-position';
 
 // The resize pair has no row, but a combination it holds is still taken.
-const SHORTCUT_KEYS = ['toggle', 'size-inc', 'size-dec', 'toggle-maximize'];
+const SHORTCUT_KEYS = [Shortcuts.TOGGLE, Shortcuts.SIZE_INC, Shortcuts.SIZE_DEC, Shortcuts.TOGGLE_MAXIMIZE];
 
 function shortcutTitle(key) {
     return {
-        'toggle': _('Toggle the terminal'),
-        'size-inc': _('Grow the terminal'),
-        'size-dec': _('Shrink the terminal'),
-        'toggle-maximize': _('Maximize the terminal'),
+        [Shortcuts.TOGGLE]: _('Toggle the terminal'),
+        [Shortcuts.SIZE_INC]: _('Grow the terminal'),
+        [Shortcuts.SIZE_DEC]: _('Shrink the terminal'),
+        [Shortcuts.TOGGLE_MAXIMIZE]: _('Maximize the terminal'),
     }[key];
 }
 
@@ -94,8 +95,8 @@ export default class GhosttyQuickTerminalPreferences extends ExtensionPreference
             description: _('A shortcut set here is taken by the shell, so pick combinations no application needs and that GNOME does not already use.'),
         });
         for (const [key, subtitle] of [
-            ['toggle', _('Shows, focuses or hides the quick terminal')],
-            ['toggle-maximize', _('Fills the work area and puts it back, size and span kept')],
+            [Shortcuts.TOGGLE, _('Shows, focuses or hides the quick terminal')],
+            [Shortcuts.TOGGLE_MAXIMIZE, _('Fills the work area and puts it back, size and span kept')],
         ])
             group.add(this._shortcutRow(window, settings, key, shortcutTitle(key), subtitle));
         return group;

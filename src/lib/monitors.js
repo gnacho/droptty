@@ -21,6 +21,17 @@ function inRange(index, count) {
     return Number.isInteger(index) && index >= 0 && index < count;
 }
 
+// Whether a preference describes the moment the terminal is shown rather than
+// a screen. The pointer and the focus move on while the terminal is open, so
+// following them on every placement would drag it from screen to screen.
+export function followsMoment(preference, {screen, connectors}) {
+    if (preference === FOCUSED || preference === POINTER)
+        return true;
+    if (preference === PRIMARY || connectors.includes(preference))
+        return false;
+    return screen === 'pointer';
+}
+
 // `preference` is the extension setting, `context` the shell state: `screen`
 // from the Ghostty config, the primary, pointer and focused monitor indices,
 // and the connector name of each monitor. A preference that cannot be

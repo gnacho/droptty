@@ -109,7 +109,8 @@ development package and is not everywhere. Nothing here is worth making that
 a dependency, so without it the extension passes no overlay and the menu
 stays as Ghostty ships it. This is checked once per installed binary and the
 answer is kept until an update replaces it, so the cost is one subprocess on the first launch, where a process is
-about to be spawned anyway.
+about to be spawned anyway. It runs without holding the shell, and after two
+seconds the terminal opens without the items and the next launch asks again.
 
 The items carry labels already translated, with no `translatable` attribute
 left in the file. GTK would otherwise look them up in Ghostty's own

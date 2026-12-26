@@ -16,6 +16,9 @@ Gio._promisify(Gio.Subprocess.prototype, 'communicate_utf8_async');
 export const APP_ID = 'is.abn.GhosttyQuickTerminal';
 
 const DEBOUNCE_MS = 500;
+const TOOL_TIMEOUT_MS = 2000;
+
+const now = () => GLib.get_monotonic_time() / 1000;
 
 // Ghostty applies config-file imports after command line flags, so the
 // keys a drop-down must not lose live in a file passed as one.
@@ -54,6 +57,10 @@ export class GhosttyClient {
         });
     }
 
+    get pid() {
+        return this._pid;
+    }
+
     get alive() {
         return !this._exited;
     }
@@ -64,7 +71,9 @@ export class GhosttyClient {
 
     // Ghostty installs a SIGUSR2 handler that reloads its configuration,
     // which is how a change to the appearance file reaches a terminal that
-    // is already running. 12 is SIGUSR2 on the platforms the shell runs on.
+    // is already running. Before the handler is there the signal ends the
+    // process, so this is only for a terminal that has a window.
+    // 12 is SIGUSR2 on the platforms the shell runs on.
     reloadConfig() {
         if (this.alive)
             this._subprocess.send_signal(12);
@@ -111,17 +120,37 @@ export async function loadQuickTerminalConfig(command, cancellable) {
 // dependency: without it this returns null and the terminal launches as it
 // always did.
 //
-// Synchronous on purpose, and once: it happens on the first launch, where a
-// process is about to be spawned anyway, and the answer is kept for as long
-// as the binary is the same.
-function runSync(argv) {
+// Given up on after a while: the terminal waits for the answer, and the menu
+// is not worth a terminal that never opens. The clock ends the wait itself
+// and not only the tool, whose output stays open for as long as anything it
+// started holds on to it. The deadline is shared by every call of a launch.
+async function runTool(argv, cancellable, deadline) {
+    let proc;
     try {
-        const proc = Gio.Subprocess.new(argv,
+        proc = Gio.Subprocess.new(argv,
             Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
-        const [, stdout] = proc.communicate_utf8(null, null);
-        return proc.get_successful() ? stdout : null;
     } catch {
         return null;
+    }
+    let timer = 0;
+    const timeout = new Promise((_resolve, reject) => {
+        timer = GLib.timeout_add(GLib.PRIORITY_DEFAULT, Math.max(0, deadline - now()), () => {
+            timer = 0;
+            reject(new Error(`${argv[0]} took too long`));
+            return GLib.SOURCE_REMOVE;
+        });
+    });
+    try {
+        const [stdout] = await Promise.race([
+            proc.communicate_utf8_async(null, cancellable), timeout,
+        ]);
+        return proc.get_successful() ? stdout : null;
+    } catch (e) {
+        proc.force_exit();
+        throw e;
+    } finally {
+        if (timer)
+            GLib.Source.remove(timer);
     }
 }
 
@@ -147,18 +176,21 @@ export function binaryStamp(command) {
     }
 }
 
-export function windowUi(command) {
+export async function windowUi(command, cancellable = null) {
     const binary = binaryPath(command);
     if (!binary || !GLib.find_program_in_path('gresource'))
         return null;
-    const listing = runSync(['gresource', 'list', binary]);
+    const deadline = now() + TOOL_TIMEOUT_MS;
+    const listing = await runTool(['gresource', 'list', binary], cancellable, deadline);
     if (listing === null)
         return null;
     // Several versions of the same file can be in there, one per libadwaita
     // the build supports, so the one carrying the menu is the one to take
     // rather than the first that is named window.ui.
     for (const resource of listing.split('\n').filter(line => line.endsWith('/window.ui'))) {
-        const text = runSync(['gresource', 'extract', binary, resource]);
+        // One at a time: the first that fits ends the search.
+        // eslint-disable-next-line no-await-in-loop
+        const text = await runTool(['gresource', 'extract', binary, resource], cancellable, deadline);
         if (text !== null && text.includes('<menu id="tab_context_menu">'))
             return {resource, text};
     }

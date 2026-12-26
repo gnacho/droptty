@@ -672,8 +672,8 @@ ext_settings set size 40
 # shift-overview-up and down out of the box: binding those gets the overview
 # as well, and the resize bindings are NORMAL mode only, so the next key goes
 # nowhere.
-ext_settings set size-inc "['<Control><Alt>bracketright']"
-ext_settings set size-dec "['<Control><Alt>bracketleft']"
+ext_settings set quick-terminal-size-inc "['<Control><Alt>bracketright']"
+ext_settings set quick-terminal-size-dec "['<Control><Alt>bracketleft']"
 sleep 1
 ev 'global.__testKbd = global.stage.get_context().get_backend().get_default_seat().create_virtual_device(imports.gi.Clutter.InputDeviceType.KEYBOARD_DEVICE); "kbd"' >/dev/null
 press_combo() {
@@ -710,8 +710,8 @@ sleep 2
 press_combo bracketright
 hidden_size=$(ext_settings get size)
 [[ "$hidden_size" == "35" ]] || fail "the shortcut resized a hidden terminal: $hidden_size"
-ext_settings reset size-inc
-ext_settings reset size-dec
+ext_settings reset quick-terminal-size-inc
+ext_settings reset quick-terminal-size-dec
 ext_settings set size 40
 step 'the resize shortcuts step the size only while focused'
 
@@ -1076,7 +1076,7 @@ step 'a window maximized behind our back is taken back'
 
 # The shortcut, which is the only way to reach maximize without opening the
 # preferences, and like the resize ones it waits for a focused terminal.
-ext_settings set toggle-maximize "['<Control><Alt>m']"
+ext_settings set quick-terminal-toggle-maximize "['<Control><Alt>m']"
 sleep 1
 press_combo m
 [[ "$(ext_settings get maximize)" == "true" ]] \
@@ -1089,7 +1089,7 @@ sleep 2
 press_combo m
 [[ "$(ext_settings get maximize)" == "false" ]] \
   || fail 'the shortcut maximized a hidden terminal'
-ext_settings reset toggle-maximize
+ext_settings reset quick-terminal-toggle-maximize
 ext_call Show >/dev/null
 sleep 2
 step 'the maximize shortcut needs a focused terminal'

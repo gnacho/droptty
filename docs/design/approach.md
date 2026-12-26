@@ -22,6 +22,10 @@ and when it is visible.
    small config file the extension ships and passes with `--config-file`.
    Ghostty applies such imports after command line flags, so the pin holds
    even when the user's own drop-ins say otherwise.
+   The process is then moved into a systemd scope of its own, see
+   [0013](../adr/0013-the-process-outlives-other-extensions.md).
+   If it cannot be started, or ends before it has a window, a notification
+   says so.
 3. When Mutter reports a window whose pid is that process, the extension hides
    it from the window list, sticks it to all workspaces, keeps it above,
    places it according to position and size, and slides it in.
@@ -32,6 +36,10 @@ and when it is visible.
    toggle replaces it.
 
 ## Placement
+
+The monitor is chosen when the terminal is shown. A setting that follows the
+pointer or the focus is not followed further while the terminal is open, so
+resizing it does not move it to another screen.
 
 The target rectangle comes from the work area of the chosen monitor, the
 position from Ghostty's config and the size fraction from the extension
@@ -100,7 +108,10 @@ the extension focuses `wl-clipboard` surfaces as they appear.
 
 ## Lock and disable
 
-Disabling the extension normally ends the Ghostty process. When the shell
+Disabling the extension normally ends the Ghostty process. The shell also
+disables it for a moment when an extension enabled earlier is turned off, and
+then the process is kept with its window as it was, see
+[0013](../adr/0013-the-process-outlives-other-extensions.md). When the shell
 disables extensions because the screen locked, the process, its visibility and
 its window id are kept across the lock. A hidden terminal, or a visible one
 with `quick-terminal-autohide` enabled, stays hidden on lock and re-adopts as

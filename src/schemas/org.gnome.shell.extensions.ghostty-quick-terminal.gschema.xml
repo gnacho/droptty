@@ -2,20 +2,20 @@
 <schemalist>
   <schema id="org.gnome.shell.extensions.ghostty-quick-terminal"
           path="/org/gnome/shell/extensions/ghostty-quick-terminal/">
-    <key name="toggle" type="as">
+    <key name="quick-terminal-toggle" type="as">
       <default><![CDATA[['<Control>Escape']]]></default>
       <summary>Toggle shortcut</summary>
       <description>Shows, focuses or hides the quick terminal. Ctrl+Escape because it is on every keyboard and GNOME leaves it free: the desktop takes Alt+Escape, Ctrl+Alt+Escape and Super+Shift+Escape, not this one. A key next to the 1 would be the usual choice for a drop-down, but it is not grave on most layouts: a Spanish keyboard has masculine there and grave only as a dead key, which no shortcut can use.</description>
     </key>
-    <key name="size-inc" type="as">
+    <key name="quick-terminal-size-inc" type="as">
       <default><![CDATA[['<Control>Down']]]></default>
       <summary>Grow shortcut</summary>
-      <description>Keybinding that grows the focused terminal along its drop axis. The default is the arrow pointing the way the free edge travels: a terminal dropping from the top grows downwards. Dropped from the bottom it grows the other way, so swap the two. Registered only while the terminal is on screen, so the combination stays with the rest of the desktop the rest of the time.</description>
+      <description>Keybinding that grows the focused terminal along its drop axis. The default is the arrow pointing the way the free edge travels: a terminal dropping from the top grows downwards. Dropped from the bottom it grows the other way, so swap the two. Registered only while the terminal has the keyboard, so the combination stays with the rest of the desktop the rest of the time.</description>
     </key>
-    <key name="size-dec" type="as">
+    <key name="quick-terminal-size-dec" type="as">
       <default><![CDATA[['<Control>Up']]]></default>
       <summary>Shrink shortcut</summary>
-      <description>Keybinding that shrinks the focused terminal along its drop axis. The default is the arrow pointing the way the free edge travels, which for a terminal dropping from the top is back up towards the panel. Registered only while the terminal is on screen, so the combination stays with the rest of the desktop the rest of the time.</description>
+      <description>Keybinding that shrinks the focused terminal along its drop axis. The default is the arrow pointing the way the free edge travels, which for a terminal dropping from the top is back up towards the panel. Registered only while the terminal has the keyboard, so the combination stays with the rest of the desktop the rest of the time.</description>
     </key>
     <key name="size" type="i">
       <range min="10" max="100"/>
@@ -23,7 +23,7 @@
       <summary>Size</summary>
       <description>Percentage of the work area the terminal takes along the axis it drops from. Height for top and bottom, width for left and right, both for center.</description>
     </key>
-    <key name="toggle-maximize" type="as">
+    <key name="quick-terminal-toggle-maximize" type="as">
       <default><![CDATA[[]]]></default>
       <summary>Maximize shortcut</summary>
       <description>Keybinding that fills the work area with the focused terminal and puts it back. Unset by default because the shell takes the combination for itself while it is set.</description>
@@ -221,6 +221,26 @@
       <default>[]</default>
       <summary>Extra arguments</summary>
       <description>Additional command line arguments appended when launching Ghostty.</description>
+    </key>
+    <key name="toggle" type="as">
+      <default><![CDATA[['<Control>Escape']]]></default>
+      <summary>Old name of quick-terminal-toggle</summary>
+      <description>Read once to carry a shortcut over from 0.2.5 and earlier. Keeps its default for an older version still loaded when this one is installed over it.</description>
+    </key>
+    <key name="size-inc" type="as">
+      <default><![CDATA[['<Control>Down']]]></default>
+      <summary>Old name of quick-terminal-size-inc</summary>
+      <description>Read once to carry a shortcut over from 0.2.5 and earlier. Keeps its default for an older version still loaded when this one is installed over it.</description>
+    </key>
+    <key name="size-dec" type="as">
+      <default><![CDATA[['<Control>Up']]]></default>
+      <summary>Old name of quick-terminal-size-dec</summary>
+      <description>Read once to carry a shortcut over from 0.2.5 and earlier. Keeps its default for an older version still loaded when this one is installed over it.</description>
+    </key>
+    <key name="toggle-maximize" type="as">
+      <default><![CDATA[[]]]></default>
+      <summary>Old name of quick-terminal-toggle-maximize</summary>
+      <description>Read once to carry a shortcut over from 0.2.5 and earlier. Keeps its default for an older version still loaded when this one is installed over it.</description>
     </key>
   </schema>
 </schemalist>

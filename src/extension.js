@@ -5,6 +5,7 @@ import Shell from 'gi://Shell';
 
 import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 import {Extension, gettext as _} from 'resource:///org/gnome/shell/extensions/extension.js';
+import {ExtensionState} from 'resource:///org/gnome/shell/misc/extensionUtils.js';
 
 import {appearanceConfig, chromeCss} from './lib/appearance.js';
 import {DBusApi} from './lib/dbus.js';
@@ -14,14 +15,17 @@ import {extendTabMenu, resourceOverlay} from './lib/tabMenu.js';
 import {DEFAULT_CONFIG, applyOverrides} from './lib/ghosttyConfig.js';
 import {PanelIcon} from './lib/panelIcon.js';
 import {PrefsWindow} from './lib/prefsWindow.js';
+import {moveToScope} from './lib/scope.js';
+import * as Shortcuts from './lib/shortcuts.js';
 import {runsItsOwnCommand, shellWrapper} from './lib/shellWrapper.js';
 import {activateWindowAction} from './lib/windowActions.js';
 import {QuickTerminal} from './lib/terminal.js';
 
-// The shell disables extensions when the screen locks. The Ghostty process,
-// its pre-lock visibility, and its window id (a plain number, not a window
-// reference) are parked here across that so running jobs survive a lock
-// without a hidden terminal reappearing or another window being adopted.
+// The shell disables extensions when the screen locks, and for a moment when
+// one enabled earlier is turned off. The Ghostty process, its visibility, the
+// config read from it and its window id (a plain number, not a window
+// reference) are parked here across both so running jobs survive without a
+// hidden terminal reappearing or another window being adopted. See ADR 0013.
 let parked = null;
 
 // Settings written into the appearance file, each of which has to reach a
@@ -49,6 +53,8 @@ const APPEARANCE_COALESCE_MS = 120;
 export default class GhosttyQuickTerminalExtension extends Extension {
     enable() {
         this._settings = this.getSettings();
+        Shortcuts.migrateShortcuts(this._settings);
+        this._bound = new Set();
         this._cancellable = new Gio.Cancellable();
         // The interface file and the binary it was read from.
         this._windowUi = null;
@@ -63,21 +69,26 @@ export default class GhosttyQuickTerminalExtension extends Extension {
                 this._prefsWindow?.sync();
             },
             onFocus: focused => this._syncFocusShortcuts(focused),
+            onFailure: reason => Main.notify(_('Ghostty did not start'),
+                reason ?? _('It closed before its window opened. The system log says why.')),
             isCompanion: window => this._prefsWindow?.matches(window) ?? false,
         });
         this._prefsWindow = new PrefsWindow({title: this.metadata.name, terminal: this._terminal});
-        if (parked?.client.alive)
-            this._terminal.adopt(parked.client, {visible: parked.visible, windowId: parked.windowId});
+        // The config comes first, or a parked terminal is placed by the
+        // defaults and moved again once Ghostty has been asked.
+        this._ghosttyConfig = parked?.config ?? DEFAULT_CONFIG;
+        this._applyConfig();
+        if (parked?.client?.alive)
+            this._terminal.adopt(parked.client, parked);
+        else if (parked && !parked.client)
+            this._terminal.show();
         parked = null;
 
-        Main.wm.addKeybinding('toggle', this._settings,
-            Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
+        this._bind(Shortcuts.TOGGLE, Meta.KeyBindingFlags.IGNORE_AUTOREPEAT,
             Shell.ActionMode.NORMAL | Shell.ActionMode.OVERVIEW,
             () => this._terminal.toggle());
-        this._ghosttyConfig = DEFAULT_CONFIG;
-        this._applyConfig();
         this._syncFocusShortcuts(this._terminal.focused);
-        Main.wm.addKeybinding('toggle-maximize', this._settings,
+        this._bind(Shortcuts.TOGGLE_MAXIMIZE,
             Meta.KeyBindingFlags.IGNORE_AUTOREPEAT, Shell.ActionMode.NORMAL,
             () => this._terminal.toggleMaximize());
         this._maximizeChangedId = this._settings.connect('changed::maximize',
@@ -85,7 +96,7 @@ export default class GhosttyQuickTerminalExtension extends Extension {
         this._sizeChangedId = this._settings.connect('changed::size',
             () => this._terminal.replace());
         this._monitorChangedId = this._settings.connect('changed::monitor',
-            () => this._terminal.replace());
+            () => this._terminal.replace({pick: true}));
         this._spanChangedId = this._settings.connect('changed::span',
             () => this._terminal.replace());
         this._alignmentChangedId = this._settings.connect('changed::alignment',
@@ -112,8 +123,12 @@ export default class GhosttyQuickTerminalExtension extends Extension {
 
     disable() {
         const locked = Main.sessionMode.isLocked;
-        const restoreVisible = locked && this._terminal.visible && !this._terminal.autohide;
-        const windowId = this._terminal.windowId;
+        // Still active means another extension is being turned off: the shell
+        // disables the ones enabled after it and enables them right back.
+        const passing = !locked && Main.extensionManager.lookup(this.uuid)?.state === ExtensionState.ACTIVE;
+        const {windowId, launching} = this._terminal;
+        const visible = this._terminal.visible && (passing || (locked && !this._terminal.autohide));
+        const config = this._ghosttyConfig;
         this._cancellable.cancel();
         this._cancellable = null;
         this._reloadToken = null;
@@ -124,9 +139,9 @@ export default class GhosttyQuickTerminalExtension extends Extension {
         this._watcher = null;
         this._dbus.destroy();
         this._dbus = null;
-        Main.wm.removeKeybinding('toggle');
         this._syncFocusShortcuts(false);
-        Main.wm.removeKeybinding('toggle-maximize');
+        for (const name of [...this._bound])
+            this._unbind(name);
         this._settings.disconnect(this._maximizeChangedId);
         this._settings.disconnect(this._sizeChangedId);
         this._settings.disconnect(this._spanChangedId);
@@ -143,10 +158,11 @@ export default class GhosttyQuickTerminalExtension extends Extension {
         this._windowUiStamp = null;
         this._prefsWindow.destroy();
         this._prefsWindow = null;
-        const client = this._terminal.destroy({keepHidden: locked && !restoreVisible});
+        const client = this._terminal.destroy({keepHidden: (locked || passing) && !visible});
         this._terminal = null;
-        if (locked && client)
-            parked = {client, visible: restoreVisible, windowId};
+        // Passed through before there was a process, the launch starts over.
+        if (client ? locked || passing : passing && launching)
+            parked = {client, visible, windowId, launching, config};
         else
             client?.terminate();
         this._settings = null;
@@ -154,13 +170,20 @@ export default class GhosttyQuickTerminalExtension extends Extension {
 
     // The tab menu setting is read at launch, and the script that keeps its
     // variable to Ghostty has to be named in the config by then.
-    _launch() {
+    async _launch() {
+        const cancellable = this._cancellable;
+        const env = await this._tabMenuEnv(cancellable);
+        // Disabled while the menu was being read.
+        if (cancellable.is_cancelled())
+            return null;
         this._writeAppearance();
-        return new GhosttyClient(launchArgs(
+        const client = new GhosttyClient(launchArgs(
             this._settings.get_string('ghostty-command'),
             this.dir.get_child(OVERRIDES_FILE).get_path(),
             this._settings.get_strv('extra-args'),
-            this._appearancePath()), this._tabMenuEnv());
+            this._appearancePath()), env);
+        moveToScope(this.uuid, client.pid);
+        return client;
     }
 
     // The appearance lives in a file of its own so that a change reaches a
@@ -198,7 +221,7 @@ export default class GhosttyQuickTerminalExtension extends Extension {
     // Anything that does not work out means launching with nothing added:
     // the terminal is the point, and a menu item is not worth a window that
     // fails to build.
-    _tabMenuEnv() {
+    async _tabMenuEnv(cancellable) {
         if (!this._settings.get_boolean('tab-menu'))
             return {};
         try {
@@ -208,7 +231,7 @@ export default class GhosttyQuickTerminalExtension extends Extension {
             const command = this._settings.get_string('ghostty-command');
             const stamp = binaryStamp(command);
             if (this._windowUiStamp !== stamp) {
-                this._windowUi = windowUi(command);
+                this._windowUi = await windowUi(command, cancellable);
                 this._windowUiStamp = stamp;
             }
             if (!this._windowUi)
@@ -227,6 +250,8 @@ export default class GhosttyQuickTerminalExtension extends Extension {
             const overlay = resourceOverlay(this._windowUi.resource, path);
             return overlay ? {G_RESOURCE_OVERLAYS: overlay} : {};
         } catch (e) {
+            if (cancellable.is_cancelled())
+                return {};
             console.warn(`${this.uuid}: could not extend the tab menu: ${e.message}`);
             return {};
         }
@@ -375,6 +400,21 @@ export default class GhosttyQuickTerminalExtension extends Extension {
         this._terminal?.reloadConfig();
     }
 
+    // A name another extension registered first is refused, and removing it
+    // would take that one's shortcut away, so only ours are remembered.
+    _bind(name, flags, modes, handler) {
+        const action = Main.wm.addKeybinding(name, this._settings, flags, modes, handler);
+        if (action === Meta.KeyBindingAction.NONE)
+            console.warn(`${this.uuid}: the shortcut ${name} was refused, another extension uses the name`);
+        else
+            this._bound.add(name);
+    }
+
+    _unbind(name) {
+        if (this._bound.delete(name))
+            Main.wm.removeKeybinding(name);
+    }
+
     // The resize shortcuts ship bound to Ctrl and the arrow keys, which is
     // where a hand already is, and the shell can only take a combination
     // from every application at once. So they exist while the terminal has
@@ -385,17 +425,16 @@ export default class GhosttyQuickTerminalExtension extends Extension {
             return;
         this._focusShortcuts = focused;
         if (!focused) {
-            Main.wm.removeKeybinding('size-inc');
-            Main.wm.removeKeybinding('size-dec');
+            this._unbind(Shortcuts.SIZE_INC);
+            this._unbind(Shortcuts.SIZE_DEC);
             return;
         }
         // Autorepeat is wanted here: holding the key resizes continuously.
-        Main.wm.addKeybinding('size-inc', this._settings,
-            Meta.KeyBindingFlags.NONE, Shell.ActionMode.NORMAL,
-            () => this._terminal.adjustSize(SIZE_STEP));
-        Main.wm.addKeybinding('size-dec', this._settings,
-            Meta.KeyBindingFlags.NONE, Shell.ActionMode.NORMAL,
-            () => this._terminal.adjustSize(-SIZE_STEP));
+        for (const [name, handler] of [
+            [Shortcuts.SIZE_INC, () => this._terminal.adjustSize(SIZE_STEP)],
+            [Shortcuts.SIZE_DEC, () => this._terminal.adjustSize(-SIZE_STEP)],
+        ])
+            this._bind(name, Meta.KeyBindingFlags.NONE, Shell.ActionMode.NORMAL, handler);
     }
 
     _syncPanelIcon() {

@@ -3,9 +3,17 @@
 // settle it, but the preferences are opened by GNOME in a process that knows
 // nothing about Ghostty's window, so it is done with the stacking instead.
 
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+
 // Every extension's preferences come from this one application, so the title,
 // which is the extension name, tells them apart.
 const PREFS_WM_CLASS = 'org.gnome.Shell.Extensions';
+
+// The bus name that application owns. Class and title are whatever a window
+// says they are, and being taken for this one means being put above the
+// terminal and given the keyboard, so the process has to match as well.
+const PREFS_BUS_NAME = 'org.gnome.Shell.Extensions';
 
 export class PrefsWindow {
     constructor({title, terminal}) {
@@ -15,19 +23,61 @@ export class PrefsWindow {
         this._unmanagedId = 0;
         this._raisedOver = null;
         this._raisedId = 0;
+        this._hostPid = 0;
+        // Mapped before its process was known.
+        this._early = null;
+        this._cancellable = new Gio.Cancellable();
         this._mapId = global.window_manager.connect('map',
-            (_wm, actor) => {
-                // Opened from the terminal's own menu, the dialog comes
-                // without the token that would let it take the keyboard.
-                if (this._adopt(actor.meta_window) && this._terminal.visible)
-                    this._window.activate(global.get_current_time());
+            (_wm, actor) => this._onMap(actor.meta_window));
+        this._nameId = Gio.bus_watch_name(Gio.BusType.SESSION, PREFS_BUS_NAME,
+            Gio.BusNameWatcherFlags.NONE,
+            (_connection, _name, owner) => this._readHost(owner),
+            () => {
+                this._hostPid = 0;
             });
-        for (const actor of global.get_window_actors())
-            this._adopt(actor.meta_window);
     }
 
     matches(window) {
+        return this._looksRight(window) && this._hostPid > 0 && window.get_pid() === this._hostPid;
+    }
+
+    _looksRight(window) {
         return window?.get_wm_class() === PREFS_WM_CLASS && window.get_title() === this._title;
+    }
+
+    _onMap(window) {
+        if (this._hostPid === 0 && this._looksRight(window)) {
+            this._early = window;
+            return;
+        }
+        // Opened from the terminal's own menu, the dialog comes without the
+        // token that would let it take the keyboard.
+        if (this._adopt(window) && this._terminal.visible)
+            this._window.activate(global.get_current_time());
+    }
+
+    _readHost(owner) {
+        Gio.DBus.session.call('org.freedesktop.DBus', '/org/freedesktop/DBus',
+            'org.freedesktop.DBus', 'GetConnectionUnixProcessID',
+            new GLib.Variant('(s)', [owner]), new GLib.VariantType('(u)'),
+            Gio.DBusCallFlags.NONE, -1, this._cancellable, (connection, result) => {
+                let pid;
+                try {
+                    [pid] = connection.call_finish(result).deepUnpack();
+                } catch {
+                    // Gone again, or this was torn down: nothing to match.
+                    return;
+                }
+                this._hostPid = pid;
+                const early = this._early;
+                this._early = null;
+                for (const {meta_window: window} of global.get_window_actors()) {
+                    if (window === early)
+                        this._onMap(window);
+                    else
+                        this._adopt(window);
+                }
+            });
     }
 
     _adopt(window) {
@@ -75,6 +125,9 @@ export class PrefsWindow {
 
     destroy() {
         global.window_manager.disconnect(this._mapId);
+        Gio.bus_unwatch_name(this._nameId);
+        this._cancellable.cancel();
+        this._early = null;
         const window = this._window;
         this._release();
         if (window?.above)

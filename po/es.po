@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: Ghostty Quick Terminal\n"
-"Report-Msgid-Bugs-To: https://github.com/abn/gnome-extension-ghostty-quick-"
+"Report-Msgid-Bugs-To: https://github.com/gnacho/gnome-extension-ghostty-quick-"
 "terminal/issues\n"
 "Language: es\n"
 "MIME-Version: 1.0\n"

@@ -8,6 +8,6 @@
   ],
   "settings-schema": "org.gnome.shell.extensions.ghostty-quick-terminal",
   "gettext-domain": "ghostty-quick-terminal",
-  "url": "https://github.com/abn/gnome-extension-ghostty-quick-terminal",
+  "url": "https://github.com/gnacho/gnome-extension-ghostty-quick-terminal",
   "version-name": "0.2.5"
 }

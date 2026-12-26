@@ -78,18 +78,22 @@ Hace falta GNOME Shell 50 o 51 en Wayland, y Ghostty 1.3 o posterior en el PATH.
 Yo la uso en GNOME 51 con Ghostty 1.4.
 
 ```sh
-curl -LO https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/releases/latest/download/ghostty-quick-terminal@abn.is.shell-extension.zip
-gnome-extensions install --force ghostty-quick-terminal@abn.is.shell-extension.zip
+curl -LO https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/releases/latest/download/ghostty-quick-terminal@gnacho.github.io.shell-extension.zip
+gnome-extensions install --force ghostty-quick-terminal@gnacho.github.io.shell-extension.zip
+```
+
+Si tienes la original, o este fork hasta la 0.2.5, quítala antes de cerrar la
+sesión. Tus ajustes se conservan. No se pueden usar las dos a la vez:
+
+```sh
+gnome-extensions uninstall ghostty-quick-terminal@abn.is
 ```
 
 Cierra la sesión, vuelve a entrar y actívala:
 
 ```sh
-gnome-extensions enable ghostty-quick-terminal@abn.is
+gnome-extensions enable ghostty-quick-terminal@gnacho.github.io
 ```
-
-El fork conserva el identificador de la extensión original, así que la sustituye
-si la tenías instalada, y no se pueden usar las dos a la vez.
 
 `main` puede ir por delante de la última versión publicada. Para compilarla tú:
 
@@ -136,7 +140,7 @@ toques solo afecta al terminal rápido, y el resto de tus ventanas de Ghostty
 sigue igual.
 
 ```sh
-gnome-extensions prefs ghostty-quick-terminal@abn.is
+gnome-extensions prefs ghostty-quick-terminal@gnacho.github.io
 ```
 
 Cada ajuste está explicado en la

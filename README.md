@@ -78,18 +78,22 @@ You need GNOME Shell 50 or 51 on Wayland, and Ghostty 1.3 or later on the path.
 I use it on GNOME 51 with Ghostty 1.4.
 
 ```sh
-curl -LO https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/releases/latest/download/ghostty-quick-terminal@abn.is.shell-extension.zip
-gnome-extensions install --force ghostty-quick-terminal@abn.is.shell-extension.zip
+curl -LO https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/releases/latest/download/ghostty-quick-terminal@gnacho.github.io.shell-extension.zip
+gnome-extensions install --force ghostty-quick-terminal@gnacho.github.io.shell-extension.zip
+```
+
+If you have upstream or this fork up to 0.2.5, remove it before logging out. Your
+settings stay. The two cannot run side by side:
+
+```sh
+gnome-extensions uninstall ghostty-quick-terminal@abn.is
 ```
 
 Log out and back in, then enable it:
 
 ```sh
-gnome-extensions enable ghostty-quick-terminal@abn.is
+gnome-extensions enable ghostty-quick-terminal@gnacho.github.io
 ```
-
-The fork keeps the original extension id, so it replaces upstream if you had it
-installed, and the two cannot run side by side.
 
 `main` can be ahead of the last release. To build it yourself:
 
@@ -135,7 +139,7 @@ change there reaches the quick terminal alone, and your other Ghostty windows
 stay as they are.
 
 ```sh
-gnome-extensions prefs ghostty-quick-terminal@abn.is
+gnome-extensions prefs ghostty-quick-terminal@gnacho.github.io
 ```
 
 Every setting is explained in the

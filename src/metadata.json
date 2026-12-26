@@ -1,5 +1,5 @@
 {
-  "uuid": "ghostty-quick-terminal@abn.is",
+  "uuid": "ghostty-quick-terminal@gnacho.github.io",
   "name": "Ghostty Quick Terminal",
   "description": "Drop-down Ghostty terminal for GNOME on Wayland. The shell owns the window; Ghostty owns the terminal.",
   "shell-version": [

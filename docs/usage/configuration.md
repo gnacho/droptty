@@ -34,7 +34,7 @@ the extension's binding.
 
 ## In the extension
 
-Open the preferences with `gnome-extensions prefs ghostty-quick-terminal@abn.is`
+Open the preferences with `gnome-extensions prefs ghostty-quick-terminal@gnacho.github.io`
 or from the Extensions app.
 
 The settings are spread over four pages. While the terminal is on screen the

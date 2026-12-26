@@ -468,3 +468,5 @@ elsewhere.
   configuration page.
 - Rewrote the readme for the fork, in English and Spanish, with screenshots,
   and added installing from a release to the installation page.
+- Added decision record 0014 on the extension id, and how to move to it on the
+  installation page.

@@ -508,8 +508,14 @@ ext_call Hide >/dev/null
 sleep 1
 step 'dragging the open edge and WM resizes update size'
 
+# Ghostty says so in a toast each time it reloads its configuration, and the
+# toast is on the screen for one screenshot and gone for the next. The user
+# config turns it off from here on, so that two screenshots differ by what
+# the step between them did.
+quiet='app-notifications = no-config-reload'
+
 # Shared config: a change in the Ghostty config moves the terminal.
-printf 'quick-terminal-position = bottom\n' > "$sandbox/config/ghostty/config"
+printf 'quick-terminal-position = bottom\n%s\n' "$quiet" > "$sandbox/config/ghostty/config"
 sleep 2
 rect=$(ev 'JSON.stringify(global.get_window_actors().map(a=>a.meta_window).filter(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").map(w=>{const r=w.get_frame_rect();return [r.x,r.y,r.width,r.height]}))')
 python3 - "$rect" <<'PY2' || fail "config change did not move the terminal: $rect"
@@ -522,7 +528,7 @@ PY2
 
 # Autohide: a clipboard tool borrowing focus must not hide the terminal,
 # and must not hang for lack of focus while the terminal is above.
-printf 'quick-terminal-position = top\nquick-terminal-autohide = true\n' > "$sandbox/config/ghostty/config"
+printf 'quick-terminal-position = top\nquick-terminal-autohide = true\n%s\n' "$quiet" > "$sandbox/config/ghostty/config"
 sleep 2
 ext_call Show >/dev/null
 sleep 2
@@ -904,7 +910,12 @@ PY
 overview_shot bare
 # Letters first: if typing does not show, a shortcut that does nothing cannot
 # be told apart from a terminal that never heard it, and the rest is noise.
-for _ in 1 2 3 4 5 6; do
+# Forty of them, because the bar below is half a part per thousand of the
+# screen and six letters at a bare prompt do not reach it: measured, they
+# changed 0.4. The step passed all the same whenever the toast about the
+# reloaded configuration came or went between the two screenshots, and
+# failed with the letters on the screen when it stayed.
+for _ in $(seq 40); do
   ev "global.__testKbd.notify_keyval(imports.gi.GLib.get_monotonic_time(), imports.gi.Clutter.KEY_w, imports.gi.Clutter.KeyState.PRESSED); 'd'" >/dev/null
   ev "global.__testKbd.notify_keyval(imports.gi.GLib.get_monotonic_time(), imports.gi.Clutter.KEY_w, imports.gi.Clutter.KeyState.RELEASED); 'u'" >/dev/null
 done

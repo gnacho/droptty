@@ -21,7 +21,7 @@ jobs:
         run: >-
           dnf install -y --setopt=install_weak_deps=False
           git make gjs glib2 gnome-shell nodejs nodejs-npm pre-commit gh
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}
       - name: Trust the checkout
@@ -33,7 +33,7 @@ jobs:
       - name: Pack
         run: make build
       - name: Keep the package
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: extension
           path: dist/*.shell-extension.zip
@@ -42,31 +42,3 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: gh release upload "${{ inputs.tag }}" dist/*.shell-extension.zip --clobber
-
-  publish:
-    name: Upload to extensions.gnome.org
-    needs: pack
-    runs-on: ubuntu-latest
-    container: registry.fedoraproject.org/fedora:44
-    # Approval gate: configure this environment with required reviewers so a
-    # human confirms every upload. Secrets EGO_USERNAME and EGO_PASSWORD
-    # live on the environment, not on the repository.
-    environment: extensions.gnome.org
-    permissions:
-      contents: read
-    steps:
-      - name: Install gnome-extensions
-        run: dnf install -y --setopt=install_weak_deps=False gnome-shell
-      - uses: actions/download-artifact@v8
-        with:
-          name: extension
-          path: dist
-      - name: Upload
-        env:
-          EGO_USERNAME: ${{ secrets.EGO_USERNAME }}
-          EGO_PASSWORD: ${{ secrets.EGO_PASSWORD }}
-        run: >-
-          printf '%s' "$EGO_PASSWORD" |
-          gnome-extensions upload --accept-tos
-          --user "$EGO_USERNAME" --password-file -
-          dist/*.shell-extension.zip

@@ -186,6 +186,10 @@ pointer_to 1800
 ext_settings set size 60
 sleep 1
 expect 'the monitor after a resize' "$(ev "String($window.get_monitor())")" 0
+# GSettings can report a key as changed when it was not.
+ev "(() => { Main.extensionManager.lookup('$uuid').stateObj._settings.emit('changed::monitor', 'monitor'); return 'emitted'; })()" >/dev/null
+sleep 1
+expect 'the monitor after a change that was none' "$(ev "String($window.get_monitor())")" 0
 ext_call Hide
 sleep 1
 ext_call Show
@@ -193,6 +197,13 @@ sleep 1
 expect 'the monitor when shown again' "$(ev "String($window.get_monitor())")" 1
 ext_settings reset monitor
 ext_settings reset size
+sleep 1
+expect 'the monitor after a reset' "$(ev "String($window.get_monitor())")" 0
+# A change that is one still picks, and the pointer is on the second monitor.
+ext_settings set monitor pointer
+sleep 1
+expect 'the monitor after the setting changed' "$(ev "String($window.get_monitor())")" 1
+ext_settings reset monitor
 sleep 1
 step 'the monitor is picked when the terminal is shown'
 

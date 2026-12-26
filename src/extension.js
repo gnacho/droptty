@@ -97,8 +97,16 @@ export default class GhosttyQuickTerminalExtension extends Extension {
             () => this._terminal.replace());
         this._sizeChangedId = this._settings.connect('changed::size',
             () => this._terminal.replace());
-        this._monitorChangedId = this._settings.connect('changed::monitor',
-            () => this._terminal.replace({pick: true}));
+        // GSettings reports every key as changed when another write lands
+        // while it starts to listen, as the shell's own does on enabling.
+        // Picking the monitor again for that would move an open terminal to
+        // wherever the pointer is.
+        this._monitorChangedId = this._settings.connect('changed::monitor', () => {
+            const monitor = this._settings.get_string('monitor');
+            this._terminal.replace({pick: monitor !== this._monitor});
+            this._monitor = monitor;
+        });
+        this._monitor = this._settings.get_string('monitor');
         this._spanChangedId = this._settings.connect('changed::span',
             () => this._terminal.replace());
         this._alignmentChangedId = this._settings.connect('changed::alignment',

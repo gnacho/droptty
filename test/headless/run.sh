@@ -111,6 +111,8 @@ grep -q 'virtual keyboard ready' < "$sandbox/keyboard.log" \
   || fail 'virtual keyboard did not come up (see build/headless/keyboard.log)'
 step 'virtual keyboard attached'
 
+# The question about updates would cover what the steps below look at.
+ext_settings set update-check-asked true
 gnome-extensions enable "$uuid"
 sleep 1
 [[ -f "$sandbox/config/dconf/user" ]] || fail 'sandbox dconf database missing: writes may be leaking to the real profile'

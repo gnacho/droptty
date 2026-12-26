@@ -261,6 +261,26 @@
       <summary>Extra arguments</summary>
       <description>Additional command line arguments appended when launching Ghostty.</description>
     </key>
+    <key name="update-check" type="b">
+      <default>false</default>
+      <summary>Check for new versions</summary>
+      <description>Asks GitHub once a day for the latest release of the extension.</description>
+    </key>
+    <key name="update-check-asked" type="b">
+      <default>false</default>
+      <summary>Asked about checking for new versions</summary>
+      <description>Set once the question about the daily check was answered, so it is not asked again.</description>
+    </key>
+    <key name="update-last-check" type="x">
+      <default>0</default>
+      <summary>Last check for a new version</summary>
+      <description>Unix time of the last check that got an answer, kept so that locking the screen does not start it over.</description>
+    </key>
+    <key name="update-dismissed" type="s">
+      <default>''</default>
+      <summary>Dismissed version</summary>
+      <description>The release whose announcement was closed. The daily check does not bring it up again.</description>
+    </key>
     <key name="toggle" type="as">
       <default><![CDATA[['<Control>Escape']]]></default>
       <summary>Old name of quick-terminal-toggle</summary>

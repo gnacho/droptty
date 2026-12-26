@@ -333,6 +333,106 @@ wait_shown || fail 'the terminal did not recover from a failed launch'
 expect 'notices after a good launch' "$(notice)" none
 step 'a failed launch is notified and recovers'
 
+# Updates, with a local server standing in for GitHub.
+updater="Main.extensionManager.lookup('$uuid').stateObj._updater"
+said() { ev "String($updater._notification?.title ?? 'nothing')"; }
+answer() {
+  ev "(() => { const a = $updater._notification.actions.find(a => a.label === '$1'); a.activate(); return 'answered'; })()" >/dev/null
+  sleep 2
+}
+staged=$XDG_DATA_HOME/gnome-shell/extension-updates/$uuid
+github=$sandbox/github
+mkdir -p "$github/release"
+cp -r "$extensions/$uuid" "$github/release/$uuid"
+sed -i 's/"version-name": "[^"]*"/"version-name": "99.0.0"/' "$github/release/$uuid/metadata.json"
+pack_update() {
+  python3 -c 'import shutil,sys; shutil.make_archive(sys.argv[1], "zip", sys.argv[2])' \
+    "$github/release/$uuid.shell-extension" "$github/release/$uuid"
+  sum=$(sha256sum "$github/release/$uuid.shell-extension.zip" | cut -d' ' -f1)
+}
+pack_update
+python3 -u -m http.server --bind 127.0.0.1 --directory "$github" 0 > "$sandbox/github.log" 2>&1 &
+server_pid=$!
+trap 'kill $server_pid $systemd_pid $shell_pid 2>/dev/null; wait $server_pid $systemd_pid $shell_pid 2>/dev/null' EXIT
+sleep 1
+github_url=http://127.0.0.1:$(sed -n 's/.* port \([0-9]*\).*/\1/p' "$sandbox/github.log" | head -1)
+publish() {
+  printf '{"tag_name":"v%s","assets":[{"name":"%s","digest":"sha256:%s","browser_download_url":"%s"}]}' \
+    "$1" "$uuid.shell-extension.zip" "$2" "$github_url/release/$uuid.shell-extension.zip" > "$github/latest"
+}
+use_github() {
+  relaunch
+  ev "(() => { const u = $updater; u._latest = '$github_url/latest'; u._downloads = '$github_url/release/'; return 'set'; })()" >/dev/null
+}
+use_github
+expect 'the question about checking' "$(said)" 'Check for new versions of the quick terminal?'
+expect 'checking before the answer' "$(ev "String($updater._timer)")" 0
+answer 'No'
+expect 'checking after a no' "$(ext_settings get update-check)" false
+use_github
+expect 'the question after an answer' "$(said)" nothing
+ext_settings reset update-check-asked
+use_github
+ext_settings set update-check true
+sleep 1
+expect 'the question after using the switch' "$(said)" nothing
+expect 'the switch as an answer' "$(ext_settings get update-check-asked)" true
+[[ "$(ev "String($updater._timer)")" != 0 ]] || fail 'the daily check was not scheduled'
+publish 0.0.1 "$sum"
+ext_call CheckForUpdates
+sleep 2
+expect 'the answer to an old release' "$(said)" 'The quick terminal is up to date'
+printf '{"tag_name":"v99.0.0","assets":[]}' > "$github/latest"
+ext_call CheckForUpdates
+sleep 2
+expect 'a release without its files' "$(ev "$updater._notification.actions.map(a => a.label).join()")" 'What is new'
+publish 99.0.0 "${sum//[0-9]/0}"
+ext_call CheckForUpdates
+sleep 2
+expect 'the new release' "$(said)" 'Version 99.0.0 of the quick terminal is out'
+if [[ "$(ev 'String(Main.extensionManager.updatesSupported)')" == true ]]; then
+  answer 'Update'
+  expect 'a download that does not match' "$(said)" 'The quick terminal was not updated'
+  [[ ! -e "$staged" ]] || fail 'a download that does not match was kept'
+  expect 'a failed update' "$(ext_settings get update-dismissed)" "''"
+  sed -i 's/"51"/"1"/' "$github/release/$uuid/metadata.json"
+  sed -i 's/"50",*/"2",/' "$github/release/$uuid/metadata.json"
+  pack_update
+  publish 99.0.0 "$sum"
+  ext_call CheckForUpdates
+  sleep 2
+  answer 'Update'
+  expect 'an update for another GNOME' "$(said)" 'The quick terminal was not updated'
+  [[ ! -e "$staged" ]] || fail 'an update GNOME would not load was kept'
+  cp "$extensions/$uuid/metadata.json" "$github/release/$uuid/metadata.json"
+  sed -i 's/"version-name": "[^"]*"/"version-name": "99.0.0"/' "$github/release/$uuid/metadata.json"
+  pack_update
+  publish 99.0.0 "$sum"
+  ext_call CheckForUpdates
+  sleep 2
+  answer 'Update'
+  expect 'the update' "$(said)" 'Version 99.0.0 is ready'
+  [[ -f "$staged/schemas/gschemas.compiled" ]] || fail 'the update has no compiled schema'
+  grep -q '99.0.0' "$staged/metadata.json" || fail 'the update is not where GNOME looks for it'
+  grep -q '99.0.0' "$extensions/$uuid/metadata.json" && fail 'the update replaced the files in use'
+  [[ -z "$(find "$XDG_DATA_HOME/gnome-shell" -maxdepth 1 -name 'ghostty-quick-terminal-*')" ]] \
+    || fail 'the update left its work directory behind'
+  # What the shell does before loading extensions at the next login.
+  ev 'Main.extensionManager._installExtensionUpdates(); "installed"' >/dev/null
+  grep -q '99.0.0' "$extensions/$uuid/metadata.json" || fail 'GNOME did not install the update'
+else
+  step 'skipped installing an update, GNOME has no extensions application here'
+fi
+kill $server_pid
+ext_call CheckForUpdates
+sleep 2
+expect 'the answer without a connection' "$(said)" 'Could not check for new versions'
+# Closing an announcement, unlike answering it, is what silences it.
+ev "(() => { const u = $updater; u._announce({version: '99.1.0', url: 'x', sha256: 'x'}, false); u._notification.destroy(); return 'closed'; })()" >/dev/null
+sleep 0.5
+expect 'a closed announcement' "$(ext_settings get update-dismissed)" "'99.1.0'"
+step 'a new version is announced, checked and left for the next login'
+
 errors=$(grep -A3 -E 'JS ERROR|Gjs-CRITICAL|Shell-CRITICAL' "$sandbox/shell.log" || true)
 if grep -qE "$uuid|GhosttyQuickTerminal" <<<"$errors"; then
   printf '%s\n' "$errors" >&2

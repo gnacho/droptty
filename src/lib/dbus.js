@@ -11,15 +11,17 @@ const INTERFACE = `
     <method name="Show"/>
     <method name="Hide"/>
     <method name="ReloadConfig"/>
+    <method name="CheckForUpdates"/>
     <property name="Visible" type="b" access="read"/>
     <property name="HasWindow" type="b" access="read"/>
   </interface>
 </node>`;
 
 export class DBusApi {
-    constructor(terminal, reloadConfig) {
+    constructor(terminal, {reloadConfig, checkForUpdates}) {
         this._terminal = terminal;
         this._reloadConfig = reloadConfig;
+        this._checkForUpdates = checkForUpdates;
         this._object = Gio.DBusExportedObject.wrapJSObject(INTERFACE, this);
         this._object.export(Gio.DBus.session, OBJECT_PATH);
     }
@@ -38,6 +40,10 @@ export class DBusApi {
 
     ReloadConfig() {
         this._reloadConfig();
+    }
+
+    CheckForUpdates() {
+        this._checkForUpdates();
     }
 
     get Visible() {

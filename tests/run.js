@@ -35,6 +35,7 @@ import {
     KEYBINDING_SCHEMAS,
     shortcutKeyAction,
 } from '../src/lib/shortcutConflicts.js';
+import {checkDelay, isNewer, readRelease, supportsShell} from '../src/lib/releases.js';
 import {SIZE_INC, migrateShortcuts} from '../src/lib/shortcuts.js';
 import {inhibitSystemShortcuts} from '../src/lib/systemShortcuts.js';
 
@@ -608,6 +609,41 @@ eq(fresh.values, {[SIZE_INC]: 'old'}, 'an old shortcut is carried over');
 const chosen = fakeSettings({'size-inc': 'old', [SIZE_INC]: 'new'});
 migrateShortcuts(chosen);
 eq(chosen.values, {[SIZE_INC]: 'new'}, 'but not over a newer one');
+
+eq(isNewer('0.3.0', '0.2.5'), true, 'a newer version');
+eq(isNewer('0.10.0', '0.9.9'), true, 'compared as numbers');
+eq(isNewer('0.3', '0.3.0'), false, 'the same version written shorter');
+eq(isNewer('0.2.5', '0.3.0'), false, 'an older version');
+eq(isNewer('1.0.0-rc.1', '0.3.0'), false, 'a pre-release is left out');
+eq(isNewer('1.0.0', undefined), false, 'nothing to compare with');
+
+const from = {asset: 'a.zip', downloads: 'https://example.org/releases/'};
+const sha256 = 'ab'.repeat(32);
+const published = (asset = {}) => ({
+    tag_name: 'v1.2.3',
+    assets: [{name: 'other.zip'}, {
+        name: 'a.zip', digest: `sha256:${sha256}`, browser_download_url: 'https://example.org/releases/a.zip', ...asset,
+    }],
+});
+eq(readRelease(published(), from), {version: '1.2.3', url: 'https://example.org/releases/a.zip', sha256},
+    'a release is read');
+const bare = {version: '1.2.3', url: null, sha256: null};
+eq(readRelease(published({name: 'b.zip'}), from), bare, 'one without the package has nothing to install');
+eq(readRelease({tag_name: 'v1.2.3', assets: []}, from), bare, 'nor one whose files are still to come');
+eq(readRelease(published({digest: null}), from), bare, 'nor one that cannot be checked');
+eq(readRelease(published({browser_download_url: 'https://example.com/a.zip'}), from), bare, 'nor one from elsewhere');
+eq(readRelease({message: 'Not Found'}, from), null, 'an answer that is no release');
+
+eq(supportsShell(['50', '51'], '51.2'), true, 'a listed release of GNOME');
+eq(supportsShell(['51.2'], '51.2'), true, 'or one of its updates');
+eq(supportsShell(['52'], '51.2'), false, 'one that is not listed');
+eq(supportsShell(undefined, '51.2'), false, 'nor is no list at all');
+
+const hour = 60 * 60;
+eq(checkDelay(0, 1e9), 60, 'the first check is soon');
+eq(checkDelay(1e9 - hour, 1e9), 23 * hour, 'the next one is a day after the last');
+eq(checkDelay(1e9 - 24 * hour + 5, 1e9), 60, 'and never right after a login');
+eq(checkDelay(1e9 + hour, 1e9), 60, 'a clock set back starts over');
 
 let noticed = 0;
 const watcher = new ConfigWatcher(() => noticed++);

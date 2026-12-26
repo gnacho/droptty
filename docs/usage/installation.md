@@ -55,6 +55,25 @@ gnome-extensions enable ghostty-quick-terminal@gnacho.github.io
 Press Control and Escape to drop the terminal down.
 Press it again to put it away.
 
+## New versions
+
+The first time it runs, the extension asks whether it may check for new
+versions. With a yes it asks GitHub once a day for the latest release. GitHub
+sees the address of your connection and the name of the extension, and nothing
+else is sent. The switch is on the Terminal page of the preferences, next to a
+button that checks at once. Without a connection it tries again an hour later.
+
+A notification says when there is a new version. Update downloads it, compares
+it with the SHA-256 GitHub publishes for it, and leaves it for GNOME to install.
+It loads the next time you log in, and until then the version in use stays as it
+is. A version that does not support your GNOME is not installed. Closing the
+notification leaves that version out of the daily check, and the button still
+finds it.
+
+GNOME only installs updates this way when its Extensions application or
+Extension Manager is there, and only for an extension installed by the user. In
+any other case the notification links to the release page.
+
 ## Uninstall
 
 ```sh

@@ -57,6 +57,7 @@ it, so a change can be watched as it is made even with autohide on.
 | Duration when hiding | Same as showing | Milliseconds the terminal takes to go away, -1 for as long as it takes to show |
 | Animation when showing, when hiding | Slide | Slides past its edge or fades in place, chosen for each direction. A centered terminal always fades |
 | Panel icon | On | Adds a terminal button to the top bar. The primary button toggles the drop-down, the secondary one opens Ghostty's own menu |
+| Check for new versions | Off | Asks GitHub once a day for the latest release, see [New versions](installation.md#new-versions) |
 | Extra arguments | none | Appended to the Ghostty command line. Quotes work as in a shell, and text with one left open is not saved |
 
 ### Tabs

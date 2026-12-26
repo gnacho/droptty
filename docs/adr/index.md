@@ -17,3 +17,4 @@ One decision per file, numbered in order of acceptance.
 - [0013 The Ghostty process outlives other extensions and leaves the shell's unit](0013-the-process-outlives-other-extensions.md)
 - [0014 The fork has an extension id of its own](0014-an-extension-id-of-its-own.md)
 - [0015 The extension announces its own updates](0015-the-extension-announces-its-own-updates.md)
+- [0016 The project has a name of its own](0016-a-name-of-its-own.md) (amends 0014)

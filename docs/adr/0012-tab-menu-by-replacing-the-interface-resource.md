@@ -90,11 +90,11 @@ item opens the dialog by way of a window that flashes and closes, which is
 the price of a menu drawn by somebody else's process.
 
 That window closing is pinned, not hoped for. `wait-after-command` goes off
-in `quick-terminal.conf`, which is loaded last and cannot be undone: with it
+in `droptty.conf`, which is loaded last and cannot be undone: with it
 on, measured, the window stays, and by the first lines of that same file a
 second window of this process has no decoration and nothing that closes it,
 which is the state `ctrl+shift+n` is unbound to avoid. The cost is a Ghostty
-setting taken away from the quick terminal, where its effect is to leave a
+setting taken away from the drop-down terminal, where its effect is to leave a
 dead window where a relaunch is cheap.
 
 Behind a setting, `tab-menu`, on by default, and the preferences say that it
@@ -146,6 +146,6 @@ goes for a runtime directory mounted without permission to run anything.
 - Ghostty 1.4.0 launched with the overlay builds its window with no GtkBuilder
   diagnostics at all.
 - Preferences was activated on a Ghostty launched with a config asking for
-  `wait-after-command` and `quick-terminal.conf` behind it: the dialog opened
+  `wait-after-command` and `droptty.conf` behind it: the dialog opened
   and the window closed itself anyway, which is both halves of that item in
   one measurement.

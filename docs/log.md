@@ -476,3 +476,9 @@ elsewhere.
 - Updated decision record 0013 with the scope Ghostty gives each tab and what
   was measured under a memory limit, and said on the configuration page what a
   program out of memory takes with it and how to turn the scopes off.
+
+## 2026-12-27
+
+- Renamed the project to Droptty throughout, and what it shows to a drop-down
+  terminal. Added decision record 0016 on the name, and what changes for
+  whoever comes from 0.2.5 on the installation and settings pages.

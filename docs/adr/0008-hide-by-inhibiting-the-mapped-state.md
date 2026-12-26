@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: Hide by inhibiting the mapped state
-description: Why the quick terminal is hidden by inhibiting its window's mapped state in Mutter instead of hiding only its compositor actor.
+description: Why the drop-down terminal is hidden by inhibiting its window's mapped state in Mutter instead of hiding only its compositor actor.
 status: accepted
 ---
 

@@ -9,8 +9,8 @@ status: draft
 
 ## Terminology
 
-- Quick terminal: the Ghostty window managed by the extension.
-- Toggle: the keybinding that shows or hides the quick terminal.
+- Drop-down terminal: the Ghostty window managed by the extension.
+- Toggle: the keybinding that shows or hides the drop-down terminal.
 - Shell: GNOME Shell, the compositor and desktop the extension runs in.
 
 ## Writing

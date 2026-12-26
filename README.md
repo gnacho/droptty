@@ -1,8 +1,8 @@
-# Ghostty Quick Terminal for GNOME Shell
+# Droptty
 
 [English](README.md) | [Español](README.es.md)
 
-[![Release](https://img.shields.io/github/v/release/gnacho/gnome-extension-ghostty-quick-terminal)](https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/releases/latest)
+[![Release](https://img.shields.io/github/v/release/gnacho/droptty)](https://github.com/gnacho/droptty/releases/latest)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
 <picture>
@@ -11,7 +11,7 @@
   <img alt="Ghostty dropped down from the top of a GNOME desktop, with its tab bar along the bottom edge" src="assets/hero-en-light.png" width="800">
 </picture>
 
-A drop-down [Ghostty](https://ghostty.org) terminal for GNOME on Wayland. This
+A drop-down terminal for [Ghostty](https://ghostty.org) on GNOME with Wayland. This
 is my fork of [abn/gnome-extension-ghostty-quick-terminal](https://github.com/abn/gnome-extension-ghostty-quick-terminal),
 which gets Ghostty to drop down on GNOME in the first place. The fork adds the
 tabs, shortcuts and settings I missed from ddterm.
@@ -42,7 +42,7 @@ Ghostty command and its arguments:
 | Monitor | Primary or under the pointer | Also the focused one, or a fixed one by name |
 | Size | Along the drop axis | Also the width and alignment, and maximize |
 | Keyboard | Toggle | Also resize, maximize, opacity, and hide with Escape |
-| Ghostty's keybinds | From your Ghostty config | Can be changed for the quick terminal alone |
+| Ghostty's keybinds | From your Ghostty config | Can be changed for the drop-down terminal alone |
 | Taken shortcuts | Not checked | Warns and names the GNOME action that has them |
 | Look | From your Ghostty config | Own theme, opacity, font size, padding and cursor |
 | Animation | One duration | Separate for showing and hiding, sliding or fading |
@@ -79,12 +79,12 @@ You need GNOME Shell 50 or 51 on Wayland, and Ghostty 1.3 or later on the path.
 I use it on GNOME 51 with Ghostty 1.4.
 
 ```sh
-curl -LO https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/releases/latest/download/ghostty-quick-terminal@gnacho.github.io.shell-extension.zip
-gnome-extensions install --force ghostty-quick-terminal@gnacho.github.io.shell-extension.zip
+curl -LO https://github.com/gnacho/droptty/releases/latest/download/droptty@gnacho.github.io.shell-extension.zip
+gnome-extensions install --force droptty@gnacho.github.io.shell-extension.zip
 ```
 
-If you have upstream or this fork up to 0.2.5, remove it before logging out. Your
-settings stay. The two cannot run side by side:
+If you have upstream or this project up to 0.2.5, remove it before logging out.
+Droptty copies your settings from it the first time it is enabled:
 
 ```sh
 gnome-extensions uninstall ghostty-quick-terminal@abn.is
@@ -93,14 +93,14 @@ gnome-extensions uninstall ghostty-quick-terminal@abn.is
 Log out and back in, then enable it:
 
 ```sh
-gnome-extensions enable ghostty-quick-terminal@gnacho.github.io
+gnome-extensions enable droptty@gnacho.github.io
 ```
 
 `main` can be ahead of the last release. To build it yourself:
 
 ```sh
-git clone https://github.com/gnacho/gnome-extension-ghostty-quick-terminal.git
-cd gnome-extension-ghostty-quick-terminal
+git clone https://github.com/gnacho/droptty.git
+cd droptty
 make build
 make install
 ```
@@ -121,8 +121,8 @@ Scripts can toggle the terminal over D-Bus:
 
 ```sh
 gdbus call --session --dest org.gnome.Shell \
-  --object-path /org/gnome/Shell/Extensions/GhosttyQuickTerminal \
-  --method is.abn.GhosttyQuickTerminal.Toggle
+  --object-path /org/gnome/Shell/Extensions/Droptty \
+  --method io.github.gnacho.Droptty.Toggle
 ```
 
 ## Configure
@@ -136,11 +136,11 @@ quick-terminal-animation-duration = 0.15
 ```
 
 The preferences can override them, and hold nearly everything else. What you
-change there reaches the quick terminal alone, and your other Ghostty windows
-stay as they are.
+change there reaches the drop-down terminal alone, and your other Ghostty
+windows stay as they are.
 
 ```sh
-gnome-extensions prefs ghostty-quick-terminal@gnacho.github.io
+gnome-extensions prefs droptty@gnacho.github.io
 ```
 
 Every setting is explained in the
@@ -175,7 +175,7 @@ make help           # everything else
 ```
 
 Bugs and ideas about this fork go in
-[its issues](https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/issues). The
+[its issues](https://github.com/gnacho/droptty/issues). The
 [docs](docs/index.md) cover the design, and [AGENTS.md](AGENTS.md) the working
 conventions.
 
@@ -186,5 +186,8 @@ The original extension is by
 contributions from Nikolas Honnef and vijay-prema. The fork includes everything
 in upstream 0.2.1. ddterm was a reference for behaviour, and none of its code is
 here.
+
+Droptty is not affiliated with the Ghostty project. Up to 0.2.5 it was called
+Ghostty Quick Terminal, like the original.
 
 [MIT](LICENSE), like the original.

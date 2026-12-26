@@ -1,13 +1,13 @@
 ---
 type: Reference
 title: Overview
-description: What the Ghostty quick terminal extension is and why it exists.
+description: What Droptty is and why it exists.
 status: draft
 ---
 
 # Overview
 
-A GNOME Shell extension that gives Ghostty a quick terminal: a window that
+A GNOME Shell extension that gives Ghostty a drop-down terminal: a window that
 drops down from the top of the screen on a keybinding and hides again on the
 same key, in the style of Guake or Ghostty's own quick terminal on macOS.
 

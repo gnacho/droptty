@@ -55,8 +55,8 @@ shell_call() {
 }
 ext_call() {
   gdbus call --session --dest org.gnome.Shell \
-    --object-path /org/gnome/Shell/Extensions/GhosttyQuickTerminal \
-    --method "is.abn.GhosttyQuickTerminal.$1" >/dev/null
+    --object-path /org/gnome/Shell/Extensions/Droptty \
+    --method "io.github.gnacho.Droptty.$1" >/dev/null
 }
 ev() {
   local out
@@ -68,17 +68,29 @@ ext_settings() {
   local op=$1
   shift
   GSETTINGS_SCHEMA_DIR=$extensions/$uuid/schemas \
+    gsettings "$op" org.gnome.shell.extensions.droptty "$@"
+}
+old_settings() {
+  local op=$1
+  shift
+  GSETTINGS_SCHEMA_DIR=$extensions/$uuid/schemas \
     gsettings "$op" org.gnome.shell.extensions.ghostty-quick-terminal "$@"
 }
 fail() {
   printf 'process: FAIL %s\n' "$1" >&2
-  grep -iE "ghostty quick|$uuid|JS ERROR" "$sandbox/shell.log" | tail -15 >&2
+  grep -iE "droptty|JS ERROR" "$sandbox/shell.log" | tail -15 >&2
   exit 1
 }
 step() { printf 'process: %s\n' "$1"; }
 expect() { [[ "$2" == "$3" ]] || fail "$1: expected $3, got $2"; }
+relaunch() {
+  gnome-extensions disable "$uuid"
+  sleep 1
+  gnome-extensions enable "$uuid"
+  sleep 1
+}
 
-window='global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal")'
+window='global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty")'
 terminal_pid() { ev "String($window?.get_pid() ?? '')"; }
 shown() { ev "String($window?.get_compositor_private().visible ?? 'none')"; }
 wait_shown() {
@@ -109,19 +121,26 @@ ev '(() => { const seat = global.stage.get_context().get_backend().get_default_s
 expect 'monitors' "$(ev 'String(global.display.get_n_monitors())')" 2
 step 'shell is up with two monitors'
 
-# An older version can still be loaded when this one is installed over it.
-expect 'the default under the old name' "$(ext_settings get toggle)" "['<Control>Escape']"
-# A shortcut set under the name used up to 0.2.5 is carried over.
-ext_settings set size-inc "['<Control><Alt>g']"
+# What 0.2.5 saved under the old name is copied over the first time, the
+# shortcuts to the names they have now, and left where it was.
+old_settings set size-inc "['<Control><Alt>g']"
+old_settings set size 55
 gnome-extensions enable "$other"
 sleep 1
 gnome-extensions enable "$uuid"
 sleep 2
-expect 'the carried over shortcut' "$(ext_settings get quick-terminal-size-inc)" "['<Control><Alt>g']"
-expect 'the old name' "$(ext_settings get size-inc)" "['<Control>Down']"
-ext_settings reset quick-terminal-size-inc
+expect 'the carried over shortcut' "$(ext_settings get droptty-size-inc)" "['<Control><Alt>g']"
+expect 'the carried over size' "$(ext_settings get size)" 55
+expect 'the old settings' "$(old_settings get size-inc)" "['<Control><Alt>g']"
+old_settings set size 66
+ext_settings reset droptty-size-inc
+ext_settings reset size
+relaunch
+expect 'a second look at the old settings' "$(ext_settings get size)" 80
+old_settings reset size-inc
+old_settings reset size
 grep -q 'was refused' "$sandbox/shell.log" && fail 'a shortcut name was refused on a clean start'
-step 'shortcuts from 0.2.5 are carried over'
+step 'settings from 0.2.5 are carried over'
 
 ext_call Show
 wait_shown || fail 'the terminal did not open'
@@ -232,7 +251,7 @@ import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk?version=4.0';
 GLib.set_prgname('org.gnome.Shell.Extensions');
 Gtk.init();
-new Gtk.Window({title: 'Ghostty Quick Terminal', default_width: 300, default_height: 200}).present();
+new Gtk.Window({title: 'Droptty', default_width: 300, default_height: 200}).present();
 new GLib.MainLoop(null, false).run();
 JS
 gjs -m "$sandbox/lookalike.js" > /dev/null 2>&1 &
@@ -240,28 +259,28 @@ lookalike_pid=$!
 sleep 3
 state=$(ev "(() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_wm_class()==='org.gnome.Shell.Extensions'); return w ? [w.above, w.get_title()].join(' ') : 'no window'; })()")
 kill $lookalike_pid
-expect 'the lookalike above the terminal' "$state" 'false Ghostty Quick Terminal'
+expect 'the lookalike above the terminal' "$state" 'false Droptty'
 sleep 1
 step 'a window dressed as the preferences gets no special treatment'
 
 ext_call Show
 sleep 1
-ext_settings set quick-terminal-opacity-dec "['<Control><Alt>o']"
+ext_settings set droptty-opacity-dec "['<Control><Alt>o']"
 sleep 1
 key 'imports.gi.Clutter.KEY_Control_L, imports.gi.Clutter.KEY_Alt_L, imports.gi.Clutter.KEY_o'
 expect 'the opacity' "$(printf %.2f "$(ext_settings get opacity)")" 0.95
 expect 'the opacity override' "$(ext_settings get override-opacity)" true
 key 'imports.gi.Clutter.KEY_Control_L, imports.gi.Clutter.KEY_Alt_L, imports.gi.Clutter.KEY_o'
 expect 'the opacity' "$(printf %.2f "$(ext_settings get opacity)")" 0.90
-grep -q 'background-opacity = 0.9' "$XDG_RUNTIME_DIR/ghostty-quick-terminal/appearance-$WAYLAND_DISPLAY.conf" \
+grep -q 'background-opacity = 0.9' "$XDG_RUNTIME_DIR/droptty/appearance-$WAYLAND_DISPLAY.conf" \
   || fail 'the opacity did not reach the config'
 key 'imports.gi.Clutter.KEY_Escape'
 expect 'the terminal after Escape, unset' "$(shown)" true
-ext_settings set quick-terminal-hide "['Escape']"
+ext_settings set droptty-hide "['Escape']"
 sleep 1
 key 'imports.gi.Clutter.KEY_Escape'
 expect 'the terminal after Escape' "$(shown)" false
-ext_settings reset quick-terminal-hide
+ext_settings reset droptty-hide
 step 'opacity and Escape shortcuts work in the focused terminal'
 
 # Read part way through, slowly enough to be sure of where it is.
@@ -289,24 +308,18 @@ ext_settings reset hide-animation
 step 'hiding has its own duration and style'
 
 # Someone else holding a name must neither break ours nor lose theirs.
-bind="(() => String(Main.wm.addKeybinding('quick-terminal-size-dec', Main.extensionManager.lookup('$uuid').stateObj._settings, imports.gi.Meta.KeyBindingFlags.NONE, imports.gi.Shell.ActionMode.NORMAL, () => {})))()"
+bind="(() => String(Main.wm.addKeybinding('droptty-size-dec', Main.extensionManager.lookup('$uuid').stateObj._settings, imports.gi.Meta.KeyBindingFlags.NONE, imports.gi.Shell.ActionMode.NORMAL, () => {})))()"
 [[ "$(ev "$bind")" != 0 ]] || fail 'the harness could not take the shortcut name'
 ext_call Show
 sleep 1
-grep -q 'quick-terminal-size-dec was refused' "$sandbox/shell.log" || fail 'a refused name was not reported'
+grep -q 'droptty-size-dec was refused' "$sandbox/shell.log" || fail 'a refused name was not reported'
 ext_call Hide
 sleep 1
 expect "the other extension's shortcut" "$(ev "$bind")" 0
-ev "Main.wm.removeKeybinding('quick-terminal-size-dec'); 'removed'" >/dev/null
+ev "Main.wm.removeKeybinding('droptty-size-dec'); 'removed'" >/dev/null
 step 'a shortcut name taken by someone else is reported and left alone'
 
 # Restarted so the interface file has to be read again, slowly this time.
-relaunch() {
-  gnome-extensions disable "$uuid"
-  sleep 1
-  gnome-extensions enable "$uuid"
-  sleep 1
-}
 echo 1 > "$sandbox/slow"
 relaunch
 ext_call Show
@@ -317,19 +330,19 @@ took=$(($(now_ms) - start))
 # Pressed again before there is anything to show.
 ext_call Toggle
 wait_shown || fail 'the terminal did not open after a slow start'
-expect 'terminals after an impatient toggle' "$(ev "String(global.get_window_actors().filter(a=>a.meta_window.get_gtk_application_id()==='is.abn.GhosttyQuickTerminal').length)")" 1
+expect 'terminals after an impatient toggle' "$(ev "String(global.get_window_actors().filter(a=>a.meta_window.get_gtk_application_id()==='io.github.gnacho.Droptty').length)")" 1
 echo 60 > "$sandbox/slow"
 relaunch
 ext_call Show
 wait_shown || fail 'a tool that hangs kept the terminal from opening'
 echo 3 > "$sandbox/slow"
 relaunch
-before=$(pgrep -c -P $shell_pid -f 'class=is.abn' || true)
+before=$(pgrep -c -P $shell_pid -f 'class=io.github.gnacho.Droptty' || true)
 ext_call Show
 sleep 0.5
 gnome-extensions disable "$uuid"
 sleep 4
-expect 'terminals launched by a disabled extension' "$(pgrep -c -P $shell_pid -f 'class=is.abn' || true)" "$before"
+expect 'terminals launched by a disabled extension' "$(pgrep -c -P $shell_pid -f 'class=io.github.gnacho.Droptty' || true)" "$before"
 # Another extension turned off before there is a process to keep.
 gnome-extensions enable "$other"
 gnome-extensions enable "$uuid"
@@ -395,11 +408,11 @@ use_github() {
   ev "(() => { const u = $updater; u._latest = '$github_url/latest'; u._downloads = '$github_url/release/'; return 'set'; })()" >/dev/null
 }
 use_github
-expect 'the question about checking' "$(said)" 'Check for new versions of the quick terminal?'
+expect 'the question about checking' "$(said)" 'Check for new versions of the drop-down terminal?'
 expect 'checking before the answer' "$(ev "String($updater._timer)")" 0
 # GSettings can report a key as changed when it was not.
 ev "(() => { Main.extensionManager.lookup('$uuid').stateObj._settings.emit('changed::update-check', 'update-check'); return 'emitted'; })()" >/dev/null
-expect 'the question after a change that was none' "$(said)" 'Check for new versions of the quick terminal?'
+expect 'the question after a change that was none' "$(said)" 'Check for new versions of the drop-down terminal?'
 expect 'the answer after a change that was none' "$(ext_settings get update-check-asked)" false
 answer 'No'
 expect 'checking after a no' "$(ext_settings get update-check)" false
@@ -415,7 +428,7 @@ expect 'the switch as an answer' "$(ext_settings get update-check-asked)" true
 publish 0.0.1 "$sum"
 ext_call CheckForUpdates
 sleep 2
-expect 'the answer to an old release' "$(said)" 'The quick terminal is up to date'
+expect 'the answer to an old release' "$(said)" 'The drop-down terminal is up to date'
 printf '{"tag_name":"v99.0.0","assets":[]}' > "$github/latest"
 ext_call CheckForUpdates
 sleep 2
@@ -423,10 +436,10 @@ expect 'a release without its files' "$(ev "$updater._notification.actions.map(a
 publish 99.0.0 "${sum//[0-9]/0}"
 ext_call CheckForUpdates
 sleep 2
-expect 'the new release' "$(said)" 'Version 99.0.0 of the quick terminal is out'
+expect 'the new release' "$(said)" 'Version 99.0.0 of the drop-down terminal is out'
 if [[ "$(ev 'String(Main.extensionManager.updatesSupported)')" == true ]]; then
   answer 'Update'
-  expect 'a download that does not match' "$(said)" 'The quick terminal was not updated'
+  expect 'a download that does not match' "$(said)" 'The drop-down terminal was not updated'
   [[ ! -e "$staged" ]] || fail 'a download that does not match was kept'
   expect 'a failed update' "$(ext_settings get update-dismissed)" "''"
   sed -i 's/"51"/"1"/' "$github/release/$uuid/metadata.json"
@@ -436,7 +449,7 @@ if [[ "$(ev 'String(Main.extensionManager.updatesSupported)')" == true ]]; then
   ext_call CheckForUpdates
   sleep 2
   answer 'Update'
-  expect 'an update for another GNOME' "$(said)" 'The quick terminal was not updated'
+  expect 'an update for another GNOME' "$(said)" 'The drop-down terminal was not updated'
   [[ ! -e "$staged" ]] || fail 'an update GNOME would not load was kept'
   cp "$extensions/$uuid/metadata.json" "$github/release/$uuid/metadata.json"
   sed -i 's/"version-name": "[^"]*"/"version-name": "99.0.0"/' "$github/release/$uuid/metadata.json"
@@ -449,7 +462,7 @@ if [[ "$(ev 'String(Main.extensionManager.updatesSupported)')" == true ]]; then
   [[ -f "$staged/schemas/gschemas.compiled" ]] || fail 'the update has no compiled schema'
   grep -q '99.0.0' "$staged/metadata.json" || fail 'the update is not where GNOME looks for it'
   grep -q '99.0.0' "$extensions/$uuid/metadata.json" && fail 'the update replaced the files in use'
-  [[ -z "$(find "$XDG_DATA_HOME/gnome-shell" -maxdepth 1 -name 'ghostty-quick-terminal-*')" ]] \
+  [[ -z "$(find "$XDG_DATA_HOME/gnome-shell" -maxdepth 1 -name 'droptty-*')" ]] \
     || fail 'the update left its work directory behind'
   # What the shell does before loading extensions at the next login.
   ev 'Main.extensionManager._installExtensionUpdates(); "installed"' >/dev/null
@@ -468,11 +481,11 @@ expect 'a closed announcement' "$(ext_settings get update-dismissed)" "'99.1.0'"
 step 'a new version is announced, checked and left for the next login'
 
 errors=$(grep -A3 -E 'JS ERROR|Gjs-CRITICAL|Shell-CRITICAL' "$sandbox/shell.log" || true)
-if grep -qE "$uuid|GhosttyQuickTerminal" <<<"$errors"; then
+if grep -qE "$uuid|Droptty" <<<"$errors"; then
   printf '%s\n' "$errors" >&2
   fail 'shell log has errors from the extension'
 fi
 if grep -q 'mapped_inhibit_count' "$sandbox/shell.log"; then fail 'unbalanced mapped inhibit'; fi
-rm -rf "$XDG_RUNTIME_DIR/ghostty-quick-terminal/appearance-$WAYLAND_DISPLAY"*
+rm -rf "$XDG_RUNTIME_DIR/droptty/appearance-$WAYLAND_DISPLAY"*
 step 'no extension errors in the shell log'
 printf 'process: ok\n'

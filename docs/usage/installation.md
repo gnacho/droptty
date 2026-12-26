@@ -15,24 +15,32 @@ status: draft
 
 ## Coming from upstream or 0.2.5
 
-The original by abn, and this fork up to 0.2.5, have another extension id. They
-cannot run next to this one, since both answer to the same D-Bus name. Remove
-the old one before logging out, which ends its terminal:
+The original by abn, and this project up to 0.2.5, when it had the same name,
+are another extension to GNOME. Both take Ctrl+Escape unless one of them is
+given another shortcut. Remove the old one before logging out, which ends its
+terminal:
 
 ```sh
 gnome-extensions uninstall ghostty-quick-terminal@abn.is
 ```
 
-The settings are kept, because both read them from the same place.
+The first time Droptty is enabled it copies the settings the old one saved,
+and leaves them where they were. A script that toggled the terminal over D-Bus
+needs the [new names](configuration.md#from-the-command-line).
+
+A build of `main` from after 0.2.5 and before the new name is
+`ghostty-quick-terminal@gnacho.github.io`, and is removed the same way. The
+shortcuts set there and the settings added after 0.2.5 are not copied, and
+have to be set again.
 
 ## From a release
 
 Download the zip from the
-[latest release](https://github.com/gnacho/gnome-extension-ghostty-quick-terminal/releases/latest)
+[latest release](https://github.com/gnacho/droptty/releases/latest)
 and install it:
 
 ```sh
-gnome-extensions install --force ghostty-quick-terminal@gnacho.github.io.shell-extension.zip
+gnome-extensions install --force droptty@gnacho.github.io.shell-extension.zip
 ```
 
 Then log out and back in, and enable it as below.
@@ -49,7 +57,7 @@ installs that zip for the current user. GNOME Shell on Wayland only picks up
 a new extension after you log out and back in. After that:
 
 ```sh
-gnome-extensions enable ghostty-quick-terminal@gnacho.github.io
+gnome-extensions enable droptty@gnacho.github.io
 ```
 
 Press Control and Escape to drop the terminal down.
@@ -77,5 +85,5 @@ any other case the notification links to the release page.
 ## Uninstall
 
 ```sh
-gnome-extensions uninstall ghostty-quick-terminal@gnacho.github.io
+gnome-extensions uninstall droptty@gnacho.github.io
 ```

@@ -64,7 +64,7 @@ behaviour, visibility and animation. Ghostty owns the terminal.
 
 - Identification is by ownership, not heuristics. No polling, no class
   matching, no title matching.
-- The quick terminal is a separate Ghostty process with single-instance mode
+- The drop-down terminal is a separate Ghostty process with single-instance mode
   off, so it does not join the user's daemon and does not disturb regular
   Ghostty windows.
 - The window is hidden by minimising it. Ghostty offers no hide action for

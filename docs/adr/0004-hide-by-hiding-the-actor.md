@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: Hide by hiding the actor, not by minimising
-description: Why the quick terminal is hidden by hiding its compositor actor instead of minimising, and what that reverses from 0002.
+description: Why the drop-down terminal is hidden by hiding its compositor actor instead of minimising, and what that reverses from 0002.
 status: superseded
 ---
 

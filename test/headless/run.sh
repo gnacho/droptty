@@ -53,8 +53,8 @@ shell_call() {
 }
 ext_call() {
   gdbus call --session --dest org.gnome.Shell \
-    --object-path /org/gnome/Shell/Extensions/GhosttyQuickTerminal \
-    --method "is.abn.GhosttyQuickTerminal.$1"
+    --object-path /org/gnome/Shell/Extensions/Droptty \
+    --method "io.github.gnacho.Droptty.$1"
 }
 # Evaluates JS inside the shell and prints the JSON result.
 ev() {
@@ -67,24 +67,24 @@ ext_settings() {
   local op=$1
   shift
   GSETTINGS_SCHEMA_DIR=$sandbox/data/gnome-shell/extensions/$uuid/schemas \
-    gsettings "$op" org.gnome.shell.extensions.ghostty-quick-terminal "$@"
+    gsettings "$op" org.gnome.shell.extensions.droptty "$@"
 }
 fail() {
   printf 'headless: FAIL %s\n' "$1" >&2
-  grep -A6 -E "$uuid|GhosttyQuickTerminal" "$sandbox/shell.log" | grep -vE 'dbus-daemon|AddMatch' | head -30 >&2
+  grep -A6 -E "$uuid|Droptty" "$sandbox/shell.log" | grep -vE 'dbus-daemon|AddMatch' | head -30 >&2
   exit 1
 }
 step() { printf 'headless: %s\n' "$1"; }
 
 # Hiding is not a minimise, so assert on actor visibility.
 terminal_shown() {
-  ev 'JSON.stringify(global.get_window_actors().filter(a=>a.meta_window.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").map(a=>a.visible))'
+  ev 'JSON.stringify(global.get_window_actors().filter(a=>a.meta_window.get_gtk_application_id()==="io.github.gnacho.Droptty").map(a=>a.visible))'
 }
 # Other extensions, such as panels that react to nearby windows, go by
 # Mutter's window state rather than actors, so a hidden terminal must read as
 # hidden there too. Prints [is_hidden, showing_on_its_workspace] per window.
 terminal_mutter_state() {
-  ev 'JSON.stringify(global.get_window_actors().map(a=>a.meta_window).filter(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").map(w=>[w.is_hidden(),w.showing_on_its_workspace()]))'
+  ev 'JSON.stringify(global.get_window_actors().map(a=>a.meta_window).filter(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").map(w=>[w.is_hidden(),w.showing_on_its_workspace()]))'
 }
 
 for _ in $(seq 1 30); do
@@ -126,8 +126,8 @@ json=$(ev 'JSON.stringify(global.get_window_actors().map(a=>{const w=a.meta_wind
 printf '%s\n' "$json" > "$sandbox/windows-shown.json"
 python3 - "$json" <<'PY' || fail 'window is not where it should be'
 import json, sys
-wins = [w for w in json.loads(sys.argv[1]) if w['app'] == 'is.abn.GhosttyQuickTerminal']
-assert len(wins) == 1, f'expected one quick terminal window, got {wins}'
+wins = [w for w in json.loads(sys.argv[1]) if w['app'] == 'io.github.gnacho.Droptty']
+assert len(wins) == 1, f'expected one drop-down terminal window, got {wins}'
 w = wins[0]
 # 1280x800 virtual monitor, 80 percent height by default, top position, below the panel
 assert w['rect'][0] == 0 and w['rect'][2] == 1280, w
@@ -137,8 +137,8 @@ assert w['visible'] and w['above'] and w['sticky'] and w['skip'] and not w['mini
 assert w['focus'], w
 print('headless: window placed at', w['rect'])
 PY
-visible=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/GhosttyQuickTerminal \
-  --method org.freedesktop.DBus.Properties.Get is.abn.GhosttyQuickTerminal Visible)
+visible=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/Droptty \
+  --method org.freedesktop.DBus.Properties.Get io.github.gnacho.Droptty Visible)
 [[ "$visible" == "(<true>,)" ]] || fail "Visible property is $visible"
 gdbus call --session --dest org.gnome.Shell.Screenshot --object-path /org/gnome/Shell/Screenshot \
   --method org.gnome.Shell.Screenshot.Screenshot false false "$sandbox/shown.png" >/dev/null
@@ -155,14 +155,14 @@ ext_call Toggle >/dev/null
 sleep 2
 shown=$(terminal_shown)
 if [[ "$shown" != "[false]" ]]; then
-  ev 'JSON.stringify(global.get_window_actors().filter(a=>a.meta_window.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").map(a=>({ty:a.translation_y,op:a.opacity,visible:a.visible,transitions:a.get_transition("translation-y")!==null,focus:a.meta_window.has_focus(),minimized:a.meta_window.minimized,hidden:a.meta_window.is_hidden(),animations:imports.gi.St.Settings.get().enable_animations})))' >&2
+  ev 'JSON.stringify(global.get_window_actors().filter(a=>a.meta_window.get_gtk_application_id()==="io.github.gnacho.Droptty").map(a=>({ty:a.translation_y,op:a.opacity,visible:a.visible,transitions:a.get_transition("translation-y")!==null,focus:a.meta_window.has_focus(),minimized:a.meta_window.minimized,hidden:a.meta_window.is_hidden(),animations:imports.gi.St.Settings.get().enable_animations})))' >&2
   fail "expected the window actor to be hidden, got $shown"
 fi
-visible=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/GhosttyQuickTerminal \
-  --method org.freedesktop.DBus.Properties.Get is.abn.GhosttyQuickTerminal Visible)
+visible=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/Droptty \
+  --method org.freedesktop.DBus.Properties.Get io.github.gnacho.Droptty Visible)
 [[ "$visible" == "(<false>,)" ]] || fail "Visible property is $visible after hide"
 focused=$(ev 'global.display.focus_window ? global.display.focus_window.get_gtk_application_id() : null')
-[[ "$focused" != "is.abn.GhosttyQuickTerminal" ]] || fail 'the hidden terminal kept keyboard focus'
+[[ "$focused" != "io.github.gnacho.Droptty" ]] || fail 'the hidden terminal kept keyboard focus'
 mutter=$(terminal_mutter_state)
 [[ "$mutter" == "[[true,false]]" ]] || fail "Mutter still reports the hidden terminal as showing: $mutter"
 step 'hidden again'
@@ -174,7 +174,7 @@ shown=$(terminal_shown)
 mutter=$(terminal_mutter_state)
 [[ "$mutter" == "[[false,true]]" ]] || fail "Mutter still reports the shown terminal as hidden: $mutter"
 focused=$(ev 'global.display.focus_window ? global.display.focus_window.get_gtk_application_id() : null')
-[[ "$focused" == "is.abn.GhosttyQuickTerminal" ]] || fail "the shown terminal did not take focus, got $focused"
+[[ "$focused" == "io.github.gnacho.Droptty" ]] || fail "the shown terminal did not take focus, got $focused"
 step 'shown again'
 
 # The overview rebuilds its window list when skip-taskbar flips. That flip is
@@ -183,7 +183,7 @@ step 'shown again'
 ev 'Main.overview.show(); "overview shown"' >/dev/null
 sleep 1
 overview=$(ev 'JSON.stringify(Main.overview._overview.controls._workspacesDisplay._workspacesViews.flatMap(v=>(v._workspaces??[]).flatMap(w=>w._windows.map(c=>c.metaWindow.get_gtk_application_id()))))')
-[[ "$overview" != *GhosttyQuickTerminal* ]] || fail "terminal is in the overview window list: $overview"
+[[ "$overview" != *Droptty* ]] || fail "terminal is in the overview window list: $overview"
 for _ in 1 2 3 4 5 6; do
   ext_call Toggle >/dev/null
   sleep 1
@@ -195,7 +195,7 @@ for _ in 1 2 3 4 5 6; do
   sleep 1
 done
 overview=$(ev 'JSON.stringify(Main.overview._overview.controls._workspacesDisplay._workspacesViews.flatMap(v=>(v._workspaces??[]).flatMap(w=>w._windows.map(c=>c.metaWindow.get_gtk_application_id()))))')
-[[ "$overview" != *GhosttyQuickTerminal* ]] || fail "terminal appeared in the overview window list: $overview"
+[[ "$overview" != *Droptty* ]] || fail "terminal appeared in the overview window list: $overview"
 if grep -qE 'addWindow|layout_manager is null|already disposed' "$sandbox/shell.log"; then
   grep -E 'addWindow|layout_manager is null|already disposed' "$sandbox/shell.log" | head -10 >&2
   fail 'window-list errors while toggling around the overview'
@@ -265,7 +265,7 @@ shown=$(terminal_shown)
 mutter=$(terminal_mutter_state)
 [[ "$mutter" == "[[true,false]]" ]] || fail "Mutter reports the hidden terminal as showing after workspace switches: $mutter"
 focused=$(ev 'global.display.focus_window ? global.display.focus_window.get_gtk_application_id() : null')
-[[ "$focused" != "is.abn.GhosttyQuickTerminal" ]] || fail 'hidden terminal stole focus across workspace switch'
+[[ "$focused" != "io.github.gnacho.Droptty" ]] || fail 'hidden terminal stole focus across workspace switch'
 gsettings set org.gnome.mutter dynamic-workspaces true
 step 'the hidden terminal stays out of the workspace switch'
 
@@ -280,11 +280,11 @@ shown=$(terminal_shown)
 [[ "$shown" == "[false]" ]] || fail "hidden terminal reappeared after lock/unlock: $shown"
 mutter=$(terminal_mutter_state)
 [[ "$mutter" == "[[true,false]]" ]] || fail "Mutter reports the hidden terminal as showing after lock/unlock: $mutter"
-visible=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/GhosttyQuickTerminal \
-  --method org.freedesktop.DBus.Properties.Get is.abn.GhosttyQuickTerminal Visible)
+visible=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/Droptty \
+  --method org.freedesktop.DBus.Properties.Get io.github.gnacho.Droptty Visible)
 [[ "$visible" == "(<false>,)" ]] || fail "Visible property is $visible after hidden lock/unlock"
-has=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/GhosttyQuickTerminal \
-  --method org.freedesktop.DBus.Properties.Get is.abn.GhosttyQuickTerminal HasWindow)
+has=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/Droptty \
+  --method org.freedesktop.DBus.Properties.Get io.github.gnacho.Droptty HasWindow)
 [[ "$has" == "(<true>,)" ]] || fail "HasWindow is $has after lock/unlock"
 ext_call Show >/dev/null
 sleep 2
@@ -303,7 +303,7 @@ step 'lock/unlock preserves hidden and non-autohide visibility'
 # The terminal's process can have a second window. Whether parked visible or
 # hidden (with that window minimised so both are hidden), unlock must still
 # re-adopt the parked terminal and leave the other window alone.
-qt_windows='global.get_window_actors().map(a=>a.meta_window).filter(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal")'
+qt_windows='global.get_window_actors().map(a=>a.meta_window).filter(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty")'
 ext_call Show >/dev/null
 sleep 2
 terminal_id=$(ev "String(${qt_windows}[0].get_id())")
@@ -354,17 +354,17 @@ sleep 1
 step 'unlock re-adopts the parked terminal next to a second window'
 
 # Focus returns to the window that had it before the terminal was shown.
-ghostty --gtk-single-instance=false --class=is.abn.Bystander > /dev/null 2>&1 &
+ghostty --gtk-single-instance=false --class=io.github.gnacho.Bystander > /dev/null 2>&1 &
 bystander=$!
 sleep 4
-ev 'Main.activateWindow(global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.Bystander")); "bystander focused"' >/dev/null
+ev 'Main.activateWindow(global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Bystander")); "bystander focused"' >/dev/null
 sleep 1
 ext_call Show >/dev/null
 sleep 2
 ext_call Hide >/dev/null
 sleep 2
 focused=$(ev 'global.display.focus_window ? global.display.focus_window.get_gtk_application_id() : null')
-[[ "$focused" == "is.abn.Bystander" ]] || fail "focus did not return to the previous window, got $focused"
+[[ "$focused" == "io.github.gnacho.Bystander" ]] || fail "focus did not return to the previous window, got $focused"
 
 # Hiding on another workspace must not pull the active workspace back to where
 # the previous window or MRU fallback lives.
@@ -379,7 +379,7 @@ sleep 2
 ws=$(ev 'global.workspace_manager.get_active_workspace_index()')
 [[ "$ws" == "1" ]] || fail "hiding after cross-workspace switch jumped to workspace $ws"
 focused=$(ev 'global.display.focus_window ? global.display.focus_window.get_gtk_application_id() : null')
-[[ "$focused" != "is.abn.GhosttyQuickTerminal" ]] || fail 'terminal kept focus after cross-workspace hide'
+[[ "$focused" != "io.github.gnacho.Droptty" ]] || fail 'terminal kept focus after cross-workspace hide'
 
 ext_call Show >/dev/null
 sleep 2
@@ -388,7 +388,7 @@ sleep 2
 ws=$(ev 'global.workspace_manager.get_active_workspace_index()')
 [[ "$ws" == "1" ]] || fail "hiding on empty workspace jumped to workspace $ws"
 focused=$(ev 'global.display.focus_window ? global.display.focus_window.get_gtk_application_id() : null')
-[[ "$focused" != "is.abn.GhosttyQuickTerminal" ]] || fail 'terminal kept focus after empty-workspace hide'
+[[ "$focused" != "io.github.gnacho.Droptty" ]] || fail 'terminal kept focus after empty-workspace hide'
 ev 'global.workspace_manager.get_workspace_by_index(0).activate(global.get_current_time()); "ws0"' >/dev/null
 sleep 1
 gsettings set org.gnome.mutter dynamic-workspaces true
@@ -400,7 +400,7 @@ ext_call Show >/dev/null
 sleep 2
 handle_info=$(ev '(() => {
   const Clutter = imports.gi.Clutter;
-  const wa = global.get_window_actors().find(a => a.meta_window.get_gtk_application_id() === "is.abn.GhosttyQuickTerminal");
+  const wa = global.get_window_actors().find(a => a.meta_window.get_gtk_application_id() === "io.github.gnacho.Droptty");
   const r = wa.meta_window.get_frame_rect();
   const wg = global.window_group.get_children();
   const handle = wg.find(c => !c.meta_window && c.reactive && c.visible && Math.abs(c.width - r.width) <= 2);
@@ -448,7 +448,7 @@ ev 'global.__testPtr.notify_button(imports.gi.GLib.get_monotonic_time(), imports
 sleep 1
 drag_size=$(ext_settings get size)
 [[ "$drag_size" == "60" ]] || fail "edge drag expected size 60, got $drag_size"
-drag_frame=$(ev 'JSON.stringify((() => { const wa=global.get_window_actors().find(a=>a.meta_window.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal"); const r=wa.meta_window.get_frame_rect(); const h=global.window_group.get_children().find(c=>!c.meta_window&&c.reactive&&c.visible&&Math.abs(c.width-r.width)<=2); return {frame:[r.x,r.y,r.width,r.height], handleY:h?h.y:null}; })())')
+drag_frame=$(ev 'JSON.stringify((() => { const wa=global.get_window_actors().find(a=>a.meta_window.get_gtk_application_id()==="io.github.gnacho.Droptty"); const r=wa.meta_window.get_frame_rect(); const h=global.window_group.get_children().find(c=>!c.meta_window&&c.reactive&&c.visible&&Math.abs(c.width-r.width)<=2); return {frame:[r.x,r.y,r.width,r.height], handleY:h?h.y:null}; })())')
 python3 - "$drag_frame" "$drag_h60" <<'PY_DRAG' || fail "edge drag did not resize frame or handle: $drag_frame"
 import json, sys
 d = json.loads(sys.argv[1])
@@ -463,7 +463,7 @@ hidden_handles=$(ev 'global.window_group.get_children().filter(c => !c.meta_wind
 [[ "$hidden_handles" == "0" ]] || fail "resize handle stayed visible after hide: $hidden_handles"
 ext_call Show >/dev/null
 sleep 1
-show_h=$(ev 'global.get_window_actors().find(a=>a.meta_window.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").meta_window.get_frame_rect().height')
+show_h=$(ev 'global.get_window_actors().find(a=>a.meta_window.get_gtk_application_id()==="io.github.gnacho.Droptty").meta_window.get_frame_rect().height')
 [[ $((show_h - drag_h60)) -ge -2 && $((show_h - drag_h60)) -le 2 ]] || fail "resized height did not persist across hide/show: got $show_h expected $drag_h60"
 
 # Half as wide and against the left, the edge has to stay that way while it is
@@ -471,9 +471,9 @@ show_h=$(ev 'global.get_window_actors().find(a=>a.meta_window.get_gtk_applicatio
 ext_settings set span 50
 ext_settings set alignment start
 sleep 2
-frame_width() { ev 'String(global.get_window_actors().find(a=>a.meta_window.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").meta_window.get_frame_rect().width)'; }
+frame_width() { ev 'String(global.get_window_actors().find(a=>a.meta_window.get_gtk_application_id()==="io.github.gnacho.Droptty").meta_window.get_frame_rect().width)'; }
 [[ "$(frame_width)" == 640 ]] || fail "half the span is not half the width: $(frame_width)"
-half_y=$(ev 'String((r => r.y + r.height)(global.get_window_actors().find(a=>a.meta_window.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").meta_window.get_frame_rect()))')
+half_y=$(ev 'String((r => r.y + r.height)(global.get_window_actors().find(a=>a.meta_window.get_gtk_application_id()==="io.github.gnacho.Droptty").meta_window.get_frame_rect()))')
 ptr_to() { ev "global.__testPtr.notify_absolute_motion(imports.gi.GLib.get_monotonic_time(), $1, $2); 'move'" >/dev/null; sleep 0.2; }
 ptr_to 300 "$((half_y - 10))"
 ptr_to 300 "$half_y"
@@ -494,15 +494,15 @@ sleep 1
 step 'dragging the edge keeps the span and the alignment'
 
 # Window manager resize finishes through grab-op-end and also persists size.
-ev "(() => { const w = global.get_window_actors().find(a=>a.meta_window.get_gtk_application_id()===\"is.abn.GhosttyQuickTerminal\").meta_window; const wa = Main.layoutManager.getWorkAreaForMonitor(w.get_monitor()); w.move_resize_frame(true, wa.x, wa.y, wa.width, $drag_h50); return 'resized'; })()" >/dev/null
+ev "(() => { const w = global.get_window_actors().find(a=>a.meta_window.get_gtk_application_id()===\"io.github.gnacho.Droptty\").meta_window; const wa = Main.layoutManager.getWorkAreaForMonitor(w.get_monitor()); w.move_resize_frame(true, wa.x, wa.y, wa.width, $drag_h50); return 'resized'; })()" >/dev/null
 sleep 0.5
-ev 'global.display.emit("grab-op-end", global.get_window_actors().find(a=>a.meta_window.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").meta_window, imports.gi.Meta.GrabOp.RESIZING_S); "grab-end"' >/dev/null
+ev 'global.display.emit("grab-op-end", global.get_window_actors().find(a=>a.meta_window.get_gtk_application_id()==="io.github.gnacho.Droptty").meta_window, imports.gi.Meta.GrabOp.RESIZING_S); "grab-end"' >/dev/null
 sleep 0.5
 wm_size=$(ext_settings get size)
 [[ "$wm_size" == "50" ]] || fail "grab-op-end expected size 50, got $wm_size"
 ext_settings set size 40
 sleep 1
-reset_h=$(ev 'global.get_window_actors().find(a=>a.meta_window.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").meta_window.get_frame_rect().height')
+reset_h=$(ev 'global.get_window_actors().find(a=>a.meta_window.get_gtk_application_id()==="io.github.gnacho.Droptty").meta_window.get_frame_rect().height')
 [[ $((reset_h - drag_h40)) -ge -2 && $((reset_h - drag_h40)) -le 2 ]] || fail "resetting size did not restore height: got $reset_h expected $drag_h40"
 ext_call Hide >/dev/null
 sleep 1
@@ -517,7 +517,7 @@ quiet='app-notifications = no-config-reload'
 # Shared config: a change in the Ghostty config moves the terminal.
 printf 'quick-terminal-position = bottom\n%s\n' "$quiet" > "$sandbox/config/ghostty/config"
 sleep 2
-rect=$(ev 'JSON.stringify(global.get_window_actors().map(a=>a.meta_window).filter(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").map(w=>{const r=w.get_frame_rect();return [r.x,r.y,r.width,r.height]}))')
+rect=$(ev 'JSON.stringify(global.get_window_actors().map(a=>a.meta_window).filter(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").map(w=>{const r=w.get_frame_rect();return [r.x,r.y,r.width,r.height]}))')
 python3 - "$rect" <<'PY2' || fail "config change did not move the terminal: $rect"
 import json, sys
 [r] = json.loads(sys.argv[1])
@@ -540,7 +540,7 @@ shown=$(terminal_shown)
 step 'wl-copy left the terminal alone'
 
 # Autohide still hides for a real window.
-ghostty --gtk-single-instance=false --class=is.abn.Bystander > /dev/null 2>&1 &
+ghostty --gtk-single-instance=false --class=io.github.gnacho.Bystander > /dev/null 2>&1 &
 bystander=$!
 sleep 4
 shown=$(terminal_shown)
@@ -561,25 +561,25 @@ shown=$(terminal_shown)
 mutter=$(terminal_mutter_state)
 [[ "$mutter" == "[[true,false]]" ]] || fail "Mutter reports the autohide terminal as showing after lock/unlock: $mutter"
 focused=$(ev 'global.display.focus_window ? global.display.focus_window.get_gtk_application_id() : null')
-[[ "$focused" != "is.abn.GhosttyQuickTerminal" ]] || fail 'autohide terminal kept focus after lock/unlock'
+[[ "$focused" != "io.github.gnacho.Droptty" ]] || fail 'autohide terminal kept focus after lock/unlock'
 step 'autohide terminal stays hidden after lock/unlock'
 
 # A process that outlives its last window must be replaced, not waited on.
 # A config-file passed after the extension's own overrides wins over them.
 printf 'quit-after-last-window-closed = false\n' > "$sandbox/linger.conf"
 ext_settings set extra-args "['--config-file=$sandbox/linger.conf']"
-pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").get_pid()')
+pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid()')
 kill "$pid"
 sleep 2
 ext_call Show >/dev/null
 sleep 4
-ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").delete(global.get_current_time()); "closed"' >/dev/null
+ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").delete(global.get_current_time()); "closed"' >/dev/null
 sleep 3
 pgrep -f -- 'linger.conf' >/dev/null || fail 'lingering Ghostty process expected but not found'
 ext_call Toggle >/dev/null
 sleep 5
-has=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/GhosttyQuickTerminal \
-  --method org.freedesktop.DBus.Properties.Get is.abn.GhosttyQuickTerminal HasWindow)
+has=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/Droptty \
+  --method org.freedesktop.DBus.Properties.Get io.github.gnacho.Droptty HasWindow)
 [[ "$has" == "(<true>,)" ]] || fail "toggle after a windowless process did not bring a window back: $has"
 ext_settings reset extra-args
 step 'windowless process is replaced on toggle'
@@ -650,7 +650,7 @@ click_menu_item 0
 sleep 2
 [[ "$(terminal_shown)" == "[true]" ]] || fail 'the switch did not show the terminal'
 [[ "$(menu_open)" == false ]] || fail 'the switch left the menu open on top of the terminal'
-[[ "$(ev 'String(global.display.focus_window?.get_gtk_application_id())')" == is.abn.GhosttyQuickTerminal ]] \
+[[ "$(ev 'String(global.display.focus_window?.get_gtk_application_id())')" == io.github.gnacho.Droptty ]] \
   || fail 'showing the terminal from the menu left it without the keyboard'
 # Opening the menu sets the switch, which must not count as flipping it: a
 # terminal that is on screen without the focus has to be left without it.
@@ -661,7 +661,7 @@ ext_call Show >/dev/null
 sleep 2
 ev "global.display.unset_input_focus(global.get_current_time()); Main.panel.statusArea['$uuid'].menu.open(); 'open'" >/dev/null
 sleep 1
-focused=$(ev 'String(global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").has_focus())')
+focused=$(ev 'String(global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").has_focus())')
 [[ "$focused" == false ]] || fail 'opening the panel menu gave the terminal the focus'
 ev "Main.panel.statusArea['$uuid'].menu.close(); 'closed'" >/dev/null
 ext_call Show >/dev/null
@@ -680,8 +680,8 @@ ext_settings set size 40
 # shift-overview-up and down out of the box: binding those gets the overview
 # as well, and the resize bindings are NORMAL mode only, so the next key goes
 # nowhere.
-ext_settings set quick-terminal-size-inc "['<Control><Alt>bracketright']"
-ext_settings set quick-terminal-size-dec "['<Control><Alt>bracketleft']"
+ext_settings set droptty-size-inc "['<Control><Alt>bracketright']"
+ext_settings set droptty-size-dec "['<Control><Alt>bracketleft']"
 sleep 1
 ev 'global.__testKbd = global.stage.get_context().get_backend().get_default_seat().create_virtual_device(imports.gi.Clutter.InputDeviceType.KEYBOARD_DEVICE); "kbd"' >/dev/null
 press_combo() {
@@ -718,8 +718,8 @@ sleep 2
 press_combo bracketright
 hidden_size=$(ext_settings get size)
 [[ "$hidden_size" == "35" ]] || fail "the shortcut resized a hidden terminal: $hidden_size"
-ext_settings reset quick-terminal-size-inc
-ext_settings reset quick-terminal-size-dec
+ext_settings reset droptty-size-inc
+ext_settings reset droptty-size-dec
 ext_settings set size 40
 step 'the resize shortcuts step the size only while focused'
 
@@ -727,7 +727,7 @@ step 'the resize shortcuts step the size only while focused'
 # passed before the pinned one so that file still wins. A change has to reach
 # the terminal that is already open: Ghostty reloads its files on SIGUSR2,
 # while the command line stays as it was started with.
-appearance_conf="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/ghostty-quick-terminal/appearance-$WAYLAND_DISPLAY.conf"
+appearance_conf="${XDG_RUNTIME_DIR:-/run/user/$(id -u)}/droptty/appearance-$WAYLAND_DISPLAY.conf"
 [[ -f "$appearance_conf" ]] || fail "no appearance file at $appearance_conf"
 # The bar at the bottom is this extension's own choice of default. The other
 # four lines are there for one reason: a window with no title bar has nowhere
@@ -864,7 +864,7 @@ ext_call Show >/dev/null
 sleep 3
 ev 'global.stage.set_key_focus(null); "cleared"' >/dev/null
 focused=$(ev 'global.display.focus_window ? global.display.focus_window.get_gtk_application_id() : "none"')
-[[ "$focused" == "is.abn.GhosttyQuickTerminal" ]] \
+[[ "$focused" == "io.github.gnacho.Droptty" ]] \
   || fail "the terminal has no keyboard focus to press anything at: $focused"
 
 press_shift_ctrl() {
@@ -960,12 +960,12 @@ closed_pm=$(changed_pct before closed)
 step 'the overview shortcut opens the tab grid, and Escape closes it'
 
 # Restarting the terminal has to pass both files, appearance first.
-pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").get_pid()')
+pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid()')
 kill "$pid"
 sleep 2
 ext_call Show >/dev/null
 sleep 5
-pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").get_pid()')
+pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid()')
 cmdline=$(tr '\0' '\n' < "/proc/$pid/cmdline")
 python3 - "$cmdline" "$appearance_conf" <<'PY_FLAGS' || fail "config files are missing or misordered: $cmdline"
 import sys
@@ -975,7 +975,7 @@ assert len(files) == 2, files
 # The appearance is optional, marked with a leading ?, because it lives in
 # the runtime directory and the terminal has to start without it.
 assert files[0] == f'--config-file=?{sys.argv[2]}', files
-assert files[1].endswith('quick-terminal.conf'), files
+assert files[1].endswith('droptty.conf'), files
 print('headless: appearance file first, pinned file last')
 PY_FLAGS
 for key in tab-bar tab-bar-always override-opacity opacity theme theme-dark \
@@ -1027,7 +1027,7 @@ step 'the tab menu is written into the process and carries the preferences comma
 # Ghostty config instead of leaving the terminal unplaced.
 ext_settings set monitor DP-99
 sleep 2
-rect=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal"); const r = w.get_frame_rect(); return {rect:[r.x,r.y,r.width,r.height], monitor:w.get_monitor()}; })())')
+rect=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty"); const r = w.get_frame_rect(); return {rect:[r.x,r.y,r.width,r.height], monitor:w.get_monitor()}; })())')
 python3 - "$rect" <<'PY_MON' || fail "unknown connector left the terminal unplaced: $rect"
 import json, sys
 d = json.loads(sys.argv[1])
@@ -1037,7 +1037,7 @@ PY_MON
 for value in focused primary pointer; do
   ext_settings set monitor "$value"
   sleep 1
-  mon=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").get_monitor()')
+  mon=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_monitor()')
   [[ "$mon" == "0" ]] || fail "monitor=$value placed the terminal on monitor $mon"
 done
 ext_settings reset monitor
@@ -1048,16 +1048,16 @@ step 'the monitor setting resolves and falls back'
 ext_settings set size 35
 ext_settings set span 60
 sleep 2
-before=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal"); const r = w.get_frame_rect(); return [r.x, r.y, r.width, r.height]; })())')
+before=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty"); const r = w.get_frame_rect(); return [r.x, r.y, r.width, r.height]; })())')
 ext_settings set maximize true
 sleep 2
-maxed=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal"); const r = w.get_frame_rect(); const a = Main.layoutManager.getWorkAreaForMonitor(w.get_monitor()); return [r.x===a.x && r.y===a.y && r.width===a.width && r.height===a.height, a.width, a.height]; })())')
+maxed=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty"); const r = w.get_frame_rect(); const a = Main.layoutManager.getWorkAreaForMonitor(w.get_monitor()); return [r.x===a.x && r.y===a.y && r.width===a.width && r.height===a.height, a.width, a.height]; })())')
 [[ "$maxed" == "[true"* ]] || fail "maximize did not fill the work area: $maxed"
 [[ "$(ext_settings get size)" == "35" && "$(ext_settings get span)" == "60" ]] \
   || fail "maximize overwrote the size or the span: $(ext_settings get size) $(ext_settings get span)"
 ext_settings set maximize false
 sleep 2
-after=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal"); const r = w.get_frame_rect(); return [r.x, r.y, r.width, r.height]; })())')
+after=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty"); const r = w.get_frame_rect(); return [r.x, r.y, r.width, r.height]; })())')
 [[ "$after" == "$before" ]] || fail "the terminal did not go back: $before then $after"
 ext_settings set size 40
 ext_settings reset span
@@ -1069,7 +1069,7 @@ step 'maximize fills the work area and goes back'
 # placed. Half of 800 minus the panel is nowhere near a maximized window.
 ext_call Show >/dev/null
 sleep 2
-win='global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal")'
+win='global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty")'
 ev "(() => { const w = $win; w.maximize(); return 'asked'; })()" >/dev/null
 sleep 3
 [[ "$(ev "JSON.stringify($win.is_maximized())")" == "True" || "$(ev "JSON.stringify($win.is_maximized())")" == "true" ]] \
@@ -1089,7 +1089,7 @@ step 'a window maximized behind our back is taken back'
 
 # The shortcut, which is the only way to reach maximize without opening the
 # preferences, and like the resize ones it waits for a focused terminal.
-ext_settings set quick-terminal-toggle-maximize "['<Control><Alt>m']"
+ext_settings set droptty-toggle-maximize "['<Control><Alt>m']"
 sleep 1
 press_combo m
 [[ "$(ext_settings get maximize)" == "true" ]] \
@@ -1102,7 +1102,7 @@ sleep 2
 press_combo m
 [[ "$(ext_settings get maximize)" == "false" ]] \
   || fail 'the shortcut maximized a hidden terminal'
-ext_settings reset quick-terminal-toggle-maximize
+ext_settings reset droptty-toggle-maximize
 ext_call Show >/dev/null
 sleep 2
 step 'the maximize shortcut needs a focused terminal'
@@ -1112,20 +1112,20 @@ step 'the maximize shortcut needs a focused terminal'
 # combination chosen to pass, because a default no keyboard can type is how
 # this came to be looked at: the old one was `<Control>grave`, and a Spanish
 # layout has masculine on that key and grave only as a dead key.
-ext_settings reset toggle
+ext_settings reset droptty-toggle
 sleep 1
 ext_call Hide >/dev/null
 sleep 2
 press_ctrl Escape
 sleep 2
-opened=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/GhosttyQuickTerminal \
-  --method org.freedesktop.DBus.Properties.Get is.abn.GhosttyQuickTerminal Visible)
+opened=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/Droptty \
+  --method org.freedesktop.DBus.Properties.Get io.github.gnacho.Droptty Visible)
 [[ "$opened" == "(<true>,)" ]] \
   || fail "the default shortcut did not open the terminal: $opened"
 press_ctrl Escape
 sleep 2
-closed=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/GhosttyQuickTerminal \
-  --method org.freedesktop.DBus.Properties.Get is.abn.GhosttyQuickTerminal Visible)
+closed=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/Droptty \
+  --method org.freedesktop.DBus.Properties.Get io.github.gnacho.Droptty Visible)
 [[ "$closed" == "(<false>,)" ]] \
   || fail "the default shortcut did not close the terminal: $closed"
 ext_call Show >/dev/null
@@ -1136,7 +1136,7 @@ step 'the default shortcut opens and closes the terminal'
 # and the address comes off the window itself. If Mutter ever stops carrying
 # it on Wayland the menu goes dead without a word, so the address is checked
 # and then used.
-gtk_addr=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal"); return [w.get_gtk_unique_bus_name(), w.get_gtk_window_object_path()]; })())')
+gtk_addr=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty"); return [w.get_gtk_unique_bus_name(), w.get_gtk_window_object_path()]; })())')
 read -r bus_name obj_path <<<"$(python3 -c 'import json,sys; a=json.loads(sys.argv[1]); print(a[0] or "", a[1] or "")' "$gtk_addr")"
 [[ -n "$bus_name" && -n "$obj_path" ]]   || fail "the window does not say where its actions are: $gtk_addr"
 actions=$(gdbus call --session --dest "$bus_name" --object-path "$obj_path"   --method org.gtk.Actions.List 2>&1)
@@ -1163,7 +1163,7 @@ tab_ttys() {
 ext_call Show >/dev/null
 ext_settings set size 80
 sleep 2
-tabs_pid=$(ev 'String(global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").get_pid())')
+tabs_pid=$(ev 'String(global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid())')
 first_tty=$(tab_ttys "$tabs_pid" | sort -u)
 [[ "$(wc -l <<<"$first_tty")" == 1 && -n "$first_tty" ]] || fail "expected one tab to start from, got: $first_tty"
 for _ in 1 2; do
@@ -1172,7 +1172,7 @@ for _ in 1 2; do
   sleep 2
 done
 [[ "$(tab_ttys "$tabs_pid" | sort -u | wc -l)" == 3 ]] || fail 'the new tabs did not open'
-bar_y=$(ev 'String((() => { const r = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").get_frame_rect(); return r.y + r.height - 22; })())')
+bar_y=$(ev 'String((() => { const r = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_frame_rect(); return r.y + r.height - 22; })())')
 click_at 250 "$bar_y" BUTTON_SECONDARY
 gdbus call --session --dest org.gnome.Shell.Screenshot --object-path /org/gnome/Shell/Screenshot \
   --method org.gnome.Shell.Screenshot.Screenshot false false "$sandbox/tab-menu.png" >/dev/null
@@ -1234,11 +1234,11 @@ mkdir -p "$sandbox/bin"
 printf '#!/bin/sh\nexec %s "$@"\n' "$(command -v ghostty)" > "$sandbox/bin/ghostty"
 chmod +x "$sandbox/bin/ghostty"
 relaunch() {
-  kill "$(ev 'String(global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").get_pid())')"
+  kill "$(ev 'String(global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid())')"
   sleep 2
   ext_call Show >/dev/null
   sleep 5
-  ev 'String(global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").get_pid())'
+  ev 'String(global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid())'
 }
 ext_settings set ghostty-command "$sandbox/bin/ghostty"
 [[ "$(has_overlay "$(relaunch)")" == 0 ]] || fail 'a program with no interface file got the menu of another'
@@ -1317,19 +1317,19 @@ step 'the resize shortcuts come and go with the focus'
 # this sandbox is the default top.
 ext_settings set position left
 sleep 2
-placed=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal"); const r = w.get_frame_rect(); return [r.x, r.width]; })())')
+placed=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty"); const r = w.get_frame_rect(); return [r.x, r.width]; })())')
 [[ "$placed" == "[0,512]" ]] \
   || fail "the position override did not drop it on the left: $placed"
 ext_settings reset position
 sleep 2
-back=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal"); const r = w.get_frame_rect(); return [r.x, r.width]; })())')
+back=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty"); const r = w.get_frame_rect(); return [r.x, r.width]; })())')
 [[ "$back" == "[0,1280]" ]] \
   || fail "resetting the position did not return to the Ghostty config: $back"
 step 'the position override beats the Ghostty config and gives it back'
 
 # The Spanish catalogue has to survive packing: it is compiled by the packer,
 # not kept in the tree, so a bundle without it is the failure to catch.
-mo=$sandbox/data/gnome-shell/extensions/$uuid/locale/es/LC_MESSAGES/ghostty-quick-terminal.mo
+mo=$sandbox/data/gnome-shell/extensions/$uuid/locale/es/LC_MESSAGES/droptty.mo
 [[ -s "$mo" ]] || fail "the Spanish catalogue is not in the installed bundle"
 # Read into a variable rather than piped into grep. Under `pipefail` a
 # `grep -q` closes the pipe on its first match, the writer dies of SIGPIPE,
@@ -1346,7 +1346,7 @@ step 'the Spanish catalogue is installed and compiled'
 # is undone at placement, the second opens a window with no decoration that
 # nothing then moves or closes. The pinned config unbinds both, so the keys
 # reach whatever is running in the terminal instead.
-pinned=$sandbox/data/gnome-shell/extensions/$uuid/quick-terminal.conf
+pinned=$sandbox/data/gnome-shell/extensions/$uuid/droptty.conf
 [[ -s "$pinned" ]] || fail "no pinned config at $pinned"
 # Asked of Ghostty through XDG_CONFIG_HOME rather than --config-file. That
 # flag does not work on +list-keybinds: it exits 1 with no output at all for
@@ -1396,14 +1396,14 @@ for pair in 'start 0' 'center 320' 'end 640'; do
   read -r alignment expected_x <<<"$pair"
   ext_settings set alignment "$alignment"
   sleep 2
-  spanned=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal"); const r = w.get_frame_rect(); return [r.x, r.width]; })())')
+  spanned=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty"); const r = w.get_frame_rect(); return [r.x, r.width]; })())')
   [[ "$spanned" == "[$expected_x,640]" ]] \
     || fail "span 50 aligned $alignment expected [$expected_x,640], got $spanned"
 done
 ext_settings reset span
 ext_settings reset alignment
 sleep 2
-full=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal"); const r = w.get_frame_rect(); return [r.x, r.width]; })())')
+full=$(ev 'JSON.stringify((() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty"); const r = w.get_frame_rect(); return [r.x, r.width]; })())')
 [[ "$full" == "[0,1280]" ]] || fail "the default span is not the full width any more: $full"
 step 'a partial span is aligned on its edge'
 
@@ -1454,7 +1454,7 @@ step 'the preferences open and build their rows'
 
 # The terminal is kept above other windows, so without help it covers the
 # preferences opened to change it, and focusing them trips autohide.
-qt_find='global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal")'
+qt_find='global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty")'
 prefs_find="global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_title()===\"$prefs_name\")"
 prefs_on_top() {
   ev "(() => { const t = $qt_find, p = $prefs_find; const order = global.display.sort_windows_by_stacking([t, p]); return String(order[1] === p && p.above); })()"
@@ -1487,7 +1487,7 @@ sleep 2
 
 # A missing Ghostty must be logged, not thrown. End the running terminal
 # first so the next toggle has to launch.
-pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").get_pid()')
+pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid()')
 kill "$pid"
 sleep 2
 ext_settings set ghostty-command /nonexistent/ghostty
@@ -1495,8 +1495,8 @@ sleep 1
 ext_call Toggle >/dev/null
 sleep 1
 grep -q 'could not launch Ghostty' "$sandbox/shell.log" || fail 'missing Ghostty was not reported'
-visible=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/GhosttyQuickTerminal \
-  --method org.freedesktop.DBus.Properties.Get is.abn.GhosttyQuickTerminal Visible)
+visible=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/Droptty \
+  --method org.freedesktop.DBus.Properties.Get io.github.gnacho.Droptty Visible)
 [[ "$visible" == "(<false>,)" ]] || fail "Visible is $visible after a failed launch"
 ext_settings reset ghostty-command
 step 'missing Ghostty is reported and recovers'
@@ -1508,12 +1508,12 @@ ext_call Hide >/dev/null
 sleep 1
 mutter=$(terminal_mutter_state)
 [[ "$mutter" == "[[true,false]]" ]] || fail "terminal not hidden before disable: $mutter"
-pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").get_pid()')
-ev 'globalThis.qtShownOnDisable = 0; global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="is.abn.GhosttyQuickTerminal").connect("shown", () => globalThis.qtShownOnDisable++); "armed"' >/dev/null
+pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid()')
+ev 'globalThis.qtShownOnDisable = 0; global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").connect("shown", () => globalThis.qtShownOnDisable++); "armed"' >/dev/null
 gnome-extensions disable "$uuid"
 sleep 2
 left=$(ev 'JSON.stringify(global.get_window_actors().map(a=>a.meta_window.get_gtk_application_id()))')
-[[ "$left" != *GhosttyQuickTerminal* ]] || fail "window survived disable: $left"
+[[ "$left" != *Droptty* ]] || fail "window survived disable: $left"
 if kill -0 "$pid" 2>/dev/null; then fail "Ghostty $pid survived disable"; fi
 [[ "$(ev 'globalThis.qtShownOnDisable')" == 0 ]] || fail 'hidden terminal was shown again during disable'
 step 'disable ended the hidden terminal without showing it'
@@ -1522,8 +1522,8 @@ step 'disable ended the hidden terminal without showing it'
 # here comes back as a false `if`, so a session full of extension errors
 # would have gone through as a clean one.
 errors=$(grep -A3 -E 'JS ERROR|Gjs-CRITICAL|Shell-CRITICAL' "$sandbox/shell.log" || true)
-if grep -qE "$uuid|GhosttyQuickTerminal" <<<"$errors"; then
-  grep -B2 -A6 -E "$uuid|GhosttyQuickTerminal" <<<"$errors" >&2
+if grep -qE "$uuid|Droptty" <<<"$errors"; then
+  grep -B2 -A6 -E "$uuid|Droptty" <<<"$errors" >&2
   fail 'shell log has errors from the extension'
 fi
 # Mutter's own assertion on an unbalanced uninhibit names no extension.

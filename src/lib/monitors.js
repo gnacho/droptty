@@ -1,4 +1,4 @@
-// Picks the monitor the quick terminal drops on. No GNOME imports, unit
+// Picks the monitor the drop-down terminal drops on. No GNOME imports, unit
 // tested.
 
 // Preferences that do not name a monitor. Anything else is a connector name

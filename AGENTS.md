@@ -5,8 +5,8 @@ changing anything. Project-specific detail lives in `docs/`.
 
 ## Project
 
-A GNOME Shell extension that provides a quake-style quick terminal backed by
-Ghostty on GNOME with Mutter and Wayland. The goal is a working, elegant,
+Droptty is a GNOME Shell extension that provides a drop-down terminal backed
+by Ghostty on GNOME with Mutter and Wayland. The goal is a working, elegant,
 low-footprint and maintainable extension. The design lives in
 `docs/design/`, the component breakdown in `docs/architecture/`, and
 decisions in `docs/adr/`.

@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: Launch Ghostty as a plain subprocess
-description: Why the quick terminal is started with Gio.Subprocess and identified by pid instead of as a Meta.WaylandClient.
+description: Why the drop-down terminal is started with Gio.Subprocess and identified by pid instead of as a Meta.WaylandClient.
 status: accepted
 ---
 

@@ -37,12 +37,12 @@ one wins.
 ## Decision
 
 The same three settings now become a config file the extension writes, passed
-before the pinned `quick-terminal.conf`:
+before the pinned `droptty.conf`:
 
 ```
 ghostty --class=… --gtk-single-instance=false \
-  --config-file=?$XDG_RUNTIME_DIR/ghostty-quick-terminal/appearance-$WAYLAND_DISPLAY.conf \
-  --config-file=…/quick-terminal.conf
+  --config-file=?$XDG_RUNTIME_DIR/droptty/appearance-$WAYLAND_DISPLAY.conf \
+  --config-file=…/droptty.conf
 ```
 
 The precedence 0009 measured is unchanged: the appearance still overrides the

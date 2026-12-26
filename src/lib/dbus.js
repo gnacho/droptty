@@ -2,11 +2,11 @@
 
 import Gio from 'gi://Gio';
 
-export const OBJECT_PATH = '/org/gnome/Shell/Extensions/GhosttyQuickTerminal';
+export const OBJECT_PATH = '/org/gnome/Shell/Extensions/Droptty';
 
 const INTERFACE = `
 <node>
-  <interface name="is.abn.GhosttyQuickTerminal">
+  <interface name="io.github.gnacho.Droptty">
     <method name="Toggle"/>
     <method name="Show"/>
     <method name="Hide"/>

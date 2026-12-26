@@ -36,7 +36,8 @@ import {
     shortcutKeyAction,
 } from '../src/lib/shortcutConflicts.js';
 import {checkDelay, isNewer, readRelease, supportsShell} from '../src/lib/releases.js';
-import {SIZE_INC, migrateShortcuts} from '../src/lib/shortcuts.js';
+import {OLD_SCHEMA, carryOver} from '../src/lib/oldSettings.js';
+import {SIZE_INC, TOGGLE} from '../src/lib/shortcuts.js';
 import {inhibitSystemShortcuts} from '../src/lib/systemShortcuts.js';
 
 let failures = 0;
@@ -151,10 +152,10 @@ eq(monitorLabel('', 'HDMI-1'), 'HDMI-1', 'an empty name is no name');
 // menu item.
 const gtkWindow = {
     get_gtk_unique_bus_name: () => ':1.42',
-    get_gtk_window_object_path: () => '/is/abn/GhosttyQuickTerminal/window/1',
+    get_gtk_window_object_path: () => '/io/github/gnacho/Droptty/window/1',
 };
 eq(actionTarget(gtkWindow),
-    {name: ':1.42', path: '/is/abn/GhosttyQuickTerminal/window/1'},
+    {name: ':1.42', path: '/io/github/gnacho/Droptty/window/1'},
     'a GTK window says where its actions are');
 eq(actionTarget(null), null, 'no window, no actions');
 eq(actionTarget({}), null, 'a window that is not a GTK application has none');
@@ -452,7 +453,7 @@ const UI = `<interface><template class="GhosttyWindow">${SETUP}</template>` +
     '<menu id="tab_context_menu"><item><attribute name="label" translatable="yes">' +
     'Change Tab Title\u2026</attribute><attribute name="action">' +
     'win.prompt-context-tab-title</attribute></item></menu></interface>';
-const UUID = 'ghostty-quick-terminal@gnacho.github.io';
+const UUID = 'droptty@gnacho.github.io';
 const extended = extendTabMenu(UI, text => text, UUID);
 eq(extended.includes('win.prompt-context-tab-title'), true,
     'the item Ghostty ships is still there');
@@ -552,7 +553,7 @@ eq(keybindLines({}, LISTED, 'c'), [], 'and not while it is half typed');
 const swapped = effectiveKeybinds({new_tab: 'ctrl+shift+c'}, LISTED);
 eq(swapped.filter(bind => bind.action === 'copy_to_clipboard:mixed'), [], 'an action whose combination was taken has none');
 eq(swapped.filter(bind => bind.action === 'new_tab').map(bind => bind.trigger), ['ctrl+shift+c'], 'the taker has it');
-eq(swapped.some(bind => bind.trigger === 'ctrl+enter'), false, 'what the quick terminal unbinds is not shown');
+eq(swapped.some(bind => bind.trigger === 'ctrl+enter'), false, 'what the drop-down terminal unbinds is not shown');
 const offered = KEYBIND_GROUPS.flatMap(group => group.actions.map(({action}) => action));
 eq(new Set(offered).size, offered.length, 'no action is offered twice');
 
@@ -577,10 +578,10 @@ const takenByShell = {label: 'X', accelerator: 'a', unreachable: true};
 eq(conflictMessage(takenByShell).includes('would not reach'), true, 'what the shell holds is said to be out of reach');
 
 // The config watcher, on a directory of its own.
-const configHome = GLib.dir_make_tmp('gqt-XXXXXX');
+const configHome = GLib.dir_make_tmp('droptty-XXXXXX');
 GLib.setenv('XDG_CONFIG_HOME', configHome, true);
 const {ConfigWatcher, binaryStamp, launchArgs} = await import('../src/lib/ghostty.js');
-const launched = launchArgs('ghostty', '/x/quick-terminal.conf', ['--linux-cgroup=never']);
+const launched = launchArgs('ghostty', '/x/droptty.conf', ['--linux-cgroup=never']);
 eq(launched.includes('--linux-cgroup=always'), true, 'Ghostty is asked for a scope per tab');
 eq(launched.lastIndexOf('--linux-cgroup=never') > launched.indexOf('--linux-cgroup=always'), true,
     'and an extra argument comes after it, where it wins');
@@ -597,22 +598,54 @@ eq(followsMoment('config', moment), false, 'the Ghostty config can name the prim
 eq(followsMoment('config', {...moment, screen: 'pointer'}), true, 'or the pointer');
 eq(followsMoment('DP-9', {...moment, screen: 'pointer'}), true, 'a missing monitor falls back to it');
 
-function fakeSettings(values) {
+function fakeSettings(values, keys = []) {
     return {
         values,
+        settings_schema: {list_keys: () => keys},
         get_user_value: key => values[key] ?? null,
+        get_boolean: key => values[key] ?? false,
+        set_boolean: (key, value) => {
+            values[key] = value;
+        },
         set_value: (key, value) => {
             values[key] = value;
         },
-        reset: key => delete values[key],
     };
 }
-const fresh = fakeSettings({'size-inc': 'old'});
-migrateShortcuts(fresh);
-eq(fresh.values, {[SIZE_INC]: 'old'}, 'an old shortcut is carried over');
-const chosen = fakeSettings({'size-inc': 'old', [SIZE_INC]: 'new'});
-migrateShortcuts(chosen);
-eq(chosen.values, {[SIZE_INC]: 'new'}, 'but not over a newer one');
+const saved = {'size-inc': 'old', 'opacity': 0.5};
+const fromOld = () => fakeSettings({...saved}, ['size-inc', 'opacity', 'position']);
+const fresh = fakeSettings({});
+carryOver(fresh, fromOld);
+eq(fresh.values, {[SIZE_INC]: 'old', 'opacity': 0.5, 'carried-over': true},
+    'what 0.2.5 saved is carried over, the shortcuts to their new names');
+const chosen = fakeSettings({[SIZE_INC]: 'new'});
+carryOver(chosen, fromOld);
+eq(chosen.values, {[SIZE_INC]: 'new', 'opacity': 0.5, 'carried-over': true}, 'but not over a newer one');
+delete fresh.values.opacity;
+carryOver(fresh, () => {
+    throw new Error('opened twice');
+});
+eq(fresh.values, {[SIZE_INC]: 'old', 'carried-over': true}, 'and only once');
+const left = fromOld();
+carryOver(fakeSettings({}), () => left);
+eq(left.values, saved, 'the old settings are left as they were');
+
+// Every key 0.2.5 had is still there under its name or its new one, and of
+// the same type, or copying it would be refused.
+const schemaKeys = id => {
+    const [, xml] = GLib.file_get_contents(`src/schemas/${id}.gschema.xml`);
+    return new Map([...new TextDecoder().decode(xml).matchAll(/<key name="([^"]+)" type="([^"]+)"/g)]
+        .map(([, name, type]) => [name, type]));
+};
+const nowKeys = schemaKeys('org.gnome.shell.extensions.droptty');
+const moved = fakeSettings({});
+const everyOld = [...schemaKeys(OLD_SCHEMA)];
+carryOver(moved, () => fakeSettings(Object.fromEntries(everyOld), everyOld.map(([name]) => name)));
+delete moved.values['carried-over'];
+eq(Object.keys(moved.values).length, 32, 'every key of 0.2.5 has somewhere to go');
+eq(Object.entries(moved.values).filter(([name, type]) => nowKeys.get(name) !== type), [],
+    'and it is of the same type there');
+eq(moved.values[TOGGLE], 'as', 'the toggle among them');
 
 eq(isNewer('0.3.0', '0.2.5'), true, 'a newer version');
 eq(isNewer('0.10.0', '0.9.9'), true, 'compared as numbers');

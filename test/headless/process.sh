@@ -403,7 +403,13 @@ pack_update() {
 pack_update
 python3 -u -m http.server --bind 127.0.0.1 --directory "$github" 0 > "$sandbox/github.log" 2>&1 &
 server_pid=$!
-trap 'kill $server_pid $systemd_pid $shell_pid 2>/dev/null; wait $server_pid $systemd_pid $shell_pid 2>/dev/null' EXIT
+# A cache on another filesystem than the extensions, as a home with a
+# partition of its own for it has, or one kept in memory.
+far=
+if [[ -w /dev/shm && "$(stat -c %d /dev/shm)" != "$(stat -c %d "$XDG_DATA_HOME")" ]]; then
+  far=$(mktemp -d /dev/shm/droptty-process.XXXXXX)
+fi
+trap 'kill $server_pid $systemd_pid $shell_pid 2>/dev/null; wait $server_pid $systemd_pid $shell_pid 2>/dev/null; [[ -z "$far" ]] || rm -rf "$far"' EXIT
 sleep 1
 github_url=http://127.0.0.1:$(sed -n 's/.* port \([0-9]*\).*/\1/p' "$sandbox/github.log" | head -1)
 publish() {
@@ -488,13 +494,29 @@ if [[ "$(ev 'String(Main.extensionManager.updatesSupported)')" == true ]]; then
   publish 99.0.0 "$sum"
   ext_call CheckForUpdates
   sleep 2
+  # GNOME's installer unpacks in the cache and cannot move the result to
+  # another filesystem, so the shell is given a cache on one. What it starts
+  # from here on inherits it.
+  if [[ -n "$far" ]]; then
+    ev "imports.gi.GLib.setenv('XDG_CACHE_HOME', '$far', true); 'far'" >/dev/null
+  else
+    step 'skipped the cache on another filesystem, /dev/shm is not one'
+  fi
   answer 'Update'
   expect 'the update' "$(said)" 'Version 99.0.0 is ready'
+  ev "imports.gi.GLib.setenv('XDG_CACHE_HOME', '$XDG_CACHE_HOME', true); 'near'" >/dev/null
   [[ -f "$staged/schemas/gschemas.compiled" ]] || fail 'the update has no compiled schema'
   grep -q '99.0.0' "$staged/metadata.json" || fail 'the update is not where GNOME looks for it'
   grep -q '99.0.0' "$extensions/$uuid/metadata.json" && fail 'the update replaced the files in use'
   [[ -z "$(find "$XDG_DATA_HOME/gnome-shell" -maxdepth 1 -name 'droptty-*')" ]] \
     || fail 'the update left its work directory behind'
+  # With gvfs installed, GIO tells a daemon of every file a program moves, and
+  # the daemon keeps a file of its own in the data directory of that program.
+  # In the work directory that file can arrive while the directory is being
+  # removed, and then the directory stays. A daemon that was told still has
+  # the file open, removed or not.
+  held=$(grep -s -l -F "$(realpath "$XDG_DATA_HOME")/gnome-shell/droptty-" /proc/[0-9]*/maps || true)
+  [[ -z "$held" ]] || fail "the update had a file made in its work directory, held by $(cat "${held%%/maps*}/comm")"
   # What the shell does before loading extensions at the next login.
   ev 'Main.extensionManager._installExtensionUpdates(); "installed"' >/dev/null
   grep -q '99.0.0' "$extensions/$uuid/metadata.json" || fail 'GNOME did not install the update'

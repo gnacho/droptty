@@ -213,6 +213,13 @@ export class Updater {
     async _unpack(zip, work, cancellable) {
         const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.STDERR_SILENCE});
         launcher.setenv('XDG_DATA_HOME', work.get_path(), true);
+        // It unpacks in the cache and moves the result from there, which it
+        // cannot do from one filesystem to another.
+        launcher.setenv('XDG_CACHE_HOME', work.get_path(), true);
+        // With gvfs, GIO tells a daemon of every file it moves, and the daemon
+        // keeps its notes in the data directory: here that is the work
+        // directory, where they can arrive while it is being removed.
+        launcher.setenv('GIO_USE_VFS', 'local', true);
         const proc = launcher.spawnv(['gnome-extensions', 'install', '--force', zip.get_path()]);
         try {
             await proc.wait_check_async(cancellable);

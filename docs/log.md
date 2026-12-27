@@ -499,3 +499,9 @@ elsewhere.
 - Put in decision record 0013 what the sources of systemd and the packages
   of Fedora and Ubuntu say `systemd-oomd` does with a scope per tab. It is
   still not measured.
+- Said in decision record 0015 that `gnome-extensions` is given the work
+  directory of an update as its cache and why, and on the testing page that
+  the second script installs one with the cache on another filesystem.
+- Said in decision record 0015 that `gnome-extensions` runs with the local
+  file backend only for an update and why, and on the testing page that the
+  second script looks for a process holding a file of the work directory.

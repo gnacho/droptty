@@ -547,3 +547,6 @@ elsewhere.
   gave Ghostty the credit for the terminal in both readmes. Moved the notice
   of `LICENSE` below the licence text so GitHub reads AGPL-3.0. `LICENSE.MIT`,
   the old ids and the settings copy stay as they were.
+- Translated the interface into French, German, Portuguese (Brazil), Italian,
+  Russian, Chinese (Simplified), Japanese and Korean, and named the ten
+  languages in the readme.

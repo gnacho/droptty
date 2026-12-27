@@ -1,0 +1,978 @@
+# Japanese translation for the Droptty GNOME extension.
+# This file is distributed under the same licence as the extension.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Droptty\n"
+"Report-Msgid-Bugs-To: https://github.com/gnacho/droptty/issues\n"
+"Language: ja\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/extension.js:81
+msgid "Ghostty did not start"
+msgstr "Ghostty が起動しませんでした"
+
+#: src/extension.js:82
+msgid "It closed before its window opened. The system log says why."
+msgstr "ウィンドウが開く前に終了しました。原因はシステムログで確認できます。"
+
+#: src/lib/bugReport.js:23
+msgid "no answer"
+msgstr "応答なし"
+
+#: src/lib/bugReport.js:26
+msgid "Extension"
+msgstr "拡張機能"
+
+#: src/lib/bugReport.js:29
+msgid "Settings changed from the default:"
+msgstr "デフォルトから変更された設定:"
+
+#: src/lib/desktopShortcuts.js:54
+msgid "A custom shortcut"
+msgstr "カスタムショートカット"
+
+#: src/lib/keybinds.js:11 src/prefs.js:83
+msgid "Tabs"
+msgstr "タブ"
+
+#: src/lib/keybinds.js:12 src/lib/tabMenu.js:47
+msgid "New Tab"
+msgstr "新しいタブ"
+
+#: src/lib/keybinds.js:13 src/lib/tabMenu.js:50
+msgid "Close Tab"
+msgstr "タブを閉じる"
+
+#: src/lib/keybinds.js:14
+msgid "Previous tab"
+msgstr "前のタブ"
+
+#: src/lib/keybinds.js:15
+msgid "Next tab"
+msgstr "次のタブ"
+
+#: src/lib/keybinds.js:16
+msgid "Move the tab left"
+msgstr "タブを左に移動"
+
+#: src/lib/keybinds.js:17
+msgid "Move the tab right"
+msgstr "タブを右に移動"
+
+#: src/lib/keybinds.js:18
+msgid "Change the tab title"
+msgstr "タブのタイトルを変更"
+
+#: src/lib/keybinds.js:22
+msgid "Go to a tab"
+msgstr "タブへ移動"
+
+#: src/lib/keybinds.js:23
+msgid "Tab 1"
+msgstr "タブ 1"
+
+#: src/lib/keybinds.js:24
+msgid "Tab 2"
+msgstr "タブ 2"
+
+#: src/lib/keybinds.js:25
+msgid "Tab 3"
+msgstr "タブ 3"
+
+#: src/lib/keybinds.js:26
+msgid "Tab 4"
+msgstr "タブ 4"
+
+#: src/lib/keybinds.js:27
+msgid "Tab 5"
+msgstr "タブ 5"
+
+#: src/lib/keybinds.js:28
+msgid "Tab 6"
+msgstr "タブ 6"
+
+#: src/lib/keybinds.js:29
+msgid "Tab 7"
+msgstr "タブ 7"
+
+#: src/lib/keybinds.js:30
+msgid "Tab 8"
+msgstr "タブ 8"
+
+#: src/lib/keybinds.js:31
+msgid "Last tab"
+msgstr "最後のタブ"
+
+#: src/lib/keybinds.js:35
+msgid "Splits"
+msgstr "分割"
+
+#: src/lib/keybinds.js:36
+msgid "Split right"
+msgstr "右に分割"
+
+#: src/lib/keybinds.js:37
+msgid "Split down"
+msgstr "下に分割"
+
+#: src/lib/keybinds.js:38
+msgid "Split left"
+msgstr "左に分割"
+
+#: src/lib/keybinds.js:39
+msgid "Split up"
+msgstr "上に分割"
+
+#: src/lib/keybinds.js:40
+msgid "Previous split"
+msgstr "前の分割"
+
+#: src/lib/keybinds.js:41
+msgid "Next split"
+msgstr "次の分割"
+
+#: src/lib/keybinds.js:42
+msgid "Zoom the split in or out"
+msgstr "分割を拡大または縮小"
+
+#: src/lib/keybinds.js:43
+msgid "Make the splits equal"
+msgstr "分割を均等にする"
+
+#: src/lib/keybinds.js:47
+msgid "Text"
+msgstr "テキスト"
+
+#: src/lib/keybinds.js:48 src/lib/tabMenu.js:53
+msgid "Copy"
+msgstr "コピー"
+
+#: src/lib/keybinds.js:49 src/lib/tabMenu.js:54
+msgid "Paste"
+msgstr "貼り付け"
+
+#: src/lib/keybinds.js:50
+msgid "Select all"
+msgstr "すべて選択"
+
+#: src/lib/keybinds.js:51
+msgid "Find"
+msgstr "検索"
+
+#: src/lib/keybinds.js:52
+msgid "Bigger text"
+msgstr "文字を大きく"
+
+#: src/lib/keybinds.js:53
+msgid "Smaller text"
+msgstr "文字を小さく"
+
+#: src/lib/keybinds.js:54
+msgid "Normal text size"
+msgstr "文字サイズを標準に"
+
+#: src/lib/keybinds.js:55
+msgid "Clear the screen"
+msgstr "画面を消去"
+
+#: src/lib/keybinds.js:56 src/lib/tabMenu.js:57
+msgid "Command Palette"
+msgstr "コマンドパレット"
+
+#: src/lib/panelIcon.js:29
+msgid "Show"
+msgstr "表示"
+
+#: src/lib/panelIcon.js:42 src/lib/tabMenu.js:73
+msgid "Preferences"
+msgstr "設定"
+
+#: src/lib/panelIcon.js:46
+msgid "About Ghostty"
+msgstr "Ghostty について"
+
+#: src/lib/shortcutConflicts.js:57
+#, javascript-format
+msgid ""
+"%s already uses this combination and gets it first, so it would not reach "
+"the terminal."
+msgstr "%s がすでにこの組み合わせを使用しており先に受け取るため、ターミナルには届きません。"
+
+#: src/lib/shortcutConflicts.js:58
+#, javascript-format
+msgid ""
+"%s already uses this combination. Setting it here takes it over, and that "
+"action stops working."
+msgstr "%s がすでにこの組み合わせを使用しています。ここで設定するとこの拡張機能が引き継ぎ、その操作は機能しなくなります。"
+
+#: src/lib/updater.js:135
+msgid "Check for new versions of the drop-down terminal?"
+msgstr "ドロップダウンターミナルの新しいバージョンを確認しますか？"
+
+#: src/lib/updater.js:136
+msgid ""
+"Once a day it can ask GitHub for the latest release. Nothing is installed "
+"without asking."
+msgstr "1日に1回、GitHub に最新リリースを問い合わせることができます。確認なしでインストールされることはありません。"
+
+#: src/lib/updater.js:138
+msgid "Check daily"
+msgstr "毎日確認する"
+
+#: src/lib/updater.js:139
+msgid "No"
+msgstr "いいえ"
+
+#: src/lib/updater.js:168
+msgid "Could not check for new versions"
+msgstr "新しいバージョンを確認できませんでした"
+
+#: src/lib/updater.js:181
+msgid "The drop-down terminal is up to date"
+msgstr "ドロップダウンターミナルは最新です"
+
+#: src/lib/updater.js:182
+#, javascript-format
+msgid "Version %s"
+msgstr "バージョン %s"
+
+#: src/lib/updater.js:195
+msgid "What is new"
+msgstr "新機能"
+
+#: src/lib/updater.js:201
+#, javascript-format
+msgid "You have version %s."
+msgstr "バージョン %s を使用しています。"
+
+#: src/lib/updater.js:203
+msgid "Update"
+msgstr "更新"
+
+#: src/lib/updater.js:204
+#, javascript-format
+msgid "You have version %s. The new one loads the next time you log in."
+msgstr "バージョン %s を使用しています。新しいバージョンは次回ログイン時に読み込まれます。"
+
+#. Translators: Extensions is the name of an application of GNOME.
+#: src/lib/updater.js:209
+#, javascript-format
+msgid ""
+"You have version %s. Install the GNOME Extensions app to update from here."
+msgstr "バージョン %s を使用しています。ここから更新するには GNOME 拡張機能アプリをインストールしてください。"
+
+#: src/lib/updater.js:212
+#, javascript-format
+msgid "Version %s of the drop-down terminal is out"
+msgstr "ドロップダウンターミナルのバージョン %s が公開されました"
+
+#: src/lib/updater.js:225
+msgid "The download does not match its checksum."
+msgstr "ダウンロードしたファイルがチェックサムと一致しません。"
+
+#: src/lib/updater.js:241
+msgid "The drop-down terminal was not updated"
+msgstr "ドロップダウンターミナルは更新されませんでした"
+
+#: src/lib/updater.js:243
+msgid "Open the download page"
+msgstr "ダウンロードページを開く"
+
+#: src/lib/updater.js:287
+msgid "The download is not the version it says it is."
+msgstr "ダウンロードしたファイルは表示されているバージョンではありません。"
+
+#: src/lib/updater.js:290
+msgid "It does not support this version of GNOME."
+msgstr "このバージョンの GNOME には対応していません。"
+
+#: src/lib/updater.js:330
+#, javascript-format
+msgid "Version %s is ready"
+msgstr "バージョン %s の準備ができました"
+
+#: src/lib/updater.js:331
+msgid "It loads the next time you log in."
+msgstr "次回ログイン時に読み込まれます。"
+
+#: src/prefs.js:35
+msgid "Toggle the terminal"
+msgstr "ターミナルの表示を切り替え"
+
+#: src/prefs.js:36
+msgid "Grow the terminal"
+msgstr "ターミナルを大きくする"
+
+#: src/prefs.js:37
+msgid "Shrink the terminal"
+msgstr "ターミナルを小さくする"
+
+#: src/prefs.js:38
+msgid "Maximize the terminal"
+msgstr "ターミナルを最大化"
+
+#: src/prefs.js:39
+msgid "More opaque"
+msgstr "より不透明に"
+
+#: src/prefs.js:40
+msgid "More transparent"
+msgstr "より透明に"
+
+#: src/prefs.js:78
+msgid "Terminal"
+msgstr "ターミナル"
+
+#: src/prefs.js:87
+msgid "Appearance"
+msgstr "外観"
+
+#: src/prefs.js:91
+msgid "Shortcuts"
+msgstr "ショートカット"
+
+#: src/prefs.js:96
+msgid "About"
+msgstr "情報"
+
+#: src/prefs.js:115
+msgid "Drop-down terminal for Ghostty on GNOME."
+msgstr "GNOME 上の Ghostty 用ドロップダウンターミナル。"
+
+#: src/prefs.js:118
+msgid "Version"
+msgstr "バージョン"
+
+#: src/prefs.js:125
+msgid "Help"
+msgstr "ヘルプ"
+
+#: src/prefs.js:132
+msgid "Documentation"
+msgstr "ドキュメント"
+
+#: src/prefs.js:132
+msgid "Installing, configuring and the decisions behind it"
+msgstr "インストール、設定、そしてその背景にある判断"
+
+#: src/prefs.js:134
+msgid "On GitHub; paste the report below into the issue"
+msgstr "GitHub 上。下のレポートを issue に貼り付けてください"
+
+#: src/prefs.js:134
+msgid "Report a problem"
+msgstr "問題を報告"
+
+#: src/prefs.js:136
+msgid "On GitHub"
+msgstr "GitHub 上"
+
+#: src/prefs.js:136
+msgid "Source code"
+msgstr "ソースコード"
+
+#: src/prefs.js:137
+msgid "License"
+msgstr "ライセンス"
+
+#: src/prefs.js:144
+msgid "Copy a bug report"
+msgstr "バグレポートをコピー"
+
+#: src/prefs.js:145
+msgid ""
+"Version, what Ghostty is installed and the settings changed from the "
+"default, ready to paste into an issue"
+msgstr "バージョン、インストールされている Ghostty、デフォルトから変更された設定。issue にそのまま貼り付けられます"
+
+#: src/prefs.js:152
+msgid "Bug report copied"
+msgstr "バグレポートをコピーしました"
+
+#: src/prefs.js:182
+msgid "Reset all settings"
+msgstr "すべての設定をリセット"
+
+#: src/prefs.js:183
+msgid ""
+"Puts every option back to how Droptty came. Ghostty’s config and your files "
+"stay"
+msgstr "すべてのオプションを Droptty の初期状態に戻します。Ghostty の設定とファイルはそのまま残ります"
+
+#: src/prefs.js:189
+msgid "Reset all of Droptty’s settings?"
+msgstr "Droptty の設定をすべてリセットしますか？"
+
+#: src/prefs.js:190
+msgid ""
+"Every option goes back to its default. Ghostty’s config, the 0.2.5 settings, "
+"the update marks and your files stay untouched."
+msgstr "すべてのオプションがデフォルトに戻ります。Ghostty の設定、0.2.5 の設定、更新の記録、およびファイルは変更されません。"
+
+#: src/prefs.js:192 src/prefs.js:978
+msgid "Cancel"
+msgstr "キャンセル"
+
+#: src/prefs.js:193
+msgid "Reset"
+msgstr "リセット"
+
+#: src/prefs.js:202
+msgid "Settings reset"
+msgstr "設定をリセットしました"
+
+#: src/prefs.js:209
+msgid "Updates"
+msgstr "更新"
+
+#: src/prefs.js:211
+msgid "Check for new versions"
+msgstr "新しいバージョンを確認"
+
+#: src/prefs.js:212
+msgid "Asks GitHub once a day and says when there is one"
+msgstr "1日に1回 GitHub に問い合わせ、新しいバージョンがあれば通知します"
+
+#: src/prefs.js:217
+msgid "Check now"
+msgstr "今すぐ確認"
+
+#: src/prefs.js:227
+msgid "Turn the extension on to check"
+msgstr "確認するには拡張機能を有効にしてください"
+
+#: src/prefs.js:237
+msgid "Anywhere"
+msgstr "どこでも"
+
+#: src/prefs.js:238
+msgid ""
+"A shortcut set here is taken by the shell, so pick combinations no "
+"application needs and that GNOME does not already use."
+msgstr "ここで設定したショートカットはシェルが受け取るため、どのアプリケーションも使わず、GNOME もまだ使用していない組み合わせを選んでください。"
+
+#: src/prefs.js:241
+msgid "Shows, focuses or hides the drop-down terminal"
+msgstr "ドロップダウンターミナルを表示、フォーカス、または非表示にします"
+
+#: src/prefs.js:242
+msgid "Fills the work area and puts it back, size and span kept"
+msgstr "作業領域いっぱいに表示し、元に戻します。サイズと幅は保持されます"
+
+#: src/prefs.js:250
+msgid "While the terminal has the keyboard"
+msgstr "ターミナルにキーボードフォーカスがある間"
+
+#: src/prefs.js:251
+msgid ""
+"The programs in the terminal never see these. Clear one to give its "
+"combination back to them."
+msgstr "ターミナル内のプログラムはこれらのキーを受け取りません。クリアすると、その組み合わせがプログラムに戻ります。"
+
+#: src/prefs.js:254 src/prefs.js:255
+msgid "5 percent at a time"
+msgstr "5 パーセントずつ"
+
+#: src/prefs.js:256 src/prefs.js:257
+msgid "Turns on the opacity override"
+msgstr "不透明度の上書きを有効にします"
+
+#: src/prefs.js:264
+msgid "Hide with Escape"
+msgstr "Escape で非表示"
+
+#: src/prefs.js:265
+msgid "Editors, pagers and Ghostty’s own search then never get the key"
+msgstr "エディター、ページャー、Ghostty 自身の検索がこのキーを受け取れなくなります"
+
+#: src/prefs.js:287 src/prefs.js:647
+msgid "Not set"
+msgstr "未設定"
+
+#: src/prefs.js:345
+msgid "Position and size"
+msgstr "位置とサイズ"
+
+#: src/prefs.js:346
+msgid "Position"
+msgstr "位置"
+
+#: src/prefs.js:347
+msgid "Edge the terminal drops from"
+msgstr "ターミナルが降りてくる画面の端"
+
+#: src/prefs.js:349
+msgid "Bottom"
+msgstr "下"
+
+#: src/prefs.js:349 src/prefs.js:367
+msgid "Center"
+msgstr "中央"
+
+#: src/prefs.js:349 src/prefs.js:402 src/prefs.js:406 src/prefs.js:445
+#: src/prefs.js:528 src/prefs.js:570 src/prefs.js:573 src/prefs.js:767
+#: src/prefs.js:852
+msgid "From the Ghostty config"
+msgstr "Ghostty の設定に従う"
+
+#: src/prefs.js:349
+msgid "Left"
+msgstr "左"
+
+#: src/prefs.js:349
+msgid "Right"
+msgstr "右"
+
+#: src/prefs.js:349
+msgid "Top"
+msgstr "上"
+
+#: src/prefs.js:353
+msgid "Size"
+msgstr "サイズ"
+
+#: src/prefs.js:354
+msgid "Percent of the work area along the drop axis"
+msgstr "ドロップ軸に沿った作業領域に対する割合"
+
+#: src/prefs.js:359
+msgid "Span"
+msgstr "幅"
+
+#: src/prefs.js:360
+msgid "Percent of the work area across the drop axis, ignored when centered"
+msgstr "ドロップ軸と直交する方向の作業領域に対する割合。中央揃えの場合は無視されます"
+
+#: src/prefs.js:365
+msgid "Alignment"
+msgstr "配置"
+
+#: src/prefs.js:366
+msgid "Where a terminal narrower than the work area sits along its edge"
+msgstr "作業領域より狭いターミナルを画面の端に沿ってどこに配置するか"
+
+#: src/prefs.js:367
+msgid "End"
+msgstr "末尾"
+
+#: src/prefs.js:367
+msgid "Start"
+msgstr "先頭"
+
+#: src/prefs.js:390
+msgid "Maximize"
+msgstr "最大化"
+
+#: src/prefs.js:391
+msgid "Fills the work area; size and span keep their values"
+msgstr "作業領域いっぱいに表示します。サイズと幅の値はそのままです"
+
+#: src/prefs.js:399
+msgid "Behaviour"
+msgstr "動作"
+
+#: src/prefs.js:400
+msgid "Hide when it loses focus"
+msgstr "フォーカスを失ったら非表示にする"
+
+#: src/prefs.js:401
+msgid "Puts the terminal away as soon as another window takes the keyboard"
+msgstr "別のウィンドウがキーボードフォーカスを取得するとすぐにターミナルを引っ込めます"
+
+#: src/prefs.js:402 src/prefs.js:406 src/prefs.js:573
+msgid "Off"
+msgstr "オフ"
+
+#: src/prefs.js:402 src/prefs.js:406 src/prefs.js:573
+msgid "On"
+msgstr "オン"
+
+#: src/prefs.js:404
+msgid "Confirm before closing"
+msgstr "閉じる前に確認する"
+
+#: src/prefs.js:405
+msgid "Asks before closing a tab or split with something still running in it"
+msgstr "実行中のものがあるタブや分割を閉じる前に確認します"
+
+#: src/prefs.js:408
+msgid "Animation duration"
+msgstr "アニメーションの長さ"
+
+#: src/prefs.js:409
+msgid "Milliseconds; 0 is instant, -1 the Ghostty config"
+msgstr "ミリ秒。0 は即時、-1 は Ghostty の設定に従います"
+
+#: src/prefs.js:414
+msgid "Duration when hiding"
+msgstr "非表示にするときの長さ"
+
+#: src/prefs.js:415
+msgid "Milliseconds; -1 is the same as when showing"
+msgstr "ミリ秒。-1 は表示するときと同じです"
+
+#: src/prefs.js:419
+msgid "Animation when showing"
+msgstr "表示するときのアニメーション"
+
+#: src/prefs.js:420
+msgid "Animation when hiding"
+msgstr "非表示にするときのアニメーション"
+
+#: src/prefs.js:422
+msgid "A centered terminal always fades"
+msgstr "中央揃えのターミナルは常にフェードします"
+
+#: src/prefs.js:423
+msgid "Fade"
+msgstr "フェード"
+
+#: src/prefs.js:423
+msgid "Slide"
+msgstr "スライド"
+
+#: src/prefs.js:427
+msgid "Panel icon"
+msgstr "パネルアイコン"
+
+#: src/prefs.js:428
+msgid "Adds a terminal button to the top bar"
+msgstr "トップバーにターミナルボタンを追加します"
+
+#: src/prefs.js:439 src/prefs.js:442
+msgid "Tab bar"
+msgstr "タブバー"
+
+#: src/prefs.js:443
+msgid "Left and right are missing because Ghostty has no such thing"
+msgstr "Ghostty には左右のタブバーがないため、左と右はありません"
+
+#: src/prefs.js:445
+msgid "At the bottom"
+msgstr "下"
+
+#: src/prefs.js:445
+msgid "At the top"
+msgstr "上"
+
+#: src/prefs.js:445
+msgid "Hidden"
+msgstr "非表示"
+
+#: src/prefs.js:454
+msgid "Tab bar with a single tab"
+msgstr "タブが1つだけのときのタブバー"
+
+#: src/prefs.js:455
+msgid "Off brings it in as soon as there are two"
+msgstr "オフにすると、タブが2つになった時点で表示されます"
+
+#: src/prefs.js:459
+msgid "Buttons in the tab bar"
+msgstr "タブバーのボタン"
+
+#: src/prefs.js:460
+msgid "A new tab button, the open tabs button and the menu holding the splits"
+msgstr "新しいタブのボタン、開いているタブのボタン、分割をまとめたメニュー"
+
+#: src/prefs.js:461
+msgid ""
+"GTK keeps those buttons in the title bar, and a drop-down has none, so the "
+"tab bar is drawn as the title bar to hold them. Off leaves no button for any "
+"of them anywhere. The window controls come along, since they share that box."
+msgstr "GTK はこれらのボタンをタイトルバーに置きますが、ドロップダウンにはタイトルバーがないため、タブバーをタイトルバーとして描画してボタンを収めます。オフにすると、これらのボタンはどこにも表示されません。同じ領域を共有するウィンドウコントロールも一緒に表示されます。"
+
+#: src/prefs.js:467
+msgid "Window controls in the tab bar"
+msgstr "タブバーのウィンドウコントロール"
+
+#: src/prefs.js:468
+msgid ""
+"Minimise and close, which come with the bar standing in for the title bar"
+msgstr "最小化と閉じる。タブバーがタイトルバーの代わりをすると付いてきます"
+
+#: src/prefs.js:469
+msgid ""
+"Off hides them: a drop-down cannot be minimised in any useful way and the "
+"key that opened it closes it again, so they take room in a bar whose point "
+"is the tabs."
+msgstr "オフにすると非表示になります。ドロップダウンは実用的な方法で最小化できず、開いたキーで再び閉じられるため、タブが主目的のバーで場所を取るだけだからです。"
+
+#: src/prefs.js:474
+msgid "Main menu button in the tab bar"
+msgstr "タブバーのメインメニューボタン"
+
+#: src/prefs.js:475
+msgid "Off leaves the new tab button and the open tabs button on their own"
+msgstr "オフにすると、新しいタブのボタンと開いているタブのボタンだけが表示されます"
+
+#: src/prefs.js:476
+msgid ""
+"Everything in that menu is also in the one a right click on the terminal "
+"itself opens, splits and the Ghostty config included, and the new tab button "
+"keeps its own dropdown for the splits either way."
+msgstr "そのメニューの内容はすべて、ターミナル自体を右クリックして開くメニューにもあります（分割と Ghostty の設定を含む）。いずれの場合も、新しいタブのボタンは分割用の独自のドロップダウンを保持します。"
+
+#: src/prefs.js:500
+msgid "Tab menu"
+msgstr "タブメニュー"
+
+#: src/prefs.js:505
+msgid "Window actions on the tab menu"
+msgstr "タブメニューのウィンドウ操作"
+
+#: src/prefs.js:506
+msgid "Takes effect the next time the terminal starts"
+msgstr "次回ターミナルを起動したときに有効になります"
+
+#: src/prefs.js:507
+msgid ""
+"A secondary click on a tab offers one item, Change Tab Title. This adds a "
+"new tab, closing the tab, copy, paste, the command palette and these "
+"preferences to it. Ghostty draws that menu itself, so the extension replaces "
+"the interface file the window is built from, which needs GLib’s gresource "
+"tool: without it the menu stays as Ghostty ships it."
+msgstr "タブをセカンダリクリックすると「タブのタイトルを変更」という1項目だけが表示されます。これを有効にすると、新しいタブ、タブを閉じる、コピー、貼り付け、コマンドパレット、この設定が追加されます。このメニューは Ghostty 自身が描画するため、拡張機能はウィンドウの構築に使われるインターフェースファイルを置き換えます。それには GLib の gresource ツールが必要です。ない場合、メニューは Ghostty 標準のままです。"
+
+#: src/prefs.js:516
+msgid "Colours"
+msgstr "色"
+
+#: src/prefs.js:517
+msgid ""
+"Applies to the drop-down terminal only, and to the one already open. Your "
+"Ghostty config keeps everything left untouched here."
+msgstr "ドロップダウンターミナルにのみ適用され、すでに開いているものにも反映されます。ここで変更していない項目は Ghostty の設定に従います。"
+
+#: src/prefs.js:520
+msgid "Theme"
+msgstr "テーマ"
+
+#: src/prefs.js:521
+msgid ""
+"Every theme Ghostty ships, searchable. The ones it signs itself come first, "
+"then a few widely used ones, and the rest stays alphabetical."
+msgstr "Ghostty に同梱されているすべてのテーマを検索できます。Ghostty 自身のテーマが先頭、次に広く使われているものが続き、残りはアルファベット順です。"
+
+#: src/prefs.js:523
+msgid "Dark theme"
+msgstr "ダークテーマ"
+
+#: src/prefs.js:524
+msgid ""
+"Filled in alongside the theme above, the terminal follows the system light "
+"and dark preference. Left empty, the theme above is used for both."
+msgstr "上のテーマと併せて指定すると、ターミナルはシステムのライト/ダークの設定に従います。空欄の場合、上のテーマが両方に使われます。"
+
+#: src/prefs.js:526
+msgid "Window theme"
+msgstr "ウィンドウテーマ"
+
+#: src/prefs.js:527
+msgid "Which theme the window itself follows"
+msgstr "ウィンドウ自体が従うテーマ"
+
+#: src/prefs.js:528
+msgid "From the background colour"
+msgstr "背景色に基づく"
+
+#: src/prefs.js:528
+msgid "From the system"
+msgstr "システムに従う"
+
+#: src/prefs.js:529
+msgid "Dark"
+msgstr "ダーク"
+
+#: src/prefs.js:529
+msgid "Ghostty colours"
+msgstr "Ghostty の色"
+
+#: src/prefs.js:529
+msgid "Light"
+msgstr "ライト"
+
+#: src/prefs.js:532
+msgid "Override the background opacity"
+msgstr "背景の不透明度を上書きする"
+
+#: src/prefs.js:533
+msgid "Off keeps background-opacity from the Ghostty config"
+msgstr "オフにすると Ghostty の設定の background-opacity が使われます"
+
+#: src/prefs.js:546
+msgid "Background opacity"
+msgstr "背景の不透明度"
+
+#: src/prefs.js:555
+msgid "Text and cursor"
+msgstr "テキストとカーソル"
+
+#: src/prefs.js:557
+msgid "Font size"
+msgstr "フォントサイズ"
+
+#: src/prefs.js:558
+msgid "Points; 0 takes the size from the Ghostty config"
+msgstr "ポイント。0 は Ghostty の設定のサイズを使います"
+
+#: src/prefs.js:563
+msgid "Window padding"
+msgstr "ウィンドウのパディング"
+
+#: src/prefs.js:564
+msgid ""
+"Pixels between the text and the edge; -1 takes it from the Ghostty config"
+msgstr "テキストと端の間のピクセル数。-1 は Ghostty の設定を使います"
+
+#: src/prefs.js:568
+msgid "Cursor"
+msgstr "カーソル"
+
+#: src/prefs.js:569
+msgid "Shape of the cursor"
+msgstr "カーソルの形"
+
+#: src/prefs.js:570
+msgid "Bar"
+msgstr "バー"
+
+#: src/prefs.js:570
+msgid "Block"
+msgstr "ブロック"
+
+#: src/prefs.js:570
+msgid "Hollow block"
+msgstr "中空ブロック"
+
+#: src/prefs.js:570
+msgid "Underline"
+msgstr "下線"
+
+#: src/prefs.js:571
+msgid "Cursor blink"
+msgstr "カーソルの点滅"
+
+#: src/prefs.js:572
+msgid ""
+"The Ghostty config also leaves it to whatever is running in the terminal"
+msgstr "Ghostty の設定では、ターミナル内で実行中のものに任せることもできます"
+
+#: src/prefs.js:592
+msgid ""
+"From here on it is Ghostty that answers, and only inside the drop-down "
+"terminal. The combinations shown are the ones in your Ghostty config until "
+"you change them."
+msgstr "ここから先は Ghostty がキーを処理し、しかもドロップダウンターミナル内でのみです。表示されている組み合わせは、変更するまで Ghostty の設定のものです。"
+
+#: src/prefs.js:597 src/prefs.js:690
+msgid "Tab overview"
+msgstr "タブの概要"
+
+#: src/prefs.js:650
+msgid "Put back what it had"
+msgstr "元の組み合わせに戻す"
+
+#. Translators: %s is a list of key combinations.
+#: src/prefs.js:670
+#, javascript-format
+msgid "Also %s"
+msgstr "また %s"
+
+#: src/prefs.js:753
+msgid "From Ghostty"
+msgstr "Ghostty 由来"
+
+#: src/prefs.js:754
+msgid "Widely used"
+msgstr "よく使われるもの"
+
+#: src/prefs.js:755
+msgid "Everything else"
+msgstr "その他すべて"
+
+#: src/prefs.js:756
+msgid "Not installed"
+msgstr "未インストール"
+
+#: src/prefs.js:852
+msgid "Focused window"
+msgstr "フォーカスされたウィンドウ"
+
+#: src/prefs.js:852
+msgid "Monitor under the pointer"
+msgstr "ポインターの下のモニター"
+
+#: src/prefs.js:852
+msgid "Primary monitor"
+msgstr "プライマリモニター"
+
+#. Translators: %s is a monitor name.
+#: src/prefs.js:861
+#, javascript-format
+msgid "%s (not connected)"
+msgstr "%s（接続されていません）"
+
+#: src/prefs.js:864
+msgid "Monitor"
+msgstr "モニター"
+
+#: src/prefs.js:865
+msgid "Screen the terminal drops on"
+msgstr "ターミナルが表示されるモニター"
+
+#: src/prefs.js:876
+msgid "Ghostty"
+msgstr "Ghostty"
+
+#: src/prefs.js:877
+msgid ""
+"Position, monitor, autohide and animation start from the quick-terminal keys "
+"in your Ghostty config. Anything set here wins over the file."
+msgstr "位置、モニター、自動非表示、アニメーションは、Ghostty の設定の quick-terminal キーを起点とします。ここで設定した値はファイルより優先されます。"
+
+#: src/prefs.js:879
+msgid "Extra arguments"
+msgstr "追加の引数"
+
+#: src/prefs.js:892
+msgid "Not saved: a quote is left open in the extra arguments"
+msgstr "保存されていません。追加の引数に閉じられていない引用符があります"
+
+#: src/prefs.js:898
+msgid "Ghostty configuration reference"
+msgstr "Ghostty 設定リファレンス"
+
+#: src/prefs.js:899
+msgid "quick-terminal-position and related keys"
+msgstr "quick-terminal-position と関連するキー"
+
+#: src/prefs.js:913
+msgid "Set shortcut"
+msgstr "ショートカットを設定"
+
+#: src/prefs.js:923
+msgid "Press a key combination."
+msgstr "キーの組み合わせを押してください。"
+
+#: src/prefs.js:928
+msgid ""
+"Backspace on its own clears it. Escape on its own cancels. With a modifier "
+"they are shortcuts like any other."
+msgstr "Backspace 単独でクリア、Escape 単独でキャンセルします。修飾キーと組み合わせれば通常のショートカットになります。"
+
+#: src/prefs.js:947
+msgid "That combination cannot be used here. Press another one."
+msgstr "その組み合わせはここでは使用できません。別の組み合わせを押してください。"
+
+#: src/prefs.js:975
+msgid "Combination already in use"
+msgstr "組み合わせはすでに使用されています"
+
+#: src/prefs.js:979
+msgid "Set anyway"
+msgstr "それでも設定する"

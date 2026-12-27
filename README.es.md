@@ -48,7 +48,7 @@ comando de Ghostty y sus argumentos:
 | Animación | Una sola duración | Distinta al mostrar y al ocultar, deslizando o fundiendo |
 | Icono en la barra | No tiene | Muestra y oculta el terminal, con un menú breve |
 | Versiones nuevas | No avisa | Avisa cuando hay una y la instala, si lo activas |
-| Idiomas | Inglés | Inglés y español |
+| Idiomas | Inglés | Inglés, español, francés, alemán, portugués (Brasil), italiano, ruso, chino (simplificado), japonés y coreano |
 | Desactivar otra extensión | Puede cerrar el terminal | Lo deja en marcha |
 
 También cambian dos valores por defecto. El atajo es Ctrl+Escape, porque el

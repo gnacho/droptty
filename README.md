@@ -49,7 +49,7 @@ Ghostty command and its arguments:
 | Animation | One duration | Separate for showing and hiding, sliding or fading |
 | Top bar icon | None | Toggles the terminal, with a small menu |
 | New versions | None | Says when there is one and installs it, if you turn it on |
-| Languages | English | English and Spanish |
+| Languages | English | English, Spanish, French, German, Portuguese (Brazil), Italian, Russian, Chinese (Simplified), Japanese and Korean |
 | Turning off another extension | Can end the terminal | Leaves it running |
 
 Two defaults differ as well: the shortcut is Ctrl+Escape, because grave is a

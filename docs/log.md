@@ -487,3 +487,4 @@ elsewhere.
 - Said on the releasing page how to fix release notes by hand.
 - Added the test against a published release to the testing and releasing
   pages.
+- Said on the contributing page how the readme pictures are taken.

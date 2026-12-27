@@ -11,7 +11,7 @@ POT    := po/droptty.pot
 
 ESLINT := node_modules/.bin/eslint
 
-.PHONY: setup build install uninstall check fmt lint test clean docs/check js/check schema/check metadata/check po po/check release/check test/headless test/release help
+.PHONY: setup build install uninstall check fmt lint test clean docs/check js/check schema/check metadata/check po po/check release/check test/headless test/release screenshots help
 
 ##@ Bootstrap
 
@@ -53,6 +53,10 @@ test/headless: build ## Drive the built extension in an isolated headless shell
 test/release: ## Update to the published release TAG in a headless shell
 	@test -n "$(TAG)" || { printf 'test/release: pass TAG=vX.Y.Z\n' >&2; exit 1; }
 	@./test/headless/release.sh $(UUID) $(TAG)
+
+# SHOTS narrows it down to some of hero, prefs and shortcuts.
+screenshots: build ## Take the readme pictures again in headless shells
+	@./test/headless/screenshots.sh $(ZIP) $(UUID) $(SHOTS)
 
 clean: ## Remove build artifacts
 	rm -rf build dist

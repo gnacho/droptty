@@ -30,7 +30,8 @@ tooling never ships in the extension.
 3. Implement the change together with its tests and docs.
 4. Run `make check`. The installed hooks run the same gates: the linters on
    commit, the commit message rules on `commit-msg`, the unit tests on push.
-   A user-visible string also needs `make po` before the commit.
+   A user-visible string also needs `make po` before the commit, and a
+   change that shows in a readme picture `make screenshots`.
 5. Commit in logical units with Conventional Commits messages.
 6. Get a reviewer pass before pushing.
 
@@ -54,6 +55,25 @@ imports, which is what makes it unit testable, cannot call `gettext`: it
 marks its strings with `N_` for the extractor and the caller translates
 them, as `lib/windowActions.js` does, or takes a translation function as an
 argument, as `conflictMessage` does.
+
+## Readme pictures
+
+The pictures in `assets/` are taken by `make screenshots`: the terminal
+dropped down, the first page of the preferences and the shortcuts page, each
+in English and Spanish and in light and dark. Every language and kind gets a
+headless shell of its own, isolated the way the
+[headless tests](testing.md#headless-integration) are, so nothing of your
+desktop is in them.
+
+Run it after a change that shows in one of them, and look at the pictures
+before committing. A picture that came out the same keeps its file, so
+`git status` lists the ones that changed. The one of the terminal always
+does, because the panel shows the time. `make screenshots SHOTS="prefs
+shortcuts"` leaves it alone. The history in it is that of the latest tag,
+and `HERO_REV` picks another revision.
+
+It needs what the headless tests need, and the `en_US.UTF-8` and
+`es_ES.UTF-8` locales.
 
 ## Commit messages
 

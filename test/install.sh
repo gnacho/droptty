@@ -323,5 +323,68 @@ for name in "${shells[@]}"; do
   step 'cut short by the network it does nothing, and whole from a pipe it installs'
 done
 
+# make install hands the same tool the package of the tree, and has the same
+# two things to go around. It runs twice: the second time there is a copy for
+# the tool to remove first.
+# The bus is one that is not there: whatever goes wrong, nothing here gets
+# to ask the session the test runs in.
+run_make() {
+  status=0
+  out=$(env -u MAKEFLAGS -u MFLAGS -u MAKELEVEL PATH="$path" HOME="$home" XDG_DATA_HOME="$data" \
+    XDG_CACHE_HOME="$cache" GIO_USE_VFS=local DBUS_SESSION_BUS_ADDRESS="unix:path=$sandbox/no-bus" \
+    make -C "$root" --no-print-directory "$1" 2>&1) || status=$?
+}
+empty
+if [[ -w /dev/shm && "$(stat -c %d /dev/shm)" != "$(stat -c %d "$sandbox")" ]]; then
+  far=$(mktemp -d /dev/shm/droptty-install.XXXXXX)
+  near=$cache
+  cache=$far
+else
+  step 'skipped make install with the cache on another filesystem, /dev/shm is not one'
+fi
+run_make install
+expect 'make install' "$status" 0
+run_make install
+if [[ -n "$far" ]]; then
+  cache=$near
+  rm -rf "$far"
+  far=
+fi
+expect 'make install over a copy' "$status" 0
+[[ -f "$installed/metadata.json" ]] || fail 'make install over a copy left no extension'
+expect 'what make install left next to the extensions' "$(ls -A "$data/gnome-shell")" extensions
+step 'make install puts the package in place, over a copy too'
+
+empty
+mkdir -p "$sandbox/tree" "$(dirname "$installed")"
+touch "$sandbox/tree/work"
+ln -s "$sandbox/tree" "$installed"
+run_make install
+[[ -f "$sandbox/tree/work" ]] || fail 'make install emptied the directory the link points to'
+[[ "$status" -ne 0 ]] || fail 'make install went on over a link'
+said 'make install over a link' 'is a link'
+expect 'what make install asked gnome-extensions to install over a link' \
+  "$(grep -c '^install' "$sandbox/calls" || true)" 0
+step 'make install stops at a copy that is a link'
+
+# make uninstall asks GNOME Shell, which empties the directory behind a link
+# the same way. Here the tool only keeps what it was asked: the real one
+# would ask the session this runs in.
+mkdir -p "$sandbox/asks"
+cat > "$sandbox/asks/gnome-extensions" <<SH
+#!/bin/sh
+printf '%s\n' "\$*" >> "$sandbox/calls"
+SH
+chmod +x "$sandbox/asks/gnome-extensions"
+path=$sandbox/asks:$PATH
+run_make uninstall
+path=$sandbox/bin:$PATH
+[[ "$status" -ne 0 ]] || fail 'make uninstall went on over a link'
+said 'make uninstall over a link' 'is a link'
+expect 'what make uninstall asked gnome-extensions over a link' \
+  "$(grep -c '^uninstall' "$sandbox/calls" || true)" 0
+[[ -L "$installed" && -f "$sandbox/tree/work" ]] || fail 'make uninstall touched the link or what it points to'
+step 'make uninstall stops at a copy that is a link'
+
 [[ "$tried" -gt 0 ]] || fail 'no shell here could be tried'
 printf 'install: ok\n'

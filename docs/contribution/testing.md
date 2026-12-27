@@ -41,13 +41,18 @@ Each run covers a first install, a second one over it, a zip that does not
 match its checksum, a release without its package or none at all, the cache on
 another filesystem, a home with a space in its name, a copy that is a link,
 `wget` without `curl`, root, and the script cut short the way a lost
-connection would leave it.
+connection would leave it. At the end it runs `make install` twice with the
+cache on another filesystem, and `make install` and `make uninstall` over a
+copy that is a link.
 
 It needs `python3` for the server, and `curl`. Without `wget` it skips that
 step and says so. Where `wget` is GNU Wget2, as in Fedora, the locks of its
 HSTS and HPKP stores stay in the temporary directory, so the test clears it
-before each shell. The step with the cache borrows `/dev/shm` for it, and is
-skipped as well where that is not another filesystem. `install.sh` refuses
+before each shell. The steps with the cache borrow `/dev/shm` for it. Where
+that is not another filesystem the one of the script is skipped, and
+`make install` runs with the cache where it was and says so. `make uninstall`
+is given a `gnome-extensions` that only keeps what it was asked, since the
+real one would ask the session the test runs in. `install.sh` refuses
 root, which is who runs the test in CI, so the test puts an `id` of its own
 before the real one.
 

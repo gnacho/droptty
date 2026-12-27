@@ -513,3 +513,8 @@ elsewhere.
   contributing and components pages. Said on the testing page that the test
   clears the temporary directory before each shell, for the lock files GNU
   Wget2 keeps there.
+- Said on the installation page that `make install` gives `gnome-extensions`
+  a cache next to the extensions, that it and `make uninstall` stop at a copy
+  that is a link, and that doing either by hand over a link empties what it
+  points to. Added that to decision record 0017 and the test of it to the
+  testing page.

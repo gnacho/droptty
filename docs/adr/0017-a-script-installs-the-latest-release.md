@@ -96,6 +96,11 @@ line that runs the script.
 - GitHub answers sixty requests an hour from an address that sends no token.
   A run makes one, and from a busy shared address it can be refused.
 - One more script to keep, with its test.
+- `make install` runs the same tool and had both traps. It gives the tool a
+  cache next to the extensions and stops at a link, and the installation page
+  says both of installing by hand. `make uninstall` stops at a link as well:
+  GNOME Shell empties the directory of the extension it uninstalls, and
+  through a link that is the directory the link points to.
 
 ## Verification
 
@@ -123,4 +128,5 @@ in a Debian 13 container under `dash` with `mawk` and `wget`, where a stand-in
 for `gnome-extensions` was handed a zip with the published checksum.
 
 Not tried: logging in after it on a real session, and running it over a copy
-that is enabled and in use.
+that is enabled and in use. Nor `make uninstall` in a session: what GNOME
+Shell does to a link was seen by running its `recursivelyDeleteDir` alone.

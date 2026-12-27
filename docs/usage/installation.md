@@ -80,6 +80,9 @@ with a directory of its own:
 XDG_CACHE_HOME=~/.local/share gnome-extensions install --force droptty@gnacho.github.io.shell-extension.zip
 ```
 
+If the copy that is installed is a link to another directory, remove the link
+first: `gnome-extensions` would empty that directory.
+
 ## Build and install
 
 ```sh
@@ -88,8 +91,10 @@ make install
 ```
 
 `make build` packs the extension into a zip under `dist/`. `make install`
-installs that zip for the current user. GNOME Shell on Wayland only picks up
-a new extension after you log out and back in. After that:
+installs that zip for the current user, with a cache next to the extensions,
+and stops at a copy that is a link, for the two reasons above. GNOME Shell on
+Wayland only picks up a new extension after you log out and back in. After
+that:
 
 ```sh
 gnome-extensions enable droptty@gnacho.github.io
@@ -138,3 +143,7 @@ version again and offers to update.
 ```sh
 gnome-extensions uninstall droptty@gnacho.github.io
 ```
+
+If the installed copy is a link to another directory, remove the link
+instead: GNOME Shell would empty that directory. `make uninstall` runs the
+command above and stops at a link.

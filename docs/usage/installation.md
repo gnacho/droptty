@@ -78,6 +78,16 @@ is. A version that does not support your GNOME is not installed. Closing the
 notification leaves that version out of the daily check, and the button still
 finds it.
 
+Releases after 0.3.0 also carry an attestation that says which workflow built
+the zip and from which commit. The extension does not look at it. Whoever
+downloads a release by hand can, with GitHub's `gh` logged in:
+
+```sh
+gh attestation verify droptty@gnacho.github.io.shell-extension.zip \
+  --repo gnacho/droptty \
+  --signer-workflow gnacho/droptty/.github/workflows/release.yml
+```
+
 GNOME only installs updates this way when its Extensions application or
 Extension Manager is there, and only for an extension installed by the user. In
 any other case the notification links to the release page.

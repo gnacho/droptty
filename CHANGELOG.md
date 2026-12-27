@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/gnacho/droptty/compare/v0.5.0...v0.6.0) (2026-12-27)
+
+
+### Features
+
+* **i18n:** translate the interface into eight more languages ([e6af416](https://github.com/gnacho/droptty/commit/e6af4163d5e0d6c9223d94dcdb6ed2a2425e798c)), refs [#103](https://github.com/gnacho/droptty/issues/103)
+
 ## [0.5.0](https://github.com/gnacho/droptty/compare/v0.4.2...v0.5.0) (2026-12-27)
 
 

@@ -86,6 +86,18 @@ terminal_shown() {
 terminal_mutter_state() {
   ev 'JSON.stringify(global.get_window_actors().map(a=>a.meta_window).filter(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").map(w=>[w.is_hidden(),w.showing_on_its_workspace()]))'
 }
+# The pid behind the terminal's window, once it has one. How long a launch
+# takes is up to the machine, so this waits for the window instead of
+# counting on a time.
+terminal_pid() {
+  local pid
+  for _ in $(seq 60); do
+    pid=$(ev 'String(global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty")?.get_pid() ?? 0)' || true)
+    [[ "$pid" =~ ^[1-9][0-9]*$ ]] && { printf '%s\n' "$pid"; return; }
+    sleep 0.5
+  done
+  fail 'the terminal has no window'
+}
 
 for _ in $(seq 1 30); do
   sleep 1
@@ -568,13 +580,19 @@ step 'autohide terminal stays hidden after lock/unlock'
 # A config-file passed after the extension's own overrides wins over them.
 printf 'quit-after-last-window-closed = false\n' > "$sandbox/linger.conf"
 ext_settings set extra-args "['--config-file=$sandbox/linger.conf']"
-pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid()')
+pid=$(terminal_pid)
 kill "$pid"
 sleep 2
 ext_call Show >/dev/null
+# The time is for the shell in the terminal to reach its prompt, so it starts
+# when there is a window: closed before that, Ghostty asks whether to, the
+# window stays and the step would go on with a terminal that never lost it.
+terminal_pid >/dev/null
 sleep 4
 ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").delete(global.get_current_time()); "closed"' >/dev/null
 sleep 3
+left=$(ev 'String(global.get_window_actors().map(a=>a.meta_window).filter(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").length)')
+[[ "$left" == 0 ]] || fail "the window of the process that was to linger did not close: $left left"
 pgrep -f -- 'linger.conf' >/dev/null || fail 'lingering Ghostty process expected but not found'
 ext_call Toggle >/dev/null
 sleep 5
@@ -960,12 +978,12 @@ closed_pm=$(changed_pct before closed)
 step 'the overview shortcut opens the tab grid, and Escape closes it'
 
 # Restarting the terminal has to pass both files, appearance first.
-pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid()')
+pid=$(terminal_pid)
 kill "$pid"
 sleep 2
 ext_call Show >/dev/null
 sleep 5
-pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid()')
+pid=$(terminal_pid)
 cmdline=$(tr '\0' '\n' < "/proc/$pid/cmdline")
 python3 - "$cmdline" "$appearance_conf" <<'PY_FLAGS' || fail "config files are missing or misordered: $cmdline"
 import sys
@@ -1163,7 +1181,7 @@ tab_ttys() {
 ext_call Show >/dev/null
 ext_settings set size 80
 sleep 2
-tabs_pid=$(ev 'String(global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid())')
+tabs_pid=$(terminal_pid)
 first_tty=$(tab_ttys "$tabs_pid" | sort -u)
 [[ "$(wc -l <<<"$first_tty")" == 1 && -n "$first_tty" ]] || fail "expected one tab to start from, got: $first_tty"
 for _ in 1 2; do
@@ -1233,17 +1251,21 @@ step 'the tab menu variable does not reach the programs in the terminal'
 mkdir -p "$sandbox/bin"
 printf '#!/bin/sh\nexec %s "$@"\n' "$(command -v ghostty)" > "$sandbox/bin/ghostty"
 chmod +x "$sandbox/bin/ghostty"
+# Its callers read what it prints, and nothing that fails in there stops the
+# script, so each failure is made the answer.
 relaunch() {
-  kill "$(ev 'String(global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid())')"
+  kill "$(terminal_pid)" || exit 1
   sleep 2
   ext_call Show >/dev/null
   sleep 5
-  ev 'String(global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid())'
+  terminal_pid
 }
 ext_settings set ghostty-command "$sandbox/bin/ghostty"
-[[ "$(has_overlay "$(relaunch)")" == 0 ]] || fail 'a program with no interface file got the menu of another'
+relaunched=$(relaunch)
+[[ "$(has_overlay "$relaunched")" == 0 ]] || fail 'a program with no interface file got the menu of another'
 cp --remove-destination "$(realpath "$(command -v ghostty)")" "$sandbox/bin/ghostty"
-[[ "$(has_overlay "$(relaunch)")" == 1 ]] || fail 'the Ghostty that took its place was not read again'
+relaunched=$(relaunch)
+[[ "$(has_overlay "$relaunched")" == 1 ]] || fail 'the Ghostty that took its place was not read again'
 ext_settings reset ghostty-command
 relaunch >/dev/null
 step 'an updated Ghostty has its interface file read again'
@@ -1487,7 +1509,7 @@ sleep 2
 
 # A missing Ghostty must be logged, not thrown. End the running terminal
 # first so the next toggle has to launch.
-pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid()')
+pid=$(terminal_pid)
 kill "$pid"
 sleep 2
 ext_settings set ghostty-command /nonexistent/ghostty
@@ -1508,7 +1530,7 @@ ext_call Hide >/dev/null
 sleep 1
 mutter=$(terminal_mutter_state)
 [[ "$mutter" == "[[true,false]]" ]] || fail "terminal not hidden before disable: $mutter"
-pid=$(ev 'global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").get_pid()')
+pid=$(terminal_pid)
 ev 'globalThis.qtShownOnDisable = 0; global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_gtk_application_id()==="io.github.gnacho.Droptty").connect("shown", () => globalThis.qtShownOnDisable++); "armed"' >/dev/null
 gnome-extensions disable "$uuid"
 sleep 2

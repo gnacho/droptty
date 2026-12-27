@@ -8,7 +8,8 @@ status: draft
 # Releasing
 
 Releases are cut by Release Please from the commit history. Nobody edits a
-version or writes a changelog by hand.
+version by hand, and the changelog only when the draft is wrong: see
+[Fixing the notes by hand](#fixing-the-notes-by-hand).
 
 ## The flow
 
@@ -64,6 +65,23 @@ extension on its own. `make check` refuses a metadata file that carries one.
   headless harness needs a GPU render node, so it does not run in CI.
 - `shell-version` lists stable releases plus at most one development
   release.
+- The notes in the pull request say what the release brings, each change
+  once. If they do not, fix them by hand.
+
+## Fixing the notes by hand
+
+Do it right before merging, and push nothing to `main` in between. On every
+push to `main` Release Please writes the release branch and the description
+of the pull request again, and what was fixed is gone.
+
+1. On the release branch, `release-please--branches--main`, commit the
+   corrected `CHANGELOG.md` on top of the commit Release Please made. CI
+   does not run on what the workflow pushes. It does on this push, so the
+   pull request gets its first run.
+2. Put the same text in the description of the pull request. The notes of
+   the GitHub release are taken from there, not from `CHANGELOG.md`. Leave
+   the two `---` lines where they are, and the `## [X.Y.Z]` heading first
+   between them: Release Please looks for both.
 
 ## One-time repository setup
 

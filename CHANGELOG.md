@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/gnacho/droptty/compare/v0.4.1...v0.4.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* stop at a link anywhere inside the installed copy ([44ab648](https://github.com/gnacho/droptty/commit/44ab648b000859d521c6b568669d72af1d6fc5ec)), refs [#80](https://github.com/gnacho/droptty/issues/80)
+
 ## [0.4.1](https://github.com/gnacho/droptty/compare/v0.4.0...v0.4.1) (2026-12-27)
 
 

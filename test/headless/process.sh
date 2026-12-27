@@ -437,6 +437,30 @@ publish 99.0.0 "${sum//[0-9]/0}"
 ext_call CheckForUpdates
 sleep 2
 expect 'the new release' "$(said)" 'Version 99.0.0 of the drop-down terminal is out'
+# As Ubuntu comes: GNOME allows updates and finds no application that manages
+# extensions, so it installs none.
+ev "Object.defineProperty(Main.extensionManager, 'updatesSupported', {get: () => false, configurable: true}); 'gone'" >/dev/null
+ext_call CheckForUpdates
+sleep 2
+expect 'the offer without an extensions application' \
+  "$(ev "$updater._notification.actions.map(a => a.label).join()")" 'What is new'
+[[ "$(ev "$updater._notification.body")" == *'Install the GNOME Extensions app'* ]] \
+  || fail 'the notification does not say what updating takes'
+# Where installing is not allowed, no application would change it.
+ev "global.settings.set_boolean('allow-extension-installation', false); 'forbidden'" >/dev/null
+ext_call CheckForUpdates
+sleep 2
+body=$(ev "$updater._notification.body")
+[[ "$body" == 'You have version '* && "$body" != *'Extensions app'* ]] \
+  || fail "where installing is not allowed the notification says: $body"
+ev "global.settings.reset('allow-extension-installation'); 'allowed'" >/dev/null
+expect 'installing allowed again' \
+  "$(ev "String(global.settings.get_boolean('allow-extension-installation'))")" true
+ev "delete Main.extensionManager.updatesSupported; 'back'" >/dev/null
+expect 'the getter of the shell back' \
+  "$(ev "String(Object.hasOwn(Main.extensionManager, 'updatesSupported'))")" false
+ext_call CheckForUpdates
+sleep 2
 if [[ "$(ev 'String(Main.extensionManager.updatesSupported)')" == true ]]; then
   answer 'Update'
   expect 'a download that does not match' "$(said)" 'The drop-down terminal was not updated'

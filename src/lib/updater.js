@@ -153,24 +153,27 @@ export class Updater {
         if (!manual && (!release.url || this._settings.get_string('update-dismissed') === release.version))
             return;
         const actions = [[_('What is new'), () => this._openPage()]];
-        const installs = release.url && this._gnomeInstallsUpdates();
-        if (installs)
+        // GNOME installs updates only over a copy in the user's directory,
+        // and only with an application that manages extensions. Elsewhere
+        // the page is all there is to offer.
+        const manager = Main.extensionManager;
+        const own = release.url && manager.lookup(this._uuid)?.type === ExtensionType.PER_USER;
+        let body = _('You have version %s.');
+        if (own && manager.updatesSupported) {
             actions.unshift([_('Update'), () => this._update(release).catch(logError)]);
+            body = _('You have version %s. The new one loads the next time you log in.');
+        } else if (own && global.settings.get_boolean('allow-extension-installation')) {
+            // Allowed and still not done leaves the application as what is
+            // missing, which is how Ubuntu comes.
+            // Translators: Extensions is the name of an application of GNOME.
+            body = _('You have version %s. Install the GNOME Extensions app to update from here.');
+        }
         this._notify({
             title: _('Version %s of the drop-down terminal is out').replace('%s', release.version),
-            body: (installs
-                ? _('You have version %s. The new one loads the next time you log in.')
-                : _('You have version %s.')).replace('%s', this._version),
+            body: body.replace('%s', this._version),
             actions,
             onClosed: () => this._settings.set_string('update-dismissed', release.version),
         });
-    }
-
-    // Only with an application that manages extensions, and only over a copy
-    // in the user's directory. Elsewhere the page is all there is to offer.
-    _gnomeInstallsUpdates() {
-        return Main.extensionManager.updatesSupported &&
-            Main.extensionManager.lookup(this._uuid)?.type === ExtensionType.PER_USER;
     }
 
     async _update(release) {

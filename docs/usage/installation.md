@@ -92,6 +92,12 @@ GNOME only installs updates this way when its Extensions application or
 Extension Manager is there, and only for an extension installed by the user. In
 any other case the notification links to the release page.
 
+Ubuntu 26.04 and 26.10 install neither, and there the notification asks for
+the Extensions application. It is the package `gnome-shell-extension-prefs`
+on 26.04 and `gnome-extensions-app` on 26.10, where the old name still
+installs it. With it installed, the button that checks at once finds the new
+version again and offers to update.
+
 ## Uninstall
 
 ```sh

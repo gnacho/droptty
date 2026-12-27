@@ -494,3 +494,5 @@ elsewhere.
   and releasing pages, and `gresource` to what the harness needs.
 - Said on the installation and releasing pages how to check where a release
   was built, and in decision record 0015 what that adds to the checksum.
+- Named on the installation page the package Ubuntu needs before GNOME
+  installs updates.

@@ -30,7 +30,11 @@ the part that could fetch the next one would be gone with it.
 
 That directory is next to the extensions, and `gnome-extensions` is given it as
 its cache as well as its data: it unpacks in the cache and cannot move the
-result to another filesystem.
+result to another filesystem. It also runs with `GIO_USE_VFS=local`. With gvfs,
+GIO tells a daemon of every file a program moves, and the daemon keeps a file
+of its own in the data directory of that program. Here that is a directory
+about to be removed, and a file that arrives during the removal, or after it,
+leaves the directory behind.
 
 Nothing is checked before the user agreed to it, and nothing is downloaded
 without a click. The question comes back after a screen lock until it is
@@ -71,4 +75,7 @@ is a step of its own, with a review that may ask for changes.
 the next check. `test/headless/process.sh` runs the rest against a local server,
 up to GNOME Shell installing the update from `extension-updates`. The update
 it installs is made with the cache of the shell in `/dev/shm`, where that is
-another filesystem.
+another filesystem, and the script then looks for a process that holds a file
+of the work directory. The directory was seen to stay behind once, in the
+container, and was not made to on purpose: what the script catches is the
+daemon being told.

@@ -510,6 +510,13 @@ if [[ "$(ev 'String(Main.extensionManager.updatesSupported)')" == true ]]; then
   grep -q '99.0.0' "$extensions/$uuid/metadata.json" && fail 'the update replaced the files in use'
   [[ -z "$(find "$XDG_DATA_HOME/gnome-shell" -maxdepth 1 -name 'droptty-*')" ]] \
     || fail 'the update left its work directory behind'
+  # With gvfs installed, GIO tells a daemon of every file a program moves, and
+  # the daemon keeps a file of its own in the data directory of that program.
+  # In the work directory that file can arrive while the directory is being
+  # removed, and then the directory stays. A daemon that was told still has
+  # the file open, removed or not.
+  held=$(grep -s -l -F "$(realpath "$XDG_DATA_HOME")/gnome-shell/droptty-" /proc/[0-9]*/maps || true)
+  [[ -z "$held" ]] || fail "the update had a file made in its work directory, held by $(cat "${held%%/maps*}/comm")"
   # What the shell does before loading extensions at the next login.
   ev 'Main.extensionManager._installExtensionUpdates(); "installed"' >/dev/null
   grep -q '99.0.0' "$extensions/$uuid/metadata.json" || fail 'GNOME did not install the update'

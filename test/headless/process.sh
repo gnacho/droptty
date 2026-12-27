@@ -256,8 +256,15 @@ new GLib.MainLoop(null, false).run();
 JS
 gjs -m "$sandbox/lookalike.js" > /dev/null 2>&1 &
 lookalike_pid=$!
-sleep 3
-state=$(ev "(() => { const w = global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_wm_class()==='org.gnome.Shell.Extensions'); return w ? [w.above, w.get_title()].join(' ') : 'no window'; })()")
+lookalike="global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_wm_class()==='org.gnome.Shell.Extensions')"
+for _ in $(seq 120); do
+  [[ "$(ev "String(Boolean($lookalike))")" == true ]] && break
+  sleep 0.25
+done
+# The extension decides when the window is mapped. Read at once, it would
+# not be above whatever came next.
+sleep 2
+state=$(ev "(() => { const w = $lookalike; return w ? [w.above, w.get_title()].join(' ') : 'no window'; })()")
 kill $lookalike_pid
 expect 'the lookalike above the terminal' "$state" 'false Droptty'
 sleep 1

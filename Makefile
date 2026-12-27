@@ -26,11 +26,29 @@ $(ZIP): $(JS) src/metadata.json src/droptty.conf $(SCHEMA) $(OLD_SCHEMA) $(PO)
 	@mkdir -p dist
 	gnome-extensions pack --force --out-dir=dist --extra-source=lib --extra-source=droptty.conf --schema=schemas/$(notdir $(SCHEMA)) --schema=schemas/$(notdir $(OLD_SCHEMA)) --podir=../po src
 
+# Where GNOME Shell keeps what is the user's, for the shell of a recipe.
+GNOME_DATA = $${XDG_DATA_HOME:-$$HOME/.local/share}/gnome-shell
+
+# gnome-extensions removes the installed copy and then moves the new one from
+# the cache, which it cannot do from another filesystem, so it is given a
+# cache next to the extensions. Through a link, what it removes is what is in
+# the directory the link points to.
 install: build ## Install the packed extension for the current user
-	gnome-extensions install --force $(ZIP)
+	@if [ -L "$(GNOME_DATA)/extensions/$(UUID)" ]; then \
+		printf 'install: %s is a link: remove it and run this again\n' "$(GNOME_DATA)/extensions/$(UUID)" >&2; \
+		exit 1; \
+	fi
+	@mkdir -p "$(GNOME_DATA)"
+	XDG_CACHE_HOME="$(GNOME_DATA)" gnome-extensions install --force $(ZIP)
 	@printf 'Log out and back in, then: gnome-extensions enable $(UUID)\n'
 
+# GNOME Shell removes what is in the directory of the extension, and through
+# a link that is the directory the link points to.
 uninstall: ## Remove the extension for the current user
+	@if [ -L "$(GNOME_DATA)/extensions/$(UUID)" ]; then \
+		printf 'uninstall: %s is a link: remove the link instead\n' "$(GNOME_DATA)/extensions/$(UUID)" >&2; \
+		exit 1; \
+	fi
 	gnome-extensions uninstall $(UUID)
 
 check: lint test test/install ## Run every quality gate (used by hooks and CI)

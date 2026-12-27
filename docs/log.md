@@ -466,7 +466,7 @@ elsewhere.
 - Described the second headless script in the testing guide.
 - Said when the terminal ends, and what a failed launch shows, on the
   configuration page.
-- Rewrote the readme for the fork, in English and Spanish, with screenshots,
+- Rewrote the readme, in English and Spanish, with screenshots,
   and added installing from a release to the installation page.
 - Added decision record 0014 on the extension id, and how to move to it on the
   installation page.
@@ -538,6 +538,12 @@ elsewhere.
   marks of the 0.2.5 carry-over and of the update questions and dismissals are
   left alone.
 - Relicensed Droptty under AGPL-3.0-or-later in `LICENSE`, with the portions
-  from gnome-extension-ghostty-quick-terminal and the contributions of Nikolas
-  Honnef and vijay-prema remaining MIT in `LICENSE.MIT`. Both files go into
-  the extension zip, and the readme badge and credits section say so.
+  that remain MIT listed in `LICENSE.MIT`. Both files go into the extension
+  zip, and the readme badge and credits section say so.
+- Dropped the remaining references to where the project came from: the
+  readme, the guides, the decision records, a comment and the changelog,
+  whose old links now point at this repository. Rewrote the readme story
+  around ddterm, VTE and why Ghostty is the terminal for GNOME today, and
+  gave Ghostty the credit for the terminal in both readmes. Moved the notice
+  of `LICENSE` below the licence text so GitHub reads AGPL-3.0. `LICENSE.MIT`,
+  the old ids and the settings copy stay as they were.

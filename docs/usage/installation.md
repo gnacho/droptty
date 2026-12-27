@@ -13,18 +13,18 @@ status: draft
 - Ghostty 1.3 or later on the path.
 - `make`, `glib-compile-schemas` and `gnome-extensions` to build it.
 
-## Coming from upstream or 0.2.5
+## Coming from 0.2.5
 
-The original by abn, and this project up to 0.2.5, when it had the same name,
-are another extension to GNOME. Both take Ctrl+Escape unless one of them is
-given another shortcut. Remove the old one before logging out, which ends its
-terminal:
+A build with the old extension id, `ghostty-quick-terminal@abn.is`, is another
+extension to GNOME, and takes Ctrl+Escape unless it is given another shortcut.
+That includes Droptty up to 0.2.5 and another extension that shares the id.
+Remove it before logging out, which ends its terminal:
 
 ```sh
 gnome-extensions uninstall ghostty-quick-terminal@abn.is
 ```
 
-The first time Droptty is enabled it copies the settings the old one saved,
+The first time Droptty is enabled it copies the settings saved under that id,
 and leaves them where they were. A script that toggled the terminal over D-Bus
 needs the [new names](configuration.md#from-the-command-line).
 

@@ -39,11 +39,12 @@ downloads with `curl`, or with `wget` where there is no `curl`.
 It is POSIX `sh`, and all of it is in a function called on the last line, so a
 script the network cut short runs nothing.
 
-It refuses to run as root. It does not remove upstream, 0.2.5 or a build of
-`main` from before the new name, and prints the command for each instead:
-`ghostty-quick-terminal@abn.is` is the id of the first two, and somebody may
-want upstream next to this with another shortcut. It does not enable the
-extension, which GNOME Shell does not know of before the next login.
+It refuses to run as root. It does not remove another extension with the old
+id, 0.2.5, or a build of `main` from before the new name, and prints the
+command for each instead: `ghostty-quick-terminal@abn.is` is the old id, and
+somebody may want that other extension next to this one with another shortcut.
+It does not enable the extension, which GNOME Shell does not know of before
+the next login.
 
 It stops where the installed copy is a link, as somebody working on the
 extension may have made to a checkout. `gnome-extensions install --force`

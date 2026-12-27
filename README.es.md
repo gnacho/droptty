@@ -11,31 +11,31 @@
   <img alt="Ghostty desplegado desde la parte superior de un escritorio GNOME, con la barra de pestañas en el borde inferior" src="assets/hero-es-light.png" width="800">
 </picture>
 
-Un terminal desplegable para [Ghostty](https://ghostty.org) en GNOME con Wayland. Es
-mi fork de [abn/gnome-extension-ghostty-quick-terminal](https://github.com/abn/gnome-extension-ghostty-quick-terminal),
-la extensión que consigue que Ghostty se despliegue en GNOME. El fork añade las
-pestañas, los atajos y los ajustes que echaba de menos de ddterm.
+Un terminal desplegable para [Ghostty](https://ghostty.org) en GNOME con Wayland.
+Ghostty hace el terminal: todo el crédito es para el
+[proyecto Ghostty](https://ghostty.org) y sus autores. Droptty coloca su
+ventana, la desliza y añade las pestañas, los atajos y los ajustes que quería.
 
 Ghostty trae su propio terminal rápido, pero en Linux necesita el protocolo
 `wlr-layer-shell`, y Mutter no lo implementa. Así que el shell coloca la ventana,
 la mantiene encima y la desliza, y Ghostty hace todo lo propio de un terminal,
 con tu configuración de siempre.
 
-## Por qué este fork
+## Por qué Droptty
 
-Yo usaba ddterm. Dibuja el terminal con VTE, y en la versión que tenía
-Mayús+Intro y Ctrl+Intro llegaban a mis programas como un Intro normal. Ghostty
-los distingue. La extensión original ya resolvía lo difícil, pero yo quería
-elegir el monitor, tener las pestañas abajo y cambiar el tamaño con el teclado,
-así que [lo pedí en el proyecto original](https://github.com/abn/gnome-extension-ghostty-quick-terminal/issues/11)
-y empecé a hacerlo aquí.
+Yo usaba ddterm. Dibuja el terminal con VTE, copiar y pegar tenía asperezas (en
+opencode por SSH, por ejemplo), algunos atajos de teclado no encajaban
+(Mayús+Intro y Ctrl+Intro llegaban a mis programas como un Intro normal), y
+está sobre un stack obsoleto. Ghostty es el terminal adecuado
+para GNOME a día de hoy y la apuesta de futuro, así que construí Droptty para
+que se despliegue desde la parte superior de la pantalla.
 
 ## Qué añade
 
-Frente a la 0.2.1 original, cuyos ajustes son el atajo, el tamaño, el comando de
-Ghostty y sus argumentos:
+Frente a la compilación 0.2.1, cuyos ajustes son el atajo, el tamaño, el
+comando de Ghostty y sus argumentos:
 
-| | Original 0.2.1 | Este fork |
+| | 0.2.1 | Droptty |
 |---|---|---|
 | Pestañas | Barra arriba, a partir de la segunda pestaña | Barra abajo, arriba u oculta, con botones de pestaña nueva, divisiones y pestañas abiertas |
 | Menú de pestaña | Cambiar el título | También pestaña nueva, cerrar, copiar, pegar, paleta de comandos y preferencias |
@@ -88,8 +88,9 @@ ninguna otra extensión ni activa nada. `wget -qO-` vale en lugar de
 `curl -fsSL`, y los mismos pasos a mano están en la
 [página de instalación](docs/usage/installation.md#from-a-release-by-hand).
 
-Si tienes la original, o este proyecto hasta la 0.2.5, quítala antes de cerrar
-la sesión. Droptty copia tus ajustes de ella la primera vez que se activa:
+Si tienes una compilación con el id antiguo, hasta la 0.2.5 u otra que lo
+comparta, quítala antes de cerrar la sesión. Droptty copia tus ajustes de ella
+la primera vez que se activa:
 
 ```sh
 gnome-extensions uninstall ghostty-quick-terminal@abn.is
@@ -181,9 +182,7 @@ modo que el shell y las demás extensiones la ven oculta, y nada se ejecuta
 mientras no está, salvo la búsqueda diaria de versiones nuevas si la activaste.
 Bloquear la pantalla conserva el proceso, y desactivar la extensión lo termina.
 
-Las decisiones están en [docs/adr](docs/adr/index.md). El autor original contó
-las primeras en
-[A drop-down Ghostty on GNOME](https://abn.is/void/a-drop-down-ghostty-on-gnome/).
+Las decisiones están en [docs/adr](docs/adr/index.md).
 
 ## Desarrollo
 
@@ -193,22 +192,21 @@ make test/headless  # prueba la extensión en un shell privado sin pantalla
 make help           # todo lo demás
 ```
 
-Los fallos y las ideas sobre este fork van en
-[sus issues](https://github.com/gnacho/droptty/issues). La
+Los fallos y las ideas van en
+[las issues](https://github.com/gnacho/droptty/issues). La
 [documentación](docs/index.md) explica el diseño, y [AGENTS.md](AGENTS.md) las
 normas de trabajo.
 
 ## Créditos y licencia
 
-La extensión original es de
-[Arun Babu Neelicattu](https://github.com/abn/gnome-extension-ghostty-quick-terminal), con
-aportaciones de Nikolas Honnef y vijay-prema. El fork incluye todo lo que trae la
-0.2.1 original. ddterm sirvió de referencia para el comportamiento, y aquí no hay
-código suyo.
+Ghostty hace el terminal, y todo el crédito es para el
+[proyecto Ghostty](https://ghostty.org) y sus autores: el terminal, su dibujado,
+su configuración y todo lo que hace son suyos. Droptty solo coloca su ventana
+en la pantalla y añade las pestañas, los atajos y los ajustes alrededor.
 
-Droptty no tiene relación con el proyecto Ghostty. Hasta la 0.2.5 se llamaba
-Ghostty Quick Terminal, como la original.
+ddterm sirvió de referencia para el comportamiento, y aquí no hay código suyo.
 
-Droptty se distribuye bajo [AGPL-3.0-or-later](LICENSE). Las partes que vienen
-de la extensión original, incluidas las aportaciones de Nikolas Honnef y
-vijay-prema, siguen bajo la [licencia MIT](LICENSE.MIT).
+Droptty no tiene relación con el proyecto Ghostty.
+
+Droptty se distribuye bajo [AGPL-3.0-or-later](LICENSE). Las partes que siguen
+bajo la [licencia MIT](LICENSE.MIT) conservan allí su aviso.

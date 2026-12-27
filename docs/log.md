@@ -485,3 +485,5 @@ elsewhere.
 - Said on the releasing page how to merge a pull request so that the
   changelog lists it once.
 - Said on the releasing page how to fix release notes by hand.
+- Added the test against a published release to the testing and releasing
+  pages.

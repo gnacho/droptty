@@ -79,9 +79,14 @@ You need GNOME Shell 50 or 51 on Wayland, and Ghostty 1.3 or later on the path.
 I use it on GNOME 51 with Ghostty 1.4.
 
 ```sh
-curl -LO https://github.com/gnacho/droptty/releases/latest/download/droptty@gnacho.github.io.shell-extension.zip
-gnome-extensions install --force droptty@gnacho.github.io.shell-extension.zip
+curl -fsSL https://raw.githubusercontent.com/gnacho/droptty/main/install.sh | sh
 ```
+
+[The script](install.sh) downloads the latest release, compares it with the
+SHA-256 GitHub publishes for it and installs it for your user. It removes no
+other extension and enables nothing. `wget -qO-` works in place of
+`curl -fsSL`, and the same steps by hand are on the
+[installation page](docs/usage/installation.md#from-a-release-by-hand).
 
 If you have upstream or this project up to 0.2.5, remove it before logging out.
 Droptty copies your settings from it the first time it is enabled:
@@ -169,7 +174,7 @@ author wrote up the first ones in
 ## Develop
 
 ```sh
-make check          # lint, schema, metadata and unit tests
+make check          # lint, schema, metadata, unit tests and the installer
 make test/headless  # drive the built extension in a private headless shell
 make help           # everything else
 ```

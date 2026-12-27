@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Testing
-description: Unit tests for pure modules and the headless integration harness.
+description: Unit tests for pure modules, the test of the installer and the headless integration harness.
 status: draft
 ---
 
@@ -22,6 +22,34 @@ the window action list and shortcut conflict matching. Add a case there whenever
 `lib/desktopShortcuts.js` reads real GSettings, so it is not in that suite.
 It needs nothing from the shell, though, so it can be exercised straight
 from `gjs` against the schemas on the machine.
+
+## The installer
+
+```sh
+make test/install
+```
+
+`make test/install` packs the tree, and `test/install.sh` serves the zip as a
+made-up release from a server on the loopback address and runs `install.sh`
+against it, with the real `gnome-extensions` and its home, data, cache and
+temporary directories under `build/install/`. Nothing of GNOME has to be
+running and nothing outside the machine is asked. It runs once under `sh` and,
+where they are installed, under `dash` and `busybox sh`. `make check` runs it
+after the unit tests.
+
+Each run covers a first install, a second one over it, a zip that does not
+match its checksum, a release without its package or none at all, the cache on
+another filesystem, a home with a space in its name, a copy that is a link,
+`wget` without `curl`, root, and the script cut short the way a lost
+connection would leave it.
+
+It needs `python3` for the server, and `curl`. Without `wget` it skips that
+step and says so. Where `wget` is GNU Wget2, as in Fedora, the locks of its
+HSTS and HPKP stores stay in the temporary directory, so the test clears it
+before each shell. The step with the cache borrows `/dev/shm` for it, and is
+skipped as well where that is not another filesystem. `install.sh` refuses
+root, which is who runs the test in CI, so the test puts an `id` of its own
+before the real one.
 
 ## Headless integration
 

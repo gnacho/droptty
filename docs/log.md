@@ -507,3 +507,9 @@ elsewhere.
   second script looks for a process holding a file of the work directory.
 - Said on the testing page that the window dressed as the preferences is
   opened beside a process with their bus name.
+- Added decision record 0017 on the script that installs the latest release.
+  Put the script first on the installation page, with what `gnome-extensions`
+  does where the cache is on another filesystem, and its test on the testing,
+  contributing and components pages. Said on the testing page that the test
+  clears the temporary directory before each shell, for the lock files GNU
+  Wget2 keeps there.

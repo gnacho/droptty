@@ -28,8 +28,9 @@ tooling never ships in the extension.
 2. Create a worktree with a conventional branch name (`feat/`, `fix/`,
    `docs/`, `chore/`, `refactor/`), rebased on the latest `main`.
 3. Implement the change together with its tests and docs.
-4. Run `make check`. The installed hooks run the same gates: the linters on
-   commit, the commit message rules on `commit-msg`, the unit tests on push.
+4. Run `make check`. The installed hooks run the same gates, less the test
+   of the installer: the linters on commit, the commit message rules on
+   `commit-msg`, the unit tests on push.
    A user-visible string also needs `make po` before the commit, and a
    change that shows in a readme picture `make screenshots`.
 5. Commit in logical units with Conventional Commits messages.

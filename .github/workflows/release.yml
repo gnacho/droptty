@@ -22,7 +22,7 @@ jobs:
       - name: Install toolchain
         run: >-
           dnf install -y --setopt=install_weak_deps=False
-          git make gjs glib2 gnome-shell nodejs nodejs-npm pre-commit gh
+          git make gjs glib2 gnome-shell nodejs nodejs-npm pre-commit python3 curl wget dash gh
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: ${{ inputs.tag }}

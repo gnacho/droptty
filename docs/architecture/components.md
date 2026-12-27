@@ -45,4 +45,6 @@ covered by unit tests run with `gjs`.
 integration harness that boots an isolated headless GNOME Shell on a private
 session bus, installs the built extension, drives it over D-Bus and checks
 the window geometry. A second script there covers what happens around the
-Ghostty process. See the [testing guide](../contribution/testing.md).
+Ghostty process. `test/install.sh` runs `install.sh`, the script at the root
+of the repository that installs a release, against a server of its own. See
+the [testing guide](../contribution/testing.md).

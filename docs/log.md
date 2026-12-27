@@ -484,3 +484,4 @@ elsewhere.
   whoever comes from 0.2.5 on the installation and settings pages.
 - Said on the releasing page how to merge a pull request so that the
   changelog lists it once.
+- Said on the releasing page how to fix release notes by hand.

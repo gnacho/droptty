@@ -505,3 +505,5 @@ elsewhere.
 - Said in decision record 0015 that `gnome-extensions` runs with the local
   file backend only for an update and why, and on the testing page that the
   second script looks for a process holding a file of the work directory.
+- Said on the testing page that the window dressed as the preferences is
+  opened beside a process with their bus name.

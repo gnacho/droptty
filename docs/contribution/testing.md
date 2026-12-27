@@ -84,8 +84,9 @@ the one Ghostty asks for the program in it. It opens the terminal at several
 moments right after enabling, makes `gresource` slow and then stuck, disables
 the extension half way through a launch, and points the command at programs
 that are missing or end at once. It also checks that a window dressed as the
-preferences is not raised, that resizing leaves the terminal on its monitor,
-and the opacity, Escape and animation settings. A local server stands in for
+preferences is not raised while another process holds the bus name of the
+real ones, that resizing leaves the terminal on its monitor, and the opacity,
+Escape and animation settings. A local server stands in for
 GitHub to announce a release, offer one with a wrong checksum and have GNOME
 install a good one. For that one the shell is given a cache in `/dev/shm`,
 where that is another filesystem than the checkout, and afterwards no process

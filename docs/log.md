@@ -488,3 +488,5 @@ elsewhere.
 - Added the test against a published release to the testing and releasing
   pages.
 - Said on the contributing page how the readme pictures are taken.
+- Took the pictures of the preferences again. They showed a size of 60, and
+  a new install has 80.

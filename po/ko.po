@@ -1,0 +1,978 @@
+# Korean translation for the Droptty GNOME extension.
+# This file is distributed under the same licence as the extension.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Droptty\n"
+"Report-Msgid-Bugs-To: https://github.com/gnacho/droptty/issues\n"
+"Language: ko\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
+
+#: src/extension.js:81
+msgid "Ghostty did not start"
+msgstr "Ghostty가 시작되지 않았습니다"
+
+#: src/extension.js:82
+msgid "It closed before its window opened. The system log says why."
+msgstr "창이 열리기 전에 종료되었습니다. 시스템 로그에서 원인을 확인할 수 있습니다."
+
+#: src/lib/bugReport.js:23
+msgid "no answer"
+msgstr "응답 없음"
+
+#: src/lib/bugReport.js:26
+msgid "Extension"
+msgstr "확장"
+
+#: src/lib/bugReport.js:29
+msgid "Settings changed from the default:"
+msgstr "기본값에서 변경된 설정:"
+
+#: src/lib/desktopShortcuts.js:54
+msgid "A custom shortcut"
+msgstr "사용자 지정 단축키"
+
+#: src/lib/keybinds.js:11 src/prefs.js:83
+msgid "Tabs"
+msgstr "탭"
+
+#: src/lib/keybinds.js:12 src/lib/tabMenu.js:47
+msgid "New Tab"
+msgstr "새 탭"
+
+#: src/lib/keybinds.js:13 src/lib/tabMenu.js:50
+msgid "Close Tab"
+msgstr "탭 닫기"
+
+#: src/lib/keybinds.js:14
+msgid "Previous tab"
+msgstr "이전 탭"
+
+#: src/lib/keybinds.js:15
+msgid "Next tab"
+msgstr "다음 탭"
+
+#: src/lib/keybinds.js:16
+msgid "Move the tab left"
+msgstr "탭을 왼쪽으로 이동"
+
+#: src/lib/keybinds.js:17
+msgid "Move the tab right"
+msgstr "탭을 오른쪽으로 이동"
+
+#: src/lib/keybinds.js:18
+msgid "Change the tab title"
+msgstr "탭 제목 변경"
+
+#: src/lib/keybinds.js:22
+msgid "Go to a tab"
+msgstr "탭으로 이동"
+
+#: src/lib/keybinds.js:23
+msgid "Tab 1"
+msgstr "탭 1"
+
+#: src/lib/keybinds.js:24
+msgid "Tab 2"
+msgstr "탭 2"
+
+#: src/lib/keybinds.js:25
+msgid "Tab 3"
+msgstr "탭 3"
+
+#: src/lib/keybinds.js:26
+msgid "Tab 4"
+msgstr "탭 4"
+
+#: src/lib/keybinds.js:27
+msgid "Tab 5"
+msgstr "탭 5"
+
+#: src/lib/keybinds.js:28
+msgid "Tab 6"
+msgstr "탭 6"
+
+#: src/lib/keybinds.js:29
+msgid "Tab 7"
+msgstr "탭 7"
+
+#: src/lib/keybinds.js:30
+msgid "Tab 8"
+msgstr "탭 8"
+
+#: src/lib/keybinds.js:31
+msgid "Last tab"
+msgstr "마지막 탭"
+
+#: src/lib/keybinds.js:35
+msgid "Splits"
+msgstr "분할"
+
+#: src/lib/keybinds.js:36
+msgid "Split right"
+msgstr "오른쪽으로 분할"
+
+#: src/lib/keybinds.js:37
+msgid "Split down"
+msgstr "아래로 분할"
+
+#: src/lib/keybinds.js:38
+msgid "Split left"
+msgstr "왼쪽으로 분할"
+
+#: src/lib/keybinds.js:39
+msgid "Split up"
+msgstr "위로 분할"
+
+#: src/lib/keybinds.js:40
+msgid "Previous split"
+msgstr "이전 분할"
+
+#: src/lib/keybinds.js:41
+msgid "Next split"
+msgstr "다음 분할"
+
+#: src/lib/keybinds.js:42
+msgid "Zoom the split in or out"
+msgstr "분할 크기 조절"
+
+#: src/lib/keybinds.js:43
+msgid "Make the splits equal"
+msgstr "분할 크기 같게"
+
+#: src/lib/keybinds.js:47
+msgid "Text"
+msgstr "텍스트"
+
+#: src/lib/keybinds.js:48 src/lib/tabMenu.js:53
+msgid "Copy"
+msgstr "복사"
+
+#: src/lib/keybinds.js:49 src/lib/tabMenu.js:54
+msgid "Paste"
+msgstr "붙여넣기"
+
+#: src/lib/keybinds.js:50
+msgid "Select all"
+msgstr "모두 선택"
+
+#: src/lib/keybinds.js:51
+msgid "Find"
+msgstr "찾기"
+
+#: src/lib/keybinds.js:52
+msgid "Bigger text"
+msgstr "텍스트 크게"
+
+#: src/lib/keybinds.js:53
+msgid "Smaller text"
+msgstr "텍스트 작게"
+
+#: src/lib/keybinds.js:54
+msgid "Normal text size"
+msgstr "기본 텍스트 크기"
+
+#: src/lib/keybinds.js:55
+msgid "Clear the screen"
+msgstr "화면 지우기"
+
+#: src/lib/keybinds.js:56 src/lib/tabMenu.js:57
+msgid "Command Palette"
+msgstr "명령 팔레트"
+
+#: src/lib/panelIcon.js:29
+msgid "Show"
+msgstr "표시"
+
+#: src/lib/panelIcon.js:42 src/lib/tabMenu.js:73
+msgid "Preferences"
+msgstr "설정"
+
+#: src/lib/panelIcon.js:46
+msgid "About Ghostty"
+msgstr "Ghostty 정보"
+
+#: src/lib/shortcutConflicts.js:57
+#, javascript-format
+msgid ""
+"%s already uses this combination and gets it first, so it would not reach "
+"the terminal."
+msgstr "%s에서 이미 이 조합을 사용하며 먼저 가져가므로 터미널에 전달되지 않습니다."
+
+#: src/lib/shortcutConflicts.js:58
+#, javascript-format
+msgid ""
+"%s already uses this combination. Setting it here takes it over, and that "
+"action stops working."
+msgstr "%s에서 이미 이 조합을 사용합니다. 여기에 설정하면 이 조합을 가져가며 해당 동작은 작동하지 않게 됩니다."
+
+#: src/lib/updater.js:135
+msgid "Check for new versions of the drop-down terminal?"
+msgstr "드롭다운 터미널의 새 버전을 확인할까요?"
+
+#: src/lib/updater.js:136
+msgid ""
+"Once a day it can ask GitHub for the latest release. Nothing is installed "
+"without asking."
+msgstr "하루에 한 번 GitHub에서 최신 릴리스를 확인할 수 있습니다. 확인하지 않고는 아무것도 설치하지 않습니다."
+
+#: src/lib/updater.js:138
+msgid "Check daily"
+msgstr "매일 확인"
+
+#: src/lib/updater.js:139
+msgid "No"
+msgstr "아니요"
+
+#: src/lib/updater.js:168
+msgid "Could not check for new versions"
+msgstr "새 버전을 확인하지 못했습니다"
+
+#: src/lib/updater.js:181
+msgid "The drop-down terminal is up to date"
+msgstr "드롭다운 터미널이 최신입니다"
+
+#: src/lib/updater.js:182
+#, javascript-format
+msgid "Version %s"
+msgstr "버전 %s"
+
+#: src/lib/updater.js:195
+msgid "What is new"
+msgstr "새 기능"
+
+#: src/lib/updater.js:201
+#, javascript-format
+msgid "You have version %s."
+msgstr "현재 버전은 %s입니다."
+
+#: src/lib/updater.js:203
+msgid "Update"
+msgstr "업데이트"
+
+#: src/lib/updater.js:204
+#, javascript-format
+msgid "You have version %s. The new one loads the next time you log in."
+msgstr "현재 버전은 %s입니다. 새 버전은 다음에 로그인할 때 로드됩니다."
+
+#. Translators: Extensions is the name of an application of GNOME.
+#: src/lib/updater.js:209
+#, javascript-format
+msgid ""
+"You have version %s. Install the GNOME Extensions app to update from here."
+msgstr "현재 버전은 %s입니다. 여기에서 업데이트하려면 GNOME 확장 프로그램 앱을 설치하세요."
+
+#: src/lib/updater.js:212
+#, javascript-format
+msgid "Version %s of the drop-down terminal is out"
+msgstr "드롭다운 터미널의 새 버전(%s)이 출시되었습니다"
+
+#: src/lib/updater.js:225
+msgid "The download does not match its checksum."
+msgstr "다운로드한 파일이 체크섬과 일치하지 않습니다."
+
+#: src/lib/updater.js:241
+msgid "The drop-down terminal was not updated"
+msgstr "드롭다운 터미널이 업데이트되지 않았습니다"
+
+#: src/lib/updater.js:243
+msgid "Open the download page"
+msgstr "다운로드 페이지 열기"
+
+#: src/lib/updater.js:287
+msgid "The download is not the version it says it is."
+msgstr "다운로드한 파일이 표시된 버전이 아닙니다."
+
+#: src/lib/updater.js:290
+msgid "It does not support this version of GNOME."
+msgstr "이 GNOME 버전은 지원하지 않습니다."
+
+#: src/lib/updater.js:330
+#, javascript-format
+msgid "Version %s is ready"
+msgstr "버전 %s 준비 완료"
+
+#: src/lib/updater.js:331
+msgid "It loads the next time you log in."
+msgstr "다음에 로그인할 때 로드됩니다."
+
+#: src/prefs.js:35
+msgid "Toggle the terminal"
+msgstr "터미널 표시/숨기기"
+
+#: src/prefs.js:36
+msgid "Grow the terminal"
+msgstr "터미널 키우기"
+
+#: src/prefs.js:37
+msgid "Shrink the terminal"
+msgstr "터미널 줄이기"
+
+#: src/prefs.js:38
+msgid "Maximize the terminal"
+msgstr "터미널 최대화"
+
+#: src/prefs.js:39
+msgid "More opaque"
+msgstr "더 불투명하게"
+
+#: src/prefs.js:40
+msgid "More transparent"
+msgstr "더 투명하게"
+
+#: src/prefs.js:78
+msgid "Terminal"
+msgstr "터미널"
+
+#: src/prefs.js:87
+msgid "Appearance"
+msgstr "모양"
+
+#: src/prefs.js:91
+msgid "Shortcuts"
+msgstr "단축키"
+
+#: src/prefs.js:96
+msgid "About"
+msgstr "정보"
+
+#: src/prefs.js:115
+msgid "Drop-down terminal for Ghostty on GNOME."
+msgstr "GNOME용 Ghostty 드롭다운 터미널."
+
+#: src/prefs.js:118
+msgid "Version"
+msgstr "버전"
+
+#: src/prefs.js:125
+msgid "Help"
+msgstr "도움말"
+
+#: src/prefs.js:132
+msgid "Documentation"
+msgstr "문서"
+
+#: src/prefs.js:132
+msgid "Installing, configuring and the decisions behind it"
+msgstr "설치, 구성 및 그 배경이 된 결정 사항"
+
+#: src/prefs.js:134
+msgid "On GitHub; paste the report below into the issue"
+msgstr "GitHub에서; 아래 보고서를 이슈에 붙여넣으세요"
+
+#: src/prefs.js:134
+msgid "Report a problem"
+msgstr "문제 신고"
+
+#: src/prefs.js:136
+msgid "On GitHub"
+msgstr "GitHub에서"
+
+#: src/prefs.js:136
+msgid "Source code"
+msgstr "소스 코드"
+
+#: src/prefs.js:137
+msgid "License"
+msgstr "라이선스"
+
+#: src/prefs.js:144
+msgid "Copy a bug report"
+msgstr "버그 신고 복사"
+
+#: src/prefs.js:145
+msgid ""
+"Version, what Ghostty is installed and the settings changed from the "
+"default, ready to paste into an issue"
+msgstr "버전, 설치된 Ghostty, 기본값에서 변경된 설정을 이슈에 붙여넣을 수 있게 정리"
+
+#: src/prefs.js:152
+msgid "Bug report copied"
+msgstr "버그 신고가 복사되었습니다"
+
+#: src/prefs.js:182
+msgid "Reset all settings"
+msgstr "모든 설정 초기화"
+
+#: src/prefs.js:183
+msgid ""
+"Puts every option back to how Droptty came. Ghostty’s config and your files "
+"stay"
+msgstr "모든 옵션을 Droptty의 기본 상태로 되돌립니다. Ghostty 설정과 사용자 파일은 그대로 유지됩니다"
+
+#: src/prefs.js:189
+msgid "Reset all of Droptty’s settings?"
+msgstr "Droptty의 모든 설정을 초기화할까요?"
+
+#: src/prefs.js:190
+msgid ""
+"Every option goes back to its default. Ghostty’s config, the 0.2.5 settings, "
+"the update marks and your files stay untouched."
+msgstr "모든 옵션이 기본값으로 돌아갑니다. Ghostty 설정, 0.2.5 설정, 업데이트 표시 및 사용자 파일은 그대로 유지됩니다."
+
+#: src/prefs.js:192 src/prefs.js:978
+msgid "Cancel"
+msgstr "취소"
+
+#: src/prefs.js:193
+msgid "Reset"
+msgstr "초기화"
+
+#: src/prefs.js:202
+msgid "Settings reset"
+msgstr "설정이 초기화되었습니다"
+
+#: src/prefs.js:209
+msgid "Updates"
+msgstr "업데이트"
+
+#: src/prefs.js:211
+msgid "Check for new versions"
+msgstr "새 버전 확인"
+
+#: src/prefs.js:212
+msgid "Asks GitHub once a day and says when there is one"
+msgstr "하루에 한 번 GitHub에 확인하고 새 버전이 있으면 알립니다"
+
+#: src/prefs.js:217
+msgid "Check now"
+msgstr "지금 확인"
+
+#: src/prefs.js:227
+msgid "Turn the extension on to check"
+msgstr "확인하려면 확장을 켜세요"
+
+#: src/prefs.js:237
+msgid "Anywhere"
+msgstr "어디서나"
+
+#: src/prefs.js:238
+msgid ""
+"A shortcut set here is taken by the shell, so pick combinations no "
+"application needs and that GNOME does not already use."
+msgstr "여기에 설정한 단축키는 셸에서 가져가므로, 어떤 응용 프로그램도 필요로 하지 않고 GNOME에서 사용하지 않는 조합을 선택하세요."
+
+#: src/prefs.js:241
+msgid "Shows, focuses or hides the drop-down terminal"
+msgstr "드롭다운 터미널을 표시, 포커스 또는 숨깁니다"
+
+#: src/prefs.js:242
+msgid "Fills the work area and puts it back, size and span kept"
+msgstr "작업 영역을 채우고 되돌립니다. 크기와 너비는 유지됩니다"
+
+#: src/prefs.js:250
+msgid "While the terminal has the keyboard"
+msgstr "터미널이 키보드 포커스를 가진 동안"
+
+#: src/prefs.js:251
+msgid ""
+"The programs in the terminal never see these. Clear one to give its "
+"combination back to them."
+msgstr "터미널의 프로그램은 이 단축키를 받지 못합니다. 지우면 해당 조합을 프로그램에 돌려줍니다."
+
+#: src/prefs.js:254 src/prefs.js:255
+msgid "5 percent at a time"
+msgstr "한 번에 5퍼센트"
+
+#: src/prefs.js:256 src/prefs.js:257
+msgid "Turns on the opacity override"
+msgstr "불투명도 재정의를 켭니다"
+
+#: src/prefs.js:264
+msgid "Hide with Escape"
+msgstr "Escape로 숨기기"
+
+#: src/prefs.js:265
+msgid "Editors, pagers and Ghostty’s own search then never get the key"
+msgstr "그러면 편집기, 페이저 및 Ghostty 자체 검색에서 이 키를 받지 못합니다"
+
+#: src/prefs.js:287 src/prefs.js:647
+msgid "Not set"
+msgstr "설정 안 됨"
+
+#: src/prefs.js:345
+msgid "Position and size"
+msgstr "위치와 크기"
+
+#: src/prefs.js:346
+msgid "Position"
+msgstr "위치"
+
+#: src/prefs.js:347
+msgid "Edge the terminal drops from"
+msgstr "터미널이 내려오는 가장자리"
+
+#: src/prefs.js:349
+msgid "Bottom"
+msgstr "아래"
+
+#: src/prefs.js:349 src/prefs.js:367
+msgid "Center"
+msgstr "가운데"
+
+#: src/prefs.js:349 src/prefs.js:402 src/prefs.js:406 src/prefs.js:445
+#: src/prefs.js:528 src/prefs.js:570 src/prefs.js:573 src/prefs.js:767
+#: src/prefs.js:852
+msgid "From the Ghostty config"
+msgstr "Ghostty 설정에서"
+
+#: src/prefs.js:349
+msgid "Left"
+msgstr "왼쪽"
+
+#: src/prefs.js:349
+msgid "Right"
+msgstr "오른쪽"
+
+#: src/prefs.js:349
+msgid "Top"
+msgstr "위"
+
+#: src/prefs.js:353
+msgid "Size"
+msgstr "크기"
+
+#: src/prefs.js:354
+msgid "Percent of the work area along the drop axis"
+msgstr "내려오는 축 방향 작업 영역의 백분율"
+
+#: src/prefs.js:359
+msgid "Span"
+msgstr "너비"
+
+#: src/prefs.js:360
+msgid "Percent of the work area across the drop axis, ignored when centered"
+msgstr "내려오는 축을 가로지르는 작업 영역의 백분율, 가운데 정렬 시 무시됨"
+
+#: src/prefs.js:365
+msgid "Alignment"
+msgstr "정렬"
+
+#: src/prefs.js:366
+msgid "Where a terminal narrower than the work area sits along its edge"
+msgstr "작업 영역보다 좁은 터미널이 가장자리를 따라 어디에 위치할지"
+
+#: src/prefs.js:367
+msgid "End"
+msgstr "끝"
+
+#: src/prefs.js:367
+msgid "Start"
+msgstr "시작"
+
+#: src/prefs.js:390
+msgid "Maximize"
+msgstr "최대화"
+
+#: src/prefs.js:391
+msgid "Fills the work area; size and span keep their values"
+msgstr "작업 영역을 채웁니다. 크기와 너비는 값을 유지합니다"
+
+#: src/prefs.js:399
+msgid "Behaviour"
+msgstr "동작"
+
+#: src/prefs.js:400
+msgid "Hide when it loses focus"
+msgstr "포커스를 잃으면 숨기기"
+
+#: src/prefs.js:401
+msgid "Puts the terminal away as soon as another window takes the keyboard"
+msgstr "다른 창이 키보드를 가져가면 즉시 터미널을 치웁니다"
+
+#: src/prefs.js:402 src/prefs.js:406 src/prefs.js:573
+msgid "Off"
+msgstr "끔"
+
+#: src/prefs.js:402 src/prefs.js:406 src/prefs.js:573
+msgid "On"
+msgstr "켬"
+
+#: src/prefs.js:404
+msgid "Confirm before closing"
+msgstr "닫기 전에 확인"
+
+#: src/prefs.js:405
+msgid "Asks before closing a tab or split with something still running in it"
+msgstr "실행 중인 작업이 있는 탭이나 분할을 닫기 전에 확인합니다"
+
+#: src/prefs.js:408
+msgid "Animation duration"
+msgstr "애니메이션 지속 시간"
+
+#: src/prefs.js:409
+msgid "Milliseconds; 0 is instant, -1 the Ghostty config"
+msgstr "밀리초; 0은 즉시, -1은 Ghostty 설정"
+
+#: src/prefs.js:414
+msgid "Duration when hiding"
+msgstr "숨길 때 지속 시간"
+
+#: src/prefs.js:415
+msgid "Milliseconds; -1 is the same as when showing"
+msgstr "밀리초; -1은 표시할 때와 동일"
+
+#: src/prefs.js:419
+msgid "Animation when showing"
+msgstr "표시할 때 애니메이션"
+
+#: src/prefs.js:420
+msgid "Animation when hiding"
+msgstr "숨길 때 애니메이션"
+
+#: src/prefs.js:422
+msgid "A centered terminal always fades"
+msgstr "가운데 정렬된 터미널은 항상 페이드"
+
+#: src/prefs.js:423
+msgid "Fade"
+msgstr "페이드"
+
+#: src/prefs.js:423
+msgid "Slide"
+msgstr "슬라이드"
+
+#: src/prefs.js:427
+msgid "Panel icon"
+msgstr "패널 아이콘"
+
+#: src/prefs.js:428
+msgid "Adds a terminal button to the top bar"
+msgstr "상단 막대에 터미널 버튼을 추가합니다"
+
+#: src/prefs.js:439 src/prefs.js:442
+msgid "Tab bar"
+msgstr "탭 막대"
+
+#: src/prefs.js:443
+msgid "Left and right are missing because Ghostty has no such thing"
+msgstr "Ghostty에 그런 것이 없어 왼쪽과 오른쪽은 없습니다"
+
+#: src/prefs.js:445
+msgid "At the bottom"
+msgstr "아래에"
+
+#: src/prefs.js:445
+msgid "At the top"
+msgstr "위에"
+
+#: src/prefs.js:445
+msgid "Hidden"
+msgstr "숨김"
+
+#: src/prefs.js:454
+msgid "Tab bar with a single tab"
+msgstr "탭이 하나일 때 탭 막대"
+
+#: src/prefs.js:455
+msgid "Off brings it in as soon as there are two"
+msgstr "끄면 탭이 둘이 되는 즉시 나타납니다"
+
+#: src/prefs.js:459
+msgid "Buttons in the tab bar"
+msgstr "탭 막대의 버튼"
+
+#: src/prefs.js:460
+msgid "A new tab button, the open tabs button and the menu holding the splits"
+msgstr "새 탭 버튼, 열린 탭 버튼, 분할을 담은 메뉴"
+
+#: src/prefs.js:461
+msgid ""
+"GTK keeps those buttons in the title bar, and a drop-down has none, so the "
+"tab bar is drawn as the title bar to hold them. Off leaves no button for any "
+"of them anywhere. The window controls come along, since they share that box."
+msgstr "GTK는 이런 버튼들을 제목 표시줄에 보관하는데 드롭다운에는 제목 표시줄이 없으므로, 이를 담기 위해 탭 막대를 제목 표시줄처럼 그립니다. 끄면 어느 버튼도 어디에도 남지 않습니다. 창 컨트롤은 같은 상자를 공유하므로 함께 옵니다."
+
+#: src/prefs.js:467
+msgid "Window controls in the tab bar"
+msgstr "탭 막대의 창 컨트롤"
+
+#: src/prefs.js:468
+msgid ""
+"Minimise and close, which come with the bar standing in for the title bar"
+msgstr "막대가 제목 표시줄 역할을 하면서 함께 오는 최소화 및 닫기"
+
+#: src/prefs.js:469
+msgid ""
+"Off hides them: a drop-down cannot be minimised in any useful way and the "
+"key that opened it closes it again, so they take room in a bar whose point "
+"is the tabs."
+msgstr "끄면 숨겨집니다. 드롭다운은 유용하게 최소화할 수 없고, 열었던 키를 누르면 다시 닫히므로 탭이 목적인 막대에서 자리만 차지합니다."
+
+#: src/prefs.js:474
+msgid "Main menu button in the tab bar"
+msgstr "탭 막대의 주 메뉴 버튼"
+
+#: src/prefs.js:475
+msgid "Off leaves the new tab button and the open tabs button on their own"
+msgstr "끄면 새 탭 버튼과 열린 탭 버튼만 남습니다"
+
+#: src/prefs.js:476
+msgid ""
+"Everything in that menu is also in the one a right click on the terminal "
+"itself opens, splits and the Ghostty config included, and the new tab button "
+"keeps its own dropdown for the splits either way."
+msgstr "그 메뉴의 모든 항목은 터미널 자체를 마우스 오른쪽 버튼으로 클릭할 때 열리는 메뉴에도 있으며 분할과 Ghostty 설정도 포함됩니다. 새 탭 버튼은 어느 경우든 분할용 자체 드롭다운을 유지합니다."
+
+#: src/prefs.js:500
+msgid "Tab menu"
+msgstr "탭 메뉴"
+
+#: src/prefs.js:505
+msgid "Window actions on the tab menu"
+msgstr "탭 메뉴의 창 동작"
+
+#: src/prefs.js:506
+msgid "Takes effect the next time the terminal starts"
+msgstr "다음에 터미널이 시작될 때 적용됩니다"
+
+#: src/prefs.js:507
+msgid ""
+"A secondary click on a tab offers one item, Change Tab Title. This adds a "
+"new tab, closing the tab, copy, paste, the command palette and these "
+"preferences to it. Ghostty draws that menu itself, so the extension replaces "
+"the interface file the window is built from, which needs GLib’s gresource "
+"tool: without it the menu stays as Ghostty ships it."
+msgstr "탭을 보조 클릭하면 '탭 제목 변경' 항목 하나만 제공됩니다. 이 설정은 새 탭, 탭 닫기, 복사, 붙여넣기, 명령 팔레트 및 이 설정을 추가합니다. Ghostty가 해당 메뉴를 직접 그리므로 확장이 창을 구성하는 인터페이스 파일을 대체하며, 이를 위해서는 GLib의 gresource 도구가 필요합니다. 도구가 없으면 메뉴는 Ghostty가 제공하는 그대로 유지됩니다."
+
+#: src/prefs.js:516
+msgid "Colours"
+msgstr "색상"
+
+#: src/prefs.js:517
+msgid ""
+"Applies to the drop-down terminal only, and to the one already open. Your "
+"Ghostty config keeps everything left untouched here."
+msgstr "드롭다운 터미널에만, 그리고 이미 열려 있는 터미널에도 적용됩니다. 여기에서 건드리지 않은 항목은 Ghostty 설정을 그대로 따릅니다."
+
+#: src/prefs.js:520
+msgid "Theme"
+msgstr "테마"
+
+#: src/prefs.js:521
+msgid ""
+"Every theme Ghostty ships, searchable. The ones it signs itself come first, "
+"then a few widely used ones, and the rest stays alphabetical."
+msgstr "Ghostty가 제공하는 모든 테마를 검색할 수 있습니다. Ghostty가 직접 서명한 테마가 먼저, 그다음 널리 쓰이는 몇 가지가 오고 나머지는 알파벳순입니다."
+
+#: src/prefs.js:523
+msgid "Dark theme"
+msgstr "어두운 테마"
+
+#: src/prefs.js:524
+msgid ""
+"Filled in alongside the theme above, the terminal follows the system light "
+"and dark preference. Left empty, the theme above is used for both."
+msgstr "위 테마와 함께 입력하면 터미널이 시스템의 밝게/어둡게 설정을 따릅니다. 비워 두면 위 테마를 두 경우 모두에 사용합니다."
+
+#: src/prefs.js:526
+msgid "Window theme"
+msgstr "창 테마"
+
+#: src/prefs.js:527
+msgid "Which theme the window itself follows"
+msgstr "창 자체가 따를 테마"
+
+#: src/prefs.js:528
+msgid "From the background colour"
+msgstr "배경색에서"
+
+#: src/prefs.js:528
+msgid "From the system"
+msgstr "시스템에서"
+
+#: src/prefs.js:529
+msgid "Dark"
+msgstr "어둡게"
+
+#: src/prefs.js:529
+msgid "Ghostty colours"
+msgstr "Ghostty 색상"
+
+#: src/prefs.js:529
+msgid "Light"
+msgstr "밝게"
+
+#: src/prefs.js:532
+msgid "Override the background opacity"
+msgstr "배경 불투명도 재정의"
+
+#: src/prefs.js:533
+msgid "Off keeps background-opacity from the Ghostty config"
+msgstr "끄면 Ghostty 설정의 background-opacity를 유지합니다"
+
+#: src/prefs.js:546
+msgid "Background opacity"
+msgstr "배경 불투명도"
+
+#: src/prefs.js:555
+msgid "Text and cursor"
+msgstr "텍스트와 커서"
+
+#: src/prefs.js:557
+msgid "Font size"
+msgstr "글꼴 크기"
+
+#: src/prefs.js:558
+msgid "Points; 0 takes the size from the Ghostty config"
+msgstr "포인트; 0은 Ghostty 설정에서 크기를 가져옵니다"
+
+#: src/prefs.js:563
+msgid "Window padding"
+msgstr "창 여백"
+
+#: src/prefs.js:564
+msgid ""
+"Pixels between the text and the edge; -1 takes it from the Ghostty config"
+msgstr "텍스트와 가장자리 사이의 픽셀; -1은 Ghostty 설정에서 가져옵니다"
+
+#: src/prefs.js:568
+msgid "Cursor"
+msgstr "커서"
+
+#: src/prefs.js:569
+msgid "Shape of the cursor"
+msgstr "커서 모양"
+
+#: src/prefs.js:570
+msgid "Bar"
+msgstr "막대"
+
+#: src/prefs.js:570
+msgid "Block"
+msgstr "블록"
+
+#: src/prefs.js:570
+msgid "Hollow block"
+msgstr "빈 블록"
+
+#: src/prefs.js:570
+msgid "Underline"
+msgstr "밑줄"
+
+#: src/prefs.js:571
+msgid "Cursor blink"
+msgstr "커서 깜박임"
+
+#: src/prefs.js:572
+msgid ""
+"The Ghostty config also leaves it to whatever is running in the terminal"
+msgstr "Ghostty 설정에서도 터미널에서 실행 중인 프로그램에 맡길 수 있습니다"
+
+#: src/prefs.js:592
+msgid ""
+"From here on it is Ghostty that answers, and only inside the drop-down "
+"terminal. The combinations shown are the ones in your Ghostty config until "
+"you change them."
+msgstr "여기부터는 드롭다운 터미널 안에서만 Ghostty가 응답합니다. 표시된 조합은 변경하기 전까지 Ghostty 설정에 있는 조합입니다."
+
+#: src/prefs.js:597 src/prefs.js:690
+msgid "Tab overview"
+msgstr "탭 개요"
+
+#: src/prefs.js:650
+msgid "Put back what it had"
+msgstr "원래 있던 값으로 되돌리기"
+
+#. Translators: %s is a list of key combinations.
+#: src/prefs.js:670
+#, javascript-format
+msgid "Also %s"
+msgstr "또한 %s"
+
+#: src/prefs.js:753
+msgid "From Ghostty"
+msgstr "Ghostty에서"
+
+#: src/prefs.js:754
+msgid "Widely used"
+msgstr "널리 쓰임"
+
+#: src/prefs.js:755
+msgid "Everything else"
+msgstr "기타"
+
+#: src/prefs.js:756
+msgid "Not installed"
+msgstr "설치되지 않음"
+
+#: src/prefs.js:852
+msgid "Focused window"
+msgstr "포커스된 창"
+
+#: src/prefs.js:852
+msgid "Monitor under the pointer"
+msgstr "포인터 아래 모니터"
+
+#: src/prefs.js:852
+msgid "Primary monitor"
+msgstr "주 모니터"
+
+#. Translators: %s is a monitor name.
+#: src/prefs.js:861
+#, javascript-format
+msgid "%s (not connected)"
+msgstr "%s (연결 안 됨)"
+
+#: src/prefs.js:864
+msgid "Monitor"
+msgstr "모니터"
+
+#: src/prefs.js:865
+msgid "Screen the terminal drops on"
+msgstr "터미널이 내려오는 화면"
+
+#: src/prefs.js:876
+msgid "Ghostty"
+msgstr "Ghostty"
+
+#: src/prefs.js:877
+msgid ""
+"Position, monitor, autohide and animation start from the quick-terminal keys "
+"in your Ghostty config. Anything set here wins over the file."
+msgstr "위치, 모니터, 자동 숨김 및 애니메이션은 Ghostty 설정의 quick-terminal 키에서 시작합니다. 여기에 설정한 것은 파일보다 우선합니다."
+
+#: src/prefs.js:879
+msgid "Extra arguments"
+msgstr "추가 인수"
+
+#: src/prefs.js:892
+msgid "Not saved: a quote is left open in the extra arguments"
+msgstr "저장되지 않음: 추가 인수에 닫히지 않은 따옴표가 있습니다"
+
+#: src/prefs.js:898
+msgid "Ghostty configuration reference"
+msgstr "Ghostty 설정 참조"
+
+#: src/prefs.js:899
+msgid "quick-terminal-position and related keys"
+msgstr "quick-terminal-position 및 관련 키"
+
+#: src/prefs.js:913
+msgid "Set shortcut"
+msgstr "단축키 설정"
+
+#: src/prefs.js:923
+msgid "Press a key combination."
+msgstr "키 조합을 누르세요."
+
+#: src/prefs.js:928
+msgid ""
+"Backspace on its own clears it. Escape on its own cancels. With a modifier "
+"they are shortcuts like any other."
+msgstr "Backspace만 누르면 지워집니다. Escape만 누르면 취소됩니다. 보조 키와 함께 누르면 다른 단축키와 마찬가지로 동작합니다."
+
+#: src/prefs.js:947
+msgid "That combination cannot be used here. Press another one."
+msgstr "이 조합은 여기에서 사용할 수 없습니다. 다른 조합을 누르세요."
+
+#: src/prefs.js:975
+msgid "Combination already in use"
+msgstr "이미 사용 중인 조합"
+
+#: src/prefs.js:979
+msgid "Set anyway"
+msgstr "그래도 설정"

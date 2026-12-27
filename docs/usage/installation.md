@@ -52,8 +52,8 @@ Where Droptty is already installed, the script puts the latest release over
 that copy. That is the way out if [Update](#new-versions) ever fails. Until
 you log out the session goes on with the code it had loaded, and with the
 preferences and the `droptty.conf` of the new version, so log out soon after.
-It stops if that copy is a link to another directory, which `gnome-extensions`
-would empty.
+It stops if that copy is a link to another directory, or has a link to one
+inside, which `gnome-extensions` would empty.
 [Decision record 0017](../adr/0017-a-script-installs-the-latest-release.md)
 has the reasons.
 
@@ -80,8 +80,9 @@ with a directory of its own:
 XDG_CACHE_HOME=~/.local/share gnome-extensions install --force droptty@gnacho.github.io.shell-extension.zip
 ```
 
-If the copy that is installed is a link to another directory, remove the link
-first: `gnome-extensions` would empty that directory.
+If the copy that is installed is a link to another directory, or has a link
+to one inside it, remove the link first: `gnome-extensions` would empty that
+directory.
 
 ## Build and install
 
@@ -92,9 +93,9 @@ make install
 
 `make build` packs the extension into a zip under `dist/`. `make install`
 installs that zip for the current user, with a cache next to the extensions,
-and stops at a copy that is a link, for the two reasons above. GNOME Shell on
-Wayland only picks up a new extension after you log out and back in. After
-that:
+and stops at a link, or at one inside the copy, for the reasons above. GNOME
+Shell on Wayland only picks up a new extension after you log out and back in.
+After that:
 
 ```sh
 gnome-extensions enable droptty@gnacho.github.io
@@ -146,4 +147,5 @@ gnome-extensions uninstall droptty@gnacho.github.io
 
 If the installed copy is a link to another directory, remove the link
 instead: GNOME Shell would empty that directory. `make uninstall` runs the
-command above and stops at a link.
+command above and stops at a link. A link inside the copy is removed with it,
+without touching what it points to.

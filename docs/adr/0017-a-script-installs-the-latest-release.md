@@ -48,7 +48,11 @@ extension, which GNOME Shell does not know of before the next login.
 It stops where the installed copy is a link, as somebody working on the
 extension may have made to a checkout. `gnome-extensions install --force`
 empties the copy that is there first, and through a link that is the directory
-the link points to. That was tried: the directory was left empty.
+the link points to. That was tried: the directory was left empty. The copy
+being a directory of its own does not help where it has a link to a directory
+inside: the tool emptied the directory behind that link in the same trial. For
+that the script looks for links inside the copy too, which makes `find` one
+more tool it needs.
 
 Over a copy of Droptty that is there it installs at once, and removes an update
 waiting in `extension-updates`, which GNOME would otherwise put over it at the
@@ -97,10 +101,11 @@ line that runs the script.
   A run makes one, and from a busy shared address it can be refused.
 - One more script to keep, with its test.
 - `make install` runs the same tool and had both traps. It gives the tool a
-  cache next to the extensions and stops at a link, and the installation page
-  says both of installing by hand. `make uninstall` stops at a link as well:
-  GNOME Shell empties the directory of the extension it uninstalls, and
-  through a link that is the directory the link points to.
+  cache next to the extensions and stops at a link, or at one inside the copy,
+  and the installation page says both of installing by hand. `make uninstall`
+  stops at a link as well: GNOME Shell empties the directory of the extension
+  it uninstalls, and through a link that is the directory the link points to.
+  A link inside the copy it only removes.
 
 ## Verification
 
@@ -111,7 +116,8 @@ real `gnome-extensions`, under `sh` and, where they are installed, `dash` and
 waiting and both older extensions present, a zip that does not match its
 checksum, a release without its package, no release, an answer on a single
 line, the cache on another filesystem, a home with a space in its name and no
-`XDG_DATA_HOME`, a copy that is a link, `wget` without `curl`, root, a machine
+`XDG_DATA_HOME`, a copy that is a link, one that has a link inside, `wget`
+without `curl`, root, a machine
 without the tools, and the script cut short at every thirteenth byte. CI has
 `dash` and no `busybox`. It passed under all three in a container with GNOME
 Shell 50.5.
@@ -120,7 +126,7 @@ The test was seen to fail with each of these taken out of the script: the
 comparison of the checksum, the cache next to the extensions, removing the
 waiting update, refusing root, the download with `wget`, taking the checksum
 of the file by its name, keeping everything inside the function, the data
-directory under the home, and stopping at a link.
+directory under the home, and stopping at a link, outside or inside the copy.
 
 Against release 0.3.0 the script was run with data directories of its own
 under `sh` and `busybox sh` with `curl` and the real `gnome-extensions`, and

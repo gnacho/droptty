@@ -54,7 +54,7 @@ only() {
   shift
   mkdir -p "$dir"
   cp "$sandbox/bin/id" "$dir/id"
-  for tool in mktemp mkdir tr awk cut rm sha256sum "$@"; do
+  for tool in mktemp mkdir tr awk cut rm sha256sum find "$@"; do
     ln -s "$(command -v "$tool")" "$dir/$tool"
   done
 }
@@ -139,7 +139,7 @@ run() {
 # the check after the first install would see the ones of the shell before.
 empty() {
   rm -rf "$data" "$cache" "$sandbox/calls" "$sandbox/homes" "$sandbox/tree" \
-    "$sandbox/tmp"
+    "$sandbox/tmp" "$sandbox/inner"
   mkdir -p "$data" "$cache" "$sandbox/tmp"
   : > "$sandbox/calls"
 }
@@ -272,6 +272,20 @@ for name in "${shells[@]}"; do
   expect 'what gnome-extensions was asked over a link' "$(calls)" 0
   step 'a copy that is a link is left alone, and so is what it points to'
 
+  # A link inside a copy that is a directory of its own. GNOME's tool would
+  # empty what that link points to.
+  empty
+  mkdir -p "$installed" "$sandbox/inner"
+  touch "$sandbox/inner/work"
+  ln -s "$sandbox/inner" "$installed/link"
+  run "$script"
+  [[ -f "$sandbox/inner/work" ]] || fail 'the directory the inner link points to was emptied'
+  expect 'over a link inside' "$status" 1
+  said 'over a link inside' 'has a link inside'
+  expect 'what gnome-extensions was asked over a link inside' "$(calls)" 0
+  [[ -L "$installed/link" ]] || fail 'the copy with the link inside was touched'
+  step 'a link inside the copy is left alone, and so is what it points to'
+
   if [[ -d "$sandbox/nocurl" ]]; then
     empty
     path=$sandbox/nocurl
@@ -385,6 +399,19 @@ expect 'what make uninstall asked gnome-extensions over a link' \
   "$(grep -c '^uninstall' "$sandbox/calls" || true)" 0
 [[ -L "$installed" && -f "$sandbox/tree/work" ]] || fail 'make uninstall touched the link or what it points to'
 step 'make uninstall stops at a copy that is a link'
+
+empty
+mkdir -p "$installed" "$sandbox/inner"
+touch "$sandbox/inner/work"
+ln -s "$sandbox/inner" "$installed/link"
+run_make install
+[[ -f "$sandbox/inner/work" ]] || fail 'make install emptied the directory an inner link points to'
+[[ "$status" -ne 0 ]] || fail 'make install went on over a link inside the copy'
+said 'make install over a link inside' 'has a link inside'
+expect 'what make install asked gnome-extensions to install over a link inside' \
+  "$(grep -c '^install' "$sandbox/calls" || true)" 0
+[[ -L "$installed/link" ]] || fail 'make install touched the copy with the link inside'
+step 'make install stops at a copy with a link inside'
 
 [[ "$tried" -gt 0 ]] || fail 'no shell here could be tried'
 printf 'install: ok\n'

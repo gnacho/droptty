@@ -42,7 +42,7 @@ main() {
     [ "$(id -u)" -ne 0 ] || die 'run it as the user the extension is for, not as root'
     command -v curl > /dev/null 2>&1 || command -v wget > /dev/null 2>&1 ||
         die 'curl or wget is needed and neither was found'
-    for tool in gnome-extensions sha256sum awk; do
+    for tool in gnome-extensions sha256sum awk find; do
         command -v "$tool" > /dev/null 2>&1 || die "$tool is needed and was not found"
     done
 
@@ -51,6 +51,12 @@ main() {
     # through a link that is the directory the link points to.
     [ ! -L "$data/extensions/$uuid" ] ||
         die "$data/extensions/$uuid is a link: remove it and run this again"
+    # A link inside the copy is just as bad: the tool would empty what it
+    # points to.
+    if [ -d "$data/extensions/$uuid" ] &&
+        [ -n "$(find "$data/extensions/$uuid" -type l 2> /dev/null)" ]; then
+        die "$data/extensions/$uuid has a link inside: remove it and run this again"
+    fi
     mkdir -p "$data"
     # Next to where the extension ends up. gnome-extensions unpacks in the
     # cache directory and cannot move the result to another filesystem.

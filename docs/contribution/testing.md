@@ -40,10 +40,11 @@ after the unit tests.
 Each run covers a first install, a second one over it, a zip that does not
 match its checksum, a release without its package or none at all, the cache on
 another filesystem, a home with a space in its name, a copy that is a link,
-`wget` without `curl`, root, and the script cut short the way a lost
-connection would leave it. At the end it runs `make install` twice with the
-cache on another filesystem, and `make install` and `make uninstall` over a
-copy that is a link.
+one that has a link inside, `wget` without `curl`, root, and the script cut
+short the way a lost connection would leave it. At the end it runs `make
+install` twice with the cache on another filesystem, `make install` and `make
+uninstall` over a copy that is a link, and `make install` over one with a link
+inside.
 
 It needs `python3` for the server, and `curl`. Without `wget` it skips that
 step and says so. Where `wget` is GNU Wget2, as in Fedora, the locks of its

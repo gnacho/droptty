@@ -28,6 +28,10 @@ in a directory of its own and moves the result to `extension-updates`. A version
 that does not list the running GNOME is refused: GNOME would not load it, and
 the part that could fetch the next one would be gone with it.
 
+That directory is next to the extensions, and `gnome-extensions` is given it as
+its cache as well as its data: it unpacks in the cache and cannot move the
+result to another filesystem.
+
 Nothing is checked before the user agreed to it, and nothing is downloaded
 without a click. The question comes back after a screen lock until it is
 answered, since the lock takes the notification away.
@@ -65,4 +69,6 @@ is a step of its own, with a review that may ask for changes.
 
 `tests/run.js` covers comparing versions, reading a release and the time until
 the next check. `test/headless/process.sh` runs the rest against a local server,
-up to GNOME Shell installing the update from `extension-updates`.
+up to GNOME Shell installing the update from `extension-updates`. The update
+it installs is made with the cache of the shell in `/dev/shm`, where that is
+another filesystem.

@@ -87,7 +87,9 @@ that are missing or end at once. It also checks that a window dressed as the
 preferences is not raised, that resizing leaves the terminal on its monitor,
 and the opacity, Escape and animation settings. A local server stands in for
 GitHub to announce a release, offer one with a wrong checksum and have GNOME
-install a good one. Its log is in `build/process/`.
+install a good one. For that one the shell is given a cache in `/dev/shm`,
+where that is another filesystem than the checkout. Its log is in
+`build/process/`.
 
 The private environment is exported before the session bus starts. That
 matters: services the bus activates, dconf above all, inherit it, and

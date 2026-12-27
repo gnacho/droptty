@@ -213,6 +213,9 @@ export class Updater {
     async _unpack(zip, work, cancellable) {
         const launcher = new Gio.SubprocessLauncher({flags: Gio.SubprocessFlags.STDERR_SILENCE});
         launcher.setenv('XDG_DATA_HOME', work.get_path(), true);
+        // It unpacks in the cache and moves the result from there, which it
+        // cannot do from one filesystem to another.
+        launcher.setenv('XDG_CACHE_HOME', work.get_path(), true);
         const proc = launcher.spawnv(['gnome-extensions', 'install', '--force', zip.get_path()]);
         try {
             await proc.wait_check_async(cancellable);

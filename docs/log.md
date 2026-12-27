@@ -518,3 +518,6 @@ elsewhere.
   that is a link, and that doing either by hand over a link empties what it
   points to. Added that to decision record 0017 and the test of it to the
   testing page.
+- Said in the readme how to update Droptty (run the script again, or the daily
+  check on the Terminal page of the preferences) and how to remove it, and
+  named the build of `main` from between 0.2.5 and the rename.

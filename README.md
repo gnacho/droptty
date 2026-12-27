@@ -95,10 +95,22 @@ Droptty copies your settings from it the first time it is enabled:
 gnome-extensions uninstall ghostty-quick-terminal@abn.is
 ```
 
+A build of `main` from between 0.2.5 and the rename to Droptty is
+`ghostty-quick-terminal@gnacho.github.io`, and is removed the same way. The
+shortcuts set there and the settings added after 0.2.5 are not copied.
+
 Log out and back in, then enable it:
 
 ```sh
 gnome-extensions enable droptty@gnacho.github.io
+```
+
+To update, run the installer command again, or turn on the daily check on the
+Terminal page of the preferences. An update loads the next time you log in.
+To remove it:
+
+```sh
+gnome-extensions uninstall droptty@gnacho.github.io
 ```
 
 `main` can be ahead of the last release. To build it yourself:

@@ -95,10 +95,22 @@ la sesión. Droptty copia tus ajustes de ella la primera vez que se activa:
 gnome-extensions uninstall ghostty-quick-terminal@abn.is
 ```
 
+Una compilación de `main` entre la 0.2.5 y el cambio de nombre a Droptty es
+`ghostty-quick-terminal@gnacho.github.io`, y se quita igual. Los atajos que
+pusieras ahí y los ajustes añadidos después de la 0.2.5 no se copian.
+
 Cierra la sesión, vuelve a entrar y actívala:
 
 ```sh
 gnome-extensions enable droptty@gnacho.github.io
+```
+
+Para actualizar, vuelve a ejecutar el comando de instalación, o activa la
+comprobación diaria en la página Terminal de las preferencias. La actualización
+se carga la próxima vez que entres. Para quitarla:
+
+```sh
+gnome-extensions uninstall droptty@gnacho.github.io
 ```
 
 `main` puede ir por delante de la última versión publicada. Para compilarla tú:

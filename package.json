@@ -2,7 +2,7 @@
   "name": "droptty-dev",
   "private": true,
   "type": "module",
-  "license": "MIT",
+  "license": "AGPL-3.0-or-later",
   "description": "Development tooling only; nothing here ships in the extension.",
   "scripts": {
     "lint": "eslint .",

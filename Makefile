@@ -22,9 +22,11 @@ setup: ## Install git hooks and generate tool shims
 
 build: $(ZIP) ## Pack the extension into dist/
 
-$(ZIP): $(JS) src/metadata.json src/droptty.conf $(SCHEMA) $(OLD_SCHEMA) $(PO)
+# gnome-extensions pack reads extra sources inside src; the licences sit at the
+# root, hence the ../.
+$(ZIP): $(JS) src/metadata.json src/droptty.conf $(SCHEMA) $(OLD_SCHEMA) $(PO) LICENSE LICENSE.MIT
 	@mkdir -p dist
-	gnome-extensions pack --force --out-dir=dist --extra-source=lib --extra-source=droptty.conf --schema=schemas/$(notdir $(SCHEMA)) --schema=schemas/$(notdir $(OLD_SCHEMA)) --podir=../po src
+	gnome-extensions pack --force --out-dir=dist --extra-source=lib --extra-source=../LICENSE --extra-source=../LICENSE.MIT --extra-source=droptty.conf --schema=schemas/$(notdir $(SCHEMA)) --schema=schemas/$(notdir $(OLD_SCHEMA)) --podir=../po src
 
 # Where GNOME Shell keeps what is the user's, for the shell of a recipe.
 GNOME_DATA = $${XDG_DATA_HOME:-$$HOME/.local/share}/gnome-shell

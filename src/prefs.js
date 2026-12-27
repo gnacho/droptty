@@ -134,7 +134,7 @@ export default class DropttyPreferences extends ExtensionPreferences {
         group.add(link(_('Report a problem'), _('On GitHub; paste the report below into the issue'),
             'https://github.com/gnacho/droptty/issues'));
         group.add(link(_('Source code'), _('On GitHub'), 'https://github.com/gnacho/droptty'));
-        group.add(link(_('License'), 'MIT', 'https://github.com/gnacho/droptty/blob/main/LICENSE'));
+        group.add(link(_('License'), 'AGPL-3.0-or-later', 'https://github.com/gnacho/droptty/blob/main/LICENSE'));
         return group;
     }
 

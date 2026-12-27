@@ -245,7 +245,25 @@ ext_settings reset monitor
 sleep 1
 step 'the monitor is picked when the terminal is shown'
 
-# A window that calls itself the preferences.
+# A window that calls itself the preferences, opened while a stand-in holds
+# the bus name of the application that shows the real ones. The extension
+# takes that process for the application then, and nothing else tells the
+# two windows apart.
+cat > "$sandbox/host.js" <<'JS'
+import Gio from 'gi://Gio';
+import GLib from 'gi://GLib';
+Gio.bus_own_name(Gio.BusType.SESSION, 'org.gnome.Shell.Extensions',
+    Gio.BusNameOwnerFlags.NONE, null, null, null);
+new GLib.MainLoop(null, false).run();
+JS
+gjs -m "$sandbox/host.js" > /dev/null 2>&1 &
+host_pid=$!
+host="Main.extensionManager.lookup('$uuid').stateObj._prefsWindow._hostPid"
+for _ in $(seq 120); do
+  [[ "$(ev "String($host)")" == "$host_pid" ]] && break
+  sleep 0.25
+done
+expect 'the process taken for the preferences' "$(ev "String($host)")" "$host_pid"
 cat > "$sandbox/lookalike.js" <<'JS'
 import GLib from 'gi://GLib';
 import Gtk from 'gi://Gtk?version=4.0';
@@ -258,14 +276,20 @@ gjs -m "$sandbox/lookalike.js" > /dev/null 2>&1 &
 lookalike_pid=$!
 lookalike="global.get_window_actors().map(a=>a.meta_window).find(w=>w.get_wm_class()==='org.gnome.Shell.Extensions')"
 # The window is listed before it is mapped, and the extension decides when
-# it is mapped. Read at once, it would not be above whatever came next.
+# it is mapped. Read before that, it would not be above whatever came next.
+# Once it is mapped the extension has decided.
+mapped="String($lookalike?.get_compositor_private().visible ?? 'none')"
 for _ in $(seq 120); do
-  [[ "$(ev "String($lookalike?.get_compositor_private().visible ?? 'none')")" == true ]] && break
+  [[ "$(ev "$mapped")" == true ]] && break
   sleep 0.25
 done
-sleep 2
+expect 'the lookalike on the screen' "$(ev "$mapped")" true
 state=$(ev "(() => { const w = $lookalike; return w ? [w.above, w.get_title()].join(' ') : 'no window'; })()")
-kill $lookalike_pid
+# Without the stand-in the window would be set aside for having no process
+# to compare with, and the step would pass for that.
+host_then=$(ev "String($host)")
+kill $lookalike_pid $host_pid
+expect 'the process taken for the preferences when the window was read' "$host_then" "$host_pid"
 expect 'the lookalike above the terminal' "$state" 'false Droptty'
 sleep 1
 step 'a window dressed as the preferences gets no special treatment'

@@ -51,6 +51,11 @@ is a step of its own, with a review that may ask for changes.
 
 - The checksum finds a broken download. It comes from the same place as the
   file, so it is no protection against someone who can publish releases.
+  Releases after 0.3.0 carry an attestation of the workflow and the commit the
+  zip was built from, which a zip put there by hand does not have. It says
+  where a zip was built and no more: whoever can push to the repository can
+  still build a bad one there. Checking it takes `gh`, so the extension does
+  not.
 - If extensions.gnome.org ever carries the fork, this has to go: two sources of
   updates would compete, and its review is unlikely to accept it.
 - With the check on, one timer a day runs while the terminal is idle, or one an

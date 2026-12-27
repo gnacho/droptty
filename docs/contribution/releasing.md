@@ -24,8 +24,8 @@ version by hand, and the changelog only when the draft is wrong: see
    release with generated notes.
 4. The same workflow run then calls the release workflow: it checks out
    the tag, runs `make check`, verifies the tag against `version-name`,
-   packs the extension and attaches the zip to the GitHub release. The fork
-   is not uploaded to extensions.gnome.org.
+   packs the extension, attaches the zip to the GitHub release and attests
+   where it was built. The fork is not uploaded to extensions.gnome.org.
 
 Calling the release workflow from the Release Please run is deliberate. A
 tag created with the workflow token does not trigger other workflows, so
@@ -97,6 +97,15 @@ make test/release TAG=vX.Y.Z
 An older copy updates itself to the release in a headless shell, with
 GitHub on the other end. See
 [Against a published release](testing.md#against-a-published-release).
+
+The test leaves the zip it downloaded in `build/release/download/`. Check
+the attestation on it, with `gh` logged in:
+
+```sh
+gh attestation verify build/release/download/*.zip \
+  --repo gnacho/droptty \
+  --signer-workflow gnacho/droptty/.github/workflows/release.yml
+```
 
 ## One-time repository setup
 

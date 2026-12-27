@@ -9,11 +9,13 @@ import {ExtensionPreferences, gettext as _} from 'resource:///org/gnome/Shell/Ex
 import {ALIGNMENTS, ANIMATION_STYLES, POSITIONS} from './lib/geometry.js';
 import {desktopShortcutOwners, normalizeAccelerator} from './lib/desktopShortcuts.js';
 import {CURSOR_STYLES, TAB_BARS, TRISTATE, WINDOW_THEMES} from './lib/appearance.js';
+import {formatBugReport} from './lib/bugReport.js';
 import {formatArgs, parseArgs} from './lib/extraArgs.js';
 import {
     KEYBIND_GROUPS, RESERVED_TRIGGERS, effectiveKeybinds, keyFromTrigger, parseKeybinds, triggerFromKey,
 } from './lib/keybinds.js';
 import {monitorLabel} from './lib/monitors.js';
+import {keysToReset} from './lib/oldSettings.js';
 import * as Shortcuts from './lib/shortcuts.js';
 import {inhibitSystemShortcuts} from './lib/systemShortcuts.js';
 import {parseThemes, themeSections, themeValues} from './lib/themes.js';
@@ -64,6 +66,10 @@ function acceleratorLabel(accelerator) {
     return Gtk.accelerator_get_label(keyval, mask);
 }
 
+function firstLine(text) {
+    return (text.split('\n')[0] ?? '').trim();
+}
+
 const POSITIONS_WITH_CONFIG = ['config', ...POSITIONS];
 
 export default class DropttyPreferences extends ExtensionPreferences {
@@ -73,7 +79,6 @@ export default class DropttyPreferences extends ExtensionPreferences {
             this._placementGroup(settings),
             this._behaviourGroup(settings),
             this._ghosttyGroup(window, settings),
-            this._updateGroup(window, settings),
         ]));
         window.add(this._page('tabs', _('Tabs'), 'tab-new-symbolic', [
             this._tabBarGroup(settings),
@@ -88,6 +93,13 @@ export default class DropttyPreferences extends ExtensionPreferences {
             this._focusedShortcutGroup(window, settings),
             ...this._keybindGroups(window, settings),
         ]));
+        window.add(this._page('about', _('About'), 'help-about-symbolic', [
+            this._aboutGroup(),
+            this._updateGroup(window, settings),
+            this._helpGroup(window),
+            this._reportGroup(window, settings),
+            this._resetGroup(window, settings),
+        ]));
     }
 
     _page(name, title, iconName, groups) {
@@ -97,11 +109,104 @@ export default class DropttyPreferences extends ExtensionPreferences {
         return page;
     }
 
-    _updateGroup(window, settings) {
+    _aboutGroup() {
         const group = new Adw.PreferencesGroup({
-            title: _('Updates'),
-            description: _('Version %s').replace('%s', this.metadata['version-name']),
+            title: 'Droptty',
+            description: _('Drop-down terminal for Ghostty on GNOME.'),
         });
+        group.add(new Adw.ActionRow({
+            title: _('Version'),
+            subtitle: this.metadata['version-name'] ?? '',
+        }));
+        return group;
+    }
+
+    _helpGroup(window) {
+        const group = new Adw.PreferencesGroup({title: _('Help')});
+        const link = (title, subtitle, uri) => {
+            const row = new Adw.ActionRow({title, subtitle, activatable: true});
+            row.add_suffix(new Gtk.Image({icon_name: 'adw-external-link-symbolic', valign: Gtk.Align.CENTER}));
+            row.connect('activated', () => new Gtk.UriLauncher({uri}).launch(window, null, null));
+            return row;
+        };
+        group.add(link(_('Documentation'), _('Installing, configuring and the decisions behind it'),
+            'https://github.com/gnacho/droptty/tree/main/docs'));
+        group.add(link(_('Report a problem'), _('On GitHub; paste the report below into the issue'),
+            'https://github.com/gnacho/droptty/issues'));
+        group.add(link(_('Source code'), _('On GitHub'), 'https://github.com/gnacho/droptty'));
+        group.add(link(_('License'), 'MIT', 'https://github.com/gnacho/droptty/blob/main/LICENSE'));
+        return group;
+    }
+
+    _reportGroup(window, settings) {
+        const group = new Adw.PreferencesGroup();
+        const row = new Adw.ActionRow({
+            title: _('Copy a bug report'),
+            subtitle: _('Version, what Ghostty is installed and the settings changed from the default, ready to paste into an issue'),
+            activatable: true,
+        });
+        row.add_suffix(new Gtk.Image({icon_name: 'edit-copy-symbolic', valign: Gtk.Align.CENTER}));
+        row.connect('activated', () => {
+            const report = formatBugReport(this._bugReport(settings), _);
+            Gdk.Display.get_default().get_clipboard().set(report);
+            window.add_toast(new Adw.Toast({title: _('Bug report copied')}));
+        });
+        group.add(row);
+        return group;
+    }
+
+    _bugReport(settings) {
+        const command = settings.get_string('ghostty-command');
+        const values = {};
+        for (const key of settings.settings_schema.list_keys()) {
+            const value = settings.get_user_value(key);
+            if (value !== null)
+                values[key] = value.print(false);
+        }
+        return {
+            version: this.metadata['version-name'] ?? '',
+            // The preferences run outside the shell and cannot import its
+            // modules, so the version is asked to the binary on the PATH.
+            shell: firstLine(this._ask(['gnome-shell', '--version'])).replace(/^GNOME Shell\s+/, ''),
+            ghostty: firstLine(this._askGhostty(settings, '+version')).replace(/^Ghostty\s+/, ''),
+            ghosttyPath: command.includes('/') ? command : GLib.find_program_in_path(command) ?? '',
+            extensionPath: this.path ?? '',
+            home: GLib.get_home_dir(),
+            settings: values,
+        };
+    }
+
+    _resetGroup(window, settings) {
+        const group = new Adw.PreferencesGroup();
+        const row = new Adw.ActionRow({
+            title: _('Reset all settings'),
+            subtitle: _('Puts every option back to how Droptty came. Ghostty’s config and your files stay'),
+            activatable: true,
+        });
+        group.add(row);
+
+        const dialog = new Adw.AlertDialog({
+            heading: _('Reset all of Droptty’s settings?'),
+            body: _('Every option goes back to its default. Ghostty’s config, the 0.2.5 settings, the update marks and your files stay untouched.'),
+        });
+        dialog.add_response('cancel', _('Cancel'));
+        dialog.add_response('reset', _('Reset'));
+        dialog.set_response_appearance('reset', Adw.ResponseAppearance.DESTRUCTIVE);
+        dialog.set_default_response('cancel');
+        dialog.set_close_response('cancel');
+        dialog.connect('response', (_dialog, response) => {
+            if (response !== 'reset')
+                return;
+            for (const key of keysToReset(settings.settings_schema.list_keys()))
+                settings.reset(key);
+            window.add_toast(new Adw.Toast({title: _('Settings reset')}));
+        });
+        row.connect('activated', () => dialog.present(window));
+        return group;
+    }
+
+    _updateGroup(window, settings) {
+        const group = new Adw.PreferencesGroup({title: _('Updates')});
         const daily = new Adw.SwitchRow({
             title: _('Check for new versions'),
             subtitle: _('Asks GitHub once a day and says when there is one'),
@@ -610,17 +715,19 @@ export default class DropttyPreferences extends ExtensionPreferences {
         return trigger && !RESERVED_TRIGGERS.includes(trigger) ? trigger : null;
     }
 
-    _askGhostty(settings, ...args) {
+    _ask(argv) {
         try {
-            const proc = Gio.Subprocess.new(
-                [settings.get_string('ghostty-command'), ...args],
-                Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
+            const proc = Gio.Subprocess.new(argv, Gio.SubprocessFlags.STDOUT_PIPE | Gio.SubprocessFlags.STDERR_SILENCE);
             const [, stdout] = proc.communicate_utf8(null, null);
             return proc.get_successful() ? stdout : '';
         } catch (error) {
-            console.debug(`droptty: no answer to ${args[0]}: ${error.message}`);
+            console.debug(`droptty: no answer to ${argv.join(' ')}: ${error.message}`);
             return '';
         }
+    }
+
+    _askGhostty(settings, ...args) {
+        return this._ask([settings.get_string('ghostty-command'), ...args]);
     }
 
     // Ghostty knows its own themes, so it is asked rather than guessed.

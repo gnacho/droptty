@@ -37,7 +37,7 @@ the extension's binding.
 Open the preferences with `gnome-extensions prefs droptty@gnacho.github.io`
 or from the Extensions app.
 
-The settings are spread over four pages. While the terminal is on screen the
+The settings are spread over five pages. While the terminal is on screen the
 preferences stay in front of it, and moving to them does not count as leaving
 it, so a change can be watched as it is made even with autohide on.
 
@@ -57,7 +57,6 @@ it, so a change can be watched as it is made even with autohide on.
 | Duration when hiding | Same as showing | Milliseconds the terminal takes to go away, -1 for as long as it takes to show |
 | Animation when showing, when hiding | Slide | Slides past its edge or fades in place, chosen for each direction. A centered terminal always fades |
 | Panel icon | On | Adds a terminal button to the top bar. The primary button toggles the drop-down, the secondary one opens Ghostty's own menu |
-| Check for new versions | Off | Asks GitHub once a day for the latest release, see [New versions](installation.md#new-versions) |
 | Extra arguments | none | Appended to the Ghostty command line. Quotes work as in a shell, and text with one left open is not saved |
 
 ### Tabs
@@ -151,6 +150,16 @@ A combination is set by pressing it in a dialog, where Escape and Backspace
 do a second job: on their own they cancel and clear, and with a modifier
 they are combinations like any other. `Ctrl+Escape` can therefore be set,
 which is what the default is.
+
+### About
+
+| Setting | Default | Effect |
+|---------|---------|--------|
+| Version | the one installed | The version of Droptty the preferences come from |
+| Check for new versions | Off | Asks GitHub once a day for the latest release, see [New versions](installation.md#new-versions) |
+| Documentation, Report a problem, Source code, License | | Open the docs, the issues, the repository and its license in the browser |
+| Copy a bug report | | Puts on the clipboard the version of Droptty, GNOME Shell and Ghostty, where the extension and Ghostty are, the paths under your home shown with a tilde, and the settings that differ from their default, ready to paste into an issue |
+| Reset all settings | | After asking, puts every option back to its default. Ghostty's config, the settings 0.2.5 left under its old schema, your files and the marks of which updates were asked about or dismissed are left alone |
 
 ## The two menus
 

@@ -5,7 +5,7 @@ import {TOGGLE, TOGGLE_MAXIMIZE, SIZE_INC, SIZE_DEC} from './shortcuts.js';
 
 export const OLD_SCHEMA = 'org.gnome.shell.extensions.ghostty-quick-terminal';
 
-const CARRIED = 'carried-over';
+export const CARRIED_OVER = 'carried-over';
 
 // The shortcuts had no prefix then.
 const NEW_NAMES = {
@@ -19,7 +19,7 @@ const NEW_NAMES = {
 // since upstream keeps its settings in the same place. `open` returns the
 // settings under the old schema and is only called the first time.
 export function carryOver(settings, open) {
-    if (settings.get_boolean(CARRIED))
+    if (settings.get_boolean(CARRIED_OVER))
         return;
     const old = open();
     for (const key of old.settings_schema.list_keys()) {
@@ -28,5 +28,17 @@ export function carryOver(settings, open) {
         if (value !== null && settings.get_user_value(name) === null)
             settings.set_value(name, value);
     }
-    settings.set_boolean(CARRIED, true);
+    settings.set_boolean(CARRIED_OVER, true);
+}
+
+// What a reset of the settings leaves alone: the marks of what already
+// happened, not the choices. Resetting the 0.2.5 mark would carry the old
+// values over again on the next start, and the update marks let the running
+// updater read a change of its switch as the answer to its question.
+const MARKS = [CARRIED_OVER, 'update-check-asked', 'update-last-check', 'update-dismissed'];
+
+// The keys a reset of the settings touches: every one of the schema that is
+// not a mark.
+export function keysToReset(keys) {
+    return keys.filter(key => !MARKS.includes(key));
 }

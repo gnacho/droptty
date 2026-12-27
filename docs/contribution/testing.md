@@ -123,7 +123,10 @@ Escape and animation settings. A local server stands in for
 GitHub to announce a release, offer one with a wrong checksum and have GNOME
 install a good one. For that one the shell is given a cache in `/dev/shm`,
 where that is another filesystem than the checkout, and afterwards no process
-may hold a file of the directory the update was unpacked in. Its log is in
+may hold a file of the directory the update was unpacked in. It also cancels
+an update while a slow stand-in for the tool unpacks, which starts a child to
+write into the work directory after the tool is killed, and checks the
+directory is gone once the extension loads again. Its log is in
 `build/process/`.
 
 The private environment is exported before the session bus starts. That

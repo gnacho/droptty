@@ -21,6 +21,46 @@ const RELEASE_PAGE = `https://github.com/${REPOSITORY}/releases/latest`;
 // After a check that failed, for want of a network as a rule.
 const RETRY_DELAY = 60 * 60;
 
+// The directory an update is prepared in, named after a random UUID.
+const WORK_DIR = new RegExp('^droptty-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}' +
+    '-[0-9a-f]{4}-[0-9a-f]{12}$');
+
+// Something the tool that unpacks an update started can go on writing into
+// the work directory after it was removed, when the update was cancelled.
+// What such an update left is removed the next time the extension loads.
+export function sweepWork() {
+    const base = Gio.File.new_for_path(global.userdatadir);
+    const stale = [];
+    let iter = null;
+    try {
+        iter = base.enumerate_children('standard::name,standard::type',
+            Gio.FileQueryInfoFlags.NONE, null);
+        let info;
+        while ((info = iter.next_file(null))) {
+            if (info.get_file_type() === Gio.FileType.DIRECTORY && WORK_DIR.test(info.get_name()))
+                stale.push(info.get_name());
+        }
+    } catch {
+        return;
+    } finally {
+        if (iter) {
+            try {
+                iter.close(null);
+            } catch {
+                // Gone already while reading it.
+            }
+        }
+    }
+    for (const name of stale) {
+        try {
+            FileUtils.recursivelyDeleteDir(base.get_child(name), true);
+        } catch {
+            // Gone already, or something in it that is not ours. If it is
+            // still there, the next load tries again.
+        }
+    }
+}
+
 export class Updater {
     constructor({settings, uuid, version}) {
         Gio._promisify(Gio.Subprocess.prototype, 'wait_check_async');
@@ -203,8 +243,13 @@ export class Updater {
                 actions: [[_('Open the download page'), () => this._openPage()]],
             });
         } finally {
-            if (work)
-                FileUtils.recursivelyDeleteDir(work, true);
+            if (work) {
+                try {
+                    FileUtils.recursivelyDeleteDir(work, true);
+                } catch {
+                    // Gone already: a later load removed what was left.
+                }
+            }
         }
     }
 
@@ -225,6 +270,13 @@ export class Updater {
             await proc.wait_check_async(cancellable);
         } catch (e) {
             proc.force_exit();
+            // The work directory goes as soon as this returns. A tool still
+            // there can write into it again, so wait for it to be gone.
+            try {
+                await proc.wait_check_async(null);
+            } catch {
+                // It was killed, as it was asked to be.
+            }
             throw e;
         }
     }

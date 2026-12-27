@@ -19,7 +19,7 @@ import {OLD_SCHEMA, carryOver} from './lib/oldSettings.js';
 import {moveToScope} from './lib/scope.js';
 import * as Shortcuts from './lib/shortcuts.js';
 import {runsItsOwnCommand, shellWrapper} from './lib/shellWrapper.js';
-import {Updater} from './lib/updater.js';
+import {Updater, sweepWork} from './lib/updater.js';
 import {activateWindowAction} from './lib/windowActions.js';
 import {DropDownTerminal} from './lib/terminal.js';
 
@@ -133,6 +133,9 @@ export default class DropttyExtension extends Extension {
         this._panelIconChangedId = this._settings.connect('changed::panel-icon',
             () => this._syncPanelIcon());
         this._syncPanelIcon();
+        // The work directory a cancelled update left, before a new one can
+        // start.
+        sweepWork();
         this._updater = new Updater({
             settings: this._settings, uuid: this.uuid, version: this.metadata['version-name'],
         });

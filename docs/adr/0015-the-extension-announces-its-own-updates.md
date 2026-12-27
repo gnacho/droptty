@@ -40,6 +40,12 @@ Nothing is checked before the user agreed to it, and nothing is downloaded
 without a click. The question comes back after a screen lock until it is
 answered, since the lock takes the notification away.
 
+An update cancelled while `gnome-extensions` unpacks, which is what disabling
+the extension then does, kills the tool and waits for it to end before
+removing the directory. Something the tool started can still write into it
+after that, so any `droptty-<uuid>` directory left under the data directory
+is removed the next time the extension loads.
+
 The files in use are not touched. GNOME Shell keeps the code it loaded until the
 session ends, and code from one version with the settings schema of another is a
 mix nobody tested.
@@ -78,4 +84,6 @@ it installs is made with the cache of the shell in `/dev/shm`, where that is
 another filesystem, and the script then looks for a process that holds a file
 of the work directory. The directory was seen to stay behind once, in the
 container, and was not made to on purpose: what the script catches is the
-daemon being told.
+daemon being told. A cancelled update is tried as well, with a slow stand-in
+for the tool that starts a child to write into the work directory after the
+tool is killed: the directory left goes when the extension loads again.

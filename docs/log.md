@@ -521,3 +521,7 @@ elsewhere.
 - Said in the readme how to update Droptty (run the script again, or the daily
   check on the Terminal page of the preferences) and how to remove it, and
   named the build of `main` from between 0.2.5 and the rename.
+- Said in decision record 0015 that a cancelled update waits for the tool to
+  end before removing its work directory and sweeps what is left the next time
+  the extension loads, and on the testing page that the second script tries it
+  with a slow stand-in and a child that writes late.

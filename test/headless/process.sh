@@ -544,6 +544,63 @@ if [[ "$(ev 'String(Main.extensionManager.updatesSupported)')" == true ]]; then
   # What the shell does before loading extensions at the next login.
   ev 'Main.extensionManager._installExtensionUpdates(); "installed"' >/dev/null
   grep -q '99.0.0' "$extensions/$uuid/metadata.json" || fail 'GNOME did not install the update'
+
+  # A cancelled update can leave its work directory: the tool is killed and
+  # the directory removed, and something the tool started writes into it
+  # after that. The tool here is a script that is slow and starts a child of
+  # its own to write after it is killed.
+  sed -i 's/"version-name": "[^"]*"/"version-name": "99.2.0"/' "$github/release/$uuid/metadata.json"
+  pack_update
+  publish 99.2.0 "$sum"
+  ext_call CheckForUpdates
+  sleep 2
+  expect 'the newer release' "$(said)" 'Version 99.2.0 of the drop-down terminal is out'
+  mkdir -p "$sandbox/slowtool"
+  cat > "$sandbox/slowtool/gnome-extensions" <<SH
+#!/bin/sh
+: > "$sandbox/slow-started"
+(
+  for _ in \$(seq 60); do
+    [ -e "$sandbox/late-go" ] && break
+    sleep 0.25
+  done
+  mkdir -p "\$XDG_DATA_HOME/late"
+  : > "\$XDG_DATA_HOME/late/file"
+) &
+sleep 60
+SH
+  chmod +x "$sandbox/slowtool/gnome-extensions"
+  shell_path=$(ev "String(imports.gi.GLib.getenv('PATH'))")
+  ev "imports.gi.GLib.setenv('PATH', '$sandbox/slowtool:' + '$shell_path', true); 'slow'" >/dev/null
+  answer 'Update'
+  for _ in $(seq 40); do
+    [[ -e "$sandbox/slow-started" ]] && break
+    sleep 0.25
+  done
+  [[ -e "$sandbox/slow-started" ]] || fail 'the update did not reach the tool'
+  gnome-extensions disable "$uuid"
+  # Wait for the extension to remove the work directory, then let the child
+  # write into it, as something the tool started can do after it is killed.
+  for _ in $(seq 40); do
+    [[ -n "$(find "$XDG_DATA_HOME/gnome-shell" -maxdepth 1 -name 'droptty-*')" ]] || break
+    sleep 0.25
+  done
+  [[ -z "$(find "$XDG_DATA_HOME/gnome-shell" -maxdepth 1 -name 'droptty-*')" ]] \
+    || fail 'the cancelled update kept its work directory'
+  : > "$sandbox/late-go"
+  for _ in $(seq 40); do
+    [[ -n "$(find "$XDG_DATA_HOME/gnome-shell" -maxdepth 3 -path '*/droptty-*/late/file')" ]] && break
+    sleep 0.25
+  done
+  [[ -n "$(find "$XDG_DATA_HOME/gnome-shell" -maxdepth 3 -path '*/droptty-*/late/file')" ]] \
+    || fail 'the cancelled update was expected to leave its late file here'
+  ev "imports.gi.GLib.setenv('PATH', '$shell_path', true); 'back'" >/dev/null
+  gnome-extensions enable "$uuid"
+  sleep 2
+  [[ -z "$(find "$XDG_DATA_HOME/gnome-shell" -maxdepth 1 -name 'droptty-*')" ]] \
+    || fail 'a cancelled update kept its work directory after enabling again'
+  ev "(() => { const u = $updater; u._latest = '$github_url/latest'; u._downloads = '$github_url/release/'; return 'set'; })()" >/dev/null
+  step 'a cancelled update leaves no work directory behind for long'
 else
   step 'skipped installing an update, GNOME has no extensions application here'
 fi

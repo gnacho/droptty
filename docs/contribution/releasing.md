@@ -30,6 +30,20 @@ Calling the release workflow from the Release Please run is deliberate. A
 tag created with the workflow token does not trigger other workflows, so
 the alternative would be a personal access token in the repository.
 
+## Merging a pull request
+
+Merge with a merge commit and an empty body, from the branch of the pull
+request:
+
+```sh
+gh pr merge --merge --body ""
+```
+
+GitHub puts the title of the pull request in the body of a merge commit.
+Release Please reads that body as one more commit, and the change is listed
+twice. The repository setting cannot leave the body empty and keep the usual
+title, so the body is emptied on each merge.
+
 ## Files Release Please owns
 
 - `.release-please-manifest.json`: the last released version. Until a tag

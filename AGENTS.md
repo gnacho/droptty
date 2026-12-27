@@ -40,6 +40,9 @@ local only and never committed.
 - Stage explicit paths. Never `git add -A`.
 - Prefer fixing up or amending the owning commit on an active branch over
   stacking fix commits.
+- Merge a pull request with `gh pr merge --merge --body ""`. A merge commit
+  that carries the title of the pull request is listed twice in the
+  changelog.
 - Branch names carry a conventional prefix: `feat/`, `fix/`, `docs/`,
   `chore/`, `refactor/`.
 - State the scope in one sentence before starting: unit of work, target,

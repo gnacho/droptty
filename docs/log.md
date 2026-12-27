@@ -482,3 +482,5 @@ elsewhere.
 - Renamed the project to Droptty throughout, and what it shows to a drop-down
   terminal. Added decision record 0016 on the name, and what changes for
   whoever comes from 0.2.5 on the installation and settings pages.
+- Said on the releasing page how to merge a pull request so that the
+  changelog lists it once.

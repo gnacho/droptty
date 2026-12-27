@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.1](https://github.com/gnacho/droptty/compare/v0.4.0...v0.4.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* let no cancelled update leave its work directory ([0883d0f](https://github.com/gnacho/droptty/commit/0883d0f85f1028792e1bbdb8b89d343fdae8863a)), refs [#79](https://github.com/gnacho/droptty/issues/79)
+
 ## [0.4.0](https://github.com/gnacho/droptty/compare/v0.3.0...v0.4.0) (2026-12-27)
 
 

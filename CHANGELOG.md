@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0](https://github.com/gnacho/droptty/compare/v0.3.0...v0.4.0) (2026-12-27)
+
+
+### Features
+
+* install the latest release with one line ([a78f71b](https://github.com/gnacho/droptty/commit/a78f71bc0fe2a8824a8213460afc635e86a09af5)), refs [#63](https://github.com/gnacho/droptty/issues/63)
+
+
+### Bug Fixes
+
+* keep make install from losing what is installed ([ff3fa30](https://github.com/gnacho/droptty/commit/ff3fa30e0dfc70a3948daed4c4ee9ec32c8531ee)), refs [#78](https://github.com/gnacho/droptty/issues/78)
+* leave no work directory after an update ([03d4682](https://github.com/gnacho/droptty/commit/03d46822d2fee2c8649cf2fb4378dab97f0a34d0)), refs [#76](https://github.com/gnacho/droptty/issues/76)
+* update with the cache on another filesystem ([376ceda](https://github.com/gnacho/droptty/commit/376cedaf1c24847629e51b2f0e1dc83bcc190035)), refs [#74](https://github.com/gnacho/droptty/issues/74)
+* **updater:** ask for the Extensions app when updating needs it ([2c50e44](https://github.com/gnacho/droptty/commit/2c50e4438619d4e5fc4e19546c2bb9ceed38c691)), refs [#64](https://github.com/gnacho/droptty/issues/64)
+
 ## [0.3.0](https://github.com/gnacho/droptty/compare/v0.2.5...v0.3.0) (2026-12-27)
 
 Up to 0.2.5 this project was called Ghostty Quick Terminal. It is now Droptty: Ghostty's name is not mine to use. To GNOME it is another extension, so it does not update over the old one. Install it as the [installation page](https://github.com/gnacho/droptty/blob/main/docs/usage/installation.md) says and remove the old one:

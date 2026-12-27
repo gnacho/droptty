@@ -3,7 +3,7 @@
 [Español](README.es.md) | [English](README.md)
 
 [![Release](https://img.shields.io/github/v/release/gnacho/droptty)](https://github.com/gnacho/droptty/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
+[![License: AGPL-3.0-or-later](https://img.shields.io/badge/license-AGPL--3.0--or--later-blue)](LICENSE)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/hero-es-dark.png">
@@ -209,4 +209,6 @@ código suyo.
 Droptty no tiene relación con el proyecto Ghostty. Hasta la 0.2.5 se llamaba
 Ghostty Quick Terminal, como la original.
 
-[MIT](LICENSE), como la original.
+Droptty se distribuye bajo [AGPL-3.0-or-later](LICENSE). Las partes que vienen
+de la extensión original, incluidas las aportaciones de Nikolas Honnef y
+vijay-prema, siguen bajo la [licencia MIT](LICENSE.MIT).

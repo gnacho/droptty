@@ -537,3 +537,7 @@ elsewhere.
   that resets the settings back to their defaults after a confirmation. The
   marks of the 0.2.5 carry-over and of the update questions and dismissals are
   left alone.
+- Relicensed Droptty under AGPL-3.0-or-later in `LICENSE`, with the portions
+  from gnome-extension-ghostty-quick-terminal and the contributions of Nikolas
+  Honnef and vijay-prema remaining MIT in `LICENSE.MIT`. Both files go into
+  the extension zip, and the readme badge and credits section say so.

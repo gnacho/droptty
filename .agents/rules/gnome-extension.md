@@ -91,13 +91,15 @@ submission. Sources:
 ## Package
 
 - The zip contains only what runs: `extension.js`, `prefs.js`,
-  `metadata.json`, `lib/`, `schemas/*.gschema.xml`, and the shipped
-  Ghostty override file. No build scripts, tests, docs, `.po` files or
-  compiled schemas.
+  `metadata.json`, `lib/`, `schemas/*.gschema.xml`, the shipped Ghostty
+  override file and the two licence files at the root. No build scripts,
+  tests, docs, `.po` files or compiled schemas.
 - No binaries, no libraries, no telemetry, no clipboard access without
   saying so in the description.
-- MIT is compatible with GNOME Shell's GPL-2.0-or-later. Code taken from
-  another extension carries its attribution.
+- AGPL-3.0-or-later is compatible with GNOME Shell's GPL-2.0-or-later,
+  which can be taken as GPL-3.0-or-later. The MIT portions in
+  `LICENSE.MIT` are compatible too. Code taken from another extension
+  carries its attribution.
 
 ## Submission
 

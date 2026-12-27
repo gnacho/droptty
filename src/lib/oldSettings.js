@@ -16,8 +16,9 @@ const NEW_NAMES = {
 };
 
 // Copies what was set there, once. The old values are left where they are,
-// since upstream keeps its settings in the same place. `open` returns the
-// settings under the old schema and is only called the first time.
+// since an extension with the old schema keeps its settings in the same place.
+// `open` returns the settings under the old schema and is only called the
+// first time.
 export function carryOver(settings, open) {
     if (settings.get_boolean(CARRIED_OVER))
         return;

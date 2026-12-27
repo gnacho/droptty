@@ -15,7 +15,7 @@ One decision per file, numbered in order of acceptance.
 - [0011 The preferences may override the Ghostty config](0011-the-preferences-may-override-the-ghostty-config.md) (amends 0003)
 - [0012 The tab menu is extended by replacing Ghostty's interface resource](0012-tab-menu-by-replacing-the-interface-resource.md)
 - [0013 The Ghostty process outlives other extensions and leaves the shell's unit](0013-the-process-outlives-other-extensions.md)
-- [0014 The fork has an extension id of its own](0014-an-extension-id-of-its-own.md)
+- [0014 The extension has an id of its own](0014-an-extension-id-of-its-own.md)
 - [0015 The extension announces its own updates](0015-the-extension-announces-its-own-updates.md)
 - [0016 The project has a name of its own](0016-a-name-of-its-own.md) (amends 0014)
 - [0017 A script installs the latest release](0017-a-script-installs-the-latest-release.md)

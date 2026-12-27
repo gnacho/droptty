@@ -34,7 +34,7 @@ neither low footprint nor maintainable. Rejected.
 
 **A companion app embedding libghostty, in the style of ddterm.** The C
 embedding API only knows macOS and iOS as platforms; there is no Linux, GTK
-or OpenGL platform, and the upstream plan is to ship libghostty as a series
+or OpenGL platform, and Ghostty's plan is to ship libghostty as a series
 of libraries, with a GTK terminal widget last. The host ships only
 `libghostty-vt`, the VT state library. Rejected for now. Revisit when a
 libghostty GTK widget ships; at that point a companion app could own the

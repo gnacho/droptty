@@ -25,7 +25,7 @@ version by hand, and the changelog only when the draft is wrong: see
 4. The same workflow run then calls the release workflow: it checks out
    the tag, runs `make check`, verifies the tag against `version-name`,
    packs the extension, attaches the zip to the GitHub release and attests
-   where it was built. The fork is not uploaded to extensions.gnome.org.
+   where it was built. Droptty is not uploaded to extensions.gnome.org.
 
 Calling the release workflow from the Release Please run is deliberate. A
 tag created with the workflow token does not trigger other workflows, so

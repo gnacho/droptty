@@ -1,7 +1,7 @@
 ---
 type: Decision
 title: The extension announces its own updates
-description: With permission, the extension asks GitHub once a day for the latest release and leaves an accepted update where GNOME Shell installs its own, since the fork is not on extensions.gnome.org.
+description: With permission, the extension asks GitHub once a day for the latest release and leaves an accepted update where GNOME Shell installs its own, since Droptty is not on extensions.gnome.org.
 status: accepted
 ---
 
@@ -9,7 +9,7 @@ status: accepted
 
 ## Context
 
-GNOME updates extensions from extensions.gnome.org only. The fork is not
+GNOME updates extensions from extensions.gnome.org only. Droptty is not
 published there, so a release reaches nobody who does not go looking for it.
 
 GNOME Shell keeps what it downloads in `extension-updates` under its data
@@ -70,7 +70,7 @@ is a step of its own, with a review that may ask for changes.
   where a zip was built and no more: whoever can push to the repository can
   still build a bad one there. Checking it takes `gh`, so the extension does
   not.
-- If extensions.gnome.org ever carries the fork, this has to go: two sources of
+- If extensions.gnome.org ever carries Droptty, this has to go: two sources of
   updates would compete, and its review is unlikely to accept it.
 - With the check on, one timer a day runs while the terminal is idle, or one an
   hour while GitHub cannot be reached.

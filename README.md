@@ -11,31 +11,32 @@
   <img alt="Ghostty dropped down from the top of a GNOME desktop, with its tab bar along the bottom edge" src="assets/hero-en-light.png" width="800">
 </picture>
 
-A drop-down terminal for [Ghostty](https://ghostty.org) on GNOME with Wayland. This
-is my fork of [abn/gnome-extension-ghostty-quick-terminal](https://github.com/abn/gnome-extension-ghostty-quick-terminal),
-which gets Ghostty to drop down on GNOME in the first place. The fork adds the
-tabs, shortcuts and settings I missed from ddterm.
+A drop-down terminal for [Ghostty](https://ghostty.org) on GNOME with Wayland.
+Ghostty does the terminal: all credit for it goes to the
+[Ghostty project](https://ghostty.org) and its authors. Droptty places its
+window, slides it in and out, and adds the tabs, shortcuts and settings I
+wanted.
 
 Ghostty has a quick terminal of its own, but on Linux it needs the
 `wlr-layer-shell` protocol, and Mutter does not implement it. So the shell
 places the window, keeps it on top and slides it in and out, and Ghostty does
 everything a terminal does, with your own config.
 
-## Why this fork
+## Why Droptty
 
-I was using ddterm. It draws the terminal with VTE, and in the version I had
-Shift+Enter and Ctrl+Enter reached my programs as a plain Enter. Ghostty tells
-them apart. The original extension already solved the hard part, but I wanted
-to pick the monitor, have the tabs at the bottom and resize from the keyboard, so I
-[asked for that upstream](https://github.com/abn/gnome-extension-ghostty-quick-terminal/issues/11)
-and started building it here.
+I was using ddterm. It draws the terminal with VTE, copying and pasting had
+rough edges (in opencode over an SSH connection, for one), some keyboard
+shortcuts did not fit (Shift+Enter and Ctrl+Enter reached my programs as a
+plain Enter), and it sits on a dated stack. Ghostty is the right terminal for
+GNOME today and the safe bet for the future, so I built Droptty to have it drop
+down from the top of the screen.
 
 ## What it adds
 
-Compared with upstream 0.2.1, whose settings are the shortcut, the size, the
+Compared with the 0.2.1 build, whose settings are the shortcut, the size, the
 Ghostty command and its arguments:
 
-| | Upstream 0.2.1 | This fork |
+| | 0.2.1 | Droptty |
 |---|---|---|
 | Tabs | Bar at the top, from the second tab on | Bar at the bottom, the top or hidden, with buttons for new tab, splits and open tabs |
 | Tab menu | Change the title | Also new tab, close, copy, paste, command palette and preferences |
@@ -88,8 +89,9 @@ other extension and enables nothing. `wget -qO-` works in place of
 `curl -fsSL`, and the same steps by hand are on the
 [installation page](docs/usage/installation.md#from-a-release-by-hand).
 
-If you have upstream or this project up to 0.2.5, remove it before logging out.
-Droptty copies your settings from it the first time it is enabled:
+If you have a build with the old extension id, up to 0.2.5 or another one that
+shares it, remove it before logging out. Droptty copies your settings from it
+the first time it is enabled:
 
 ```sh
 gnome-extensions uninstall ghostty-quick-terminal@abn.is
@@ -179,9 +181,7 @@ other extensions see it as hidden, and nothing runs while it is away except the
 daily check for a new version, if you turned it on. Locking the screen keeps the
 process, and disabling the extension ends it.
 
-The decisions behind this are in [docs/adr](docs/adr/index.md). The original
-author wrote up the first ones in
-[A drop-down Ghostty on GNOME](https://abn.is/void/a-drop-down-ghostty-on-gnome/).
+The decisions behind this are in [docs/adr](docs/adr/index.md).
 
 ## Develop
 
@@ -191,22 +191,22 @@ make test/headless  # drive the built extension in a private headless shell
 make help           # everything else
 ```
 
-Bugs and ideas about this fork go in
-[its issues](https://github.com/gnacho/droptty/issues). The
+Bugs and ideas go in
+[the issues](https://github.com/gnacho/droptty/issues). The
 [docs](docs/index.md) cover the design, and [AGENTS.md](AGENTS.md) the working
 conventions.
 
 ## Credits and license
 
-The original extension is by
-[Arun Babu Neelicattu](https://github.com/abn/gnome-extension-ghostty-quick-terminal), with
-contributions from Nikolas Honnef and vijay-prema. The fork includes everything
-in upstream 0.2.1. ddterm was a reference for behaviour, and none of its code is
-here.
+Ghostty does the terminal, and all credit for it goes to the
+[Ghostty project](https://ghostty.org) and its authors: the terminal, its
+rendering, its configuration and everything it does are theirs. Droptty only
+places its window on the screen and adds the tabs, shortcuts and settings
+around it.
 
-Droptty is not affiliated with the Ghostty project. Up to 0.2.5 it was called
-Ghostty Quick Terminal, like the original.
+ddterm was a reference for behaviour, and none of its code is here.
 
-Droptty is licensed under [AGPL-3.0-or-later](LICENSE). The portions that come
-from the original extension, including the contributions from Nikolas Honnef
-and vijay-prema, remain under the [MIT license](LICENSE.MIT).
+Droptty is not affiliated with the Ghostty project.
+
+Droptty is licensed under [AGPL-3.0-or-later](LICENSE). The portions that remain
+under the [MIT license](LICENSE.MIT) keep their notice there.

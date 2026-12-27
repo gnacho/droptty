@@ -1,0 +1,14 @@
+# GNOME Shell 50 and Ghostty 1.3, the oldest of each the readme lists, as
+# Arch had them on the day its package archive is pinned to: 50.5 and 1.3.1.
+# The image holds packages only: run.sh brings the tree and the scripts.
+#
+# glib2-devel is there for gresource, which the tab menu is read with.
+#
+# The archive is one server and now and then stops for a while in the middle
+# of a file, which pacman takes for a failed download unless told to wait.
+FROM docker.io/library/archlinux:base-20260920.0.596911@sha256:917e543c9d0f1f495d70907bdf05bf53607e791b351e1b01ccd3aec2442303ed
+RUN printf 'Server = https://archive.archlinux.org/repos/2026/09/20/$repo/os/$arch\n' > /etc/pacman.d/mirrorlist \
+ && pacman -Syyuu --noconfirm --disable-download-timeout \
+ && pacman -S --noconfirm --needed --disable-download-timeout gnome-shell ghostty glib2-devel mesa python-gobject git make zip unzip \
+      wl-clipboard dbus util-linux procps-ng which \
+ && rm -rf /var/cache/pacman/pkg/*

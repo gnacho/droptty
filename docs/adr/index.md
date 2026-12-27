@@ -18,3 +18,4 @@ One decision per file, numbered in order of acceptance.
 - [0014 The fork has an extension id of its own](0014-an-extension-id-of-its-own.md)
 - [0015 The extension announces its own updates](0015-the-extension-announces-its-own-updates.md)
 - [0016 The project has a name of its own](0016-a-name-of-its-own.md) (amends 0014)
+- [0017 A script installs the latest release](0017-a-script-installs-the-latest-release.md)

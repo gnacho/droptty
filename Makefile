@@ -11,7 +11,7 @@ POT    := po/droptty.pot
 
 ESLINT := node_modules/.bin/eslint
 
-.PHONY: setup build install uninstall check fmt lint test clean docs/check js/check schema/check metadata/check po po/check release/check test/headless test/container test/release screenshots help
+.PHONY: setup build install uninstall check fmt lint test clean docs/check js/check schema/check metadata/check po po/check release/check test/install test/headless test/container test/release screenshots help
 
 ##@ Bootstrap
 
@@ -33,7 +33,7 @@ install: build ## Install the packed extension for the current user
 uninstall: ## Remove the extension for the current user
 	gnome-extensions uninstall $(UUID)
 
-check: lint test ## Run every quality gate (used by hooks and CI)
+check: lint test test/install ## Run every quality gate (used by hooks and CI)
 
 fmt: $(ESLINT) ## Fix what ESLint can fix
 	$(ESLINT) . --fix
@@ -45,6 +45,9 @@ lint: ## Run every pre-commit hook across the tree
 
 test: ## Run unit tests for the pure modules
 	gjs -m tests/run.js
+
+test/install: build ## Run install.sh against a server of its own
+	@./test/install.sh $(ZIP) $(UUID)
 
 test/headless: build ## Drive the built extension in an isolated headless shell
 	@./test/headless/run.sh $(ZIP) $(UUID)

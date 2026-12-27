@@ -1,7 +1,7 @@
 ---
 type: Guide
 title: Installation
-description: Installing the extension from a release or from source.
+description: Installing the extension from a release, with the script or by hand, or from source.
 status: draft
 ---
 
@@ -35,6 +35,30 @@ have to be set again.
 
 ## From a release
 
+```sh
+curl -fsSL https://raw.githubusercontent.com/gnacho/droptty/main/install.sh | sh
+```
+
+[The script](https://github.com/gnacho/droptty/blob/main/install.sh) asks
+GitHub for the latest release, downloads its zip, compares it with the SHA-256
+GitHub publishes for it and installs it with `gnome-extensions`. It downloads
+with `wget` where there is no `curl`, and `wget -qO-` in place of `curl -fsSL`
+fetches the script itself. It does not run as root, removes no other extension
+and enables nothing.
+
+Then log out and back in, and enable it as below.
+
+Where Droptty is already installed, the script puts the latest release over
+that copy. That is the way out if [Update](#new-versions) ever fails. Until
+you log out the session goes on with the code it had loaded, and with the
+preferences and the `droptty.conf` of the new version, so log out soon after.
+It stops if that copy is a link to another directory, which `gnome-extensions`
+would empty.
+[Decision record 0017](../adr/0017-a-script-installs-the-latest-release.md)
+has the reasons.
+
+## From a release, by hand
+
 Download the zip from the
 [latest release](https://github.com/gnacho/droptty/releases/latest)
 and install it:
@@ -44,6 +68,17 @@ gnome-extensions install --force droptty@gnacho.github.io.shell-extension.zip
 ```
 
 Then log out and back in, and enable it as below.
+
+`gnome-extensions` unpacks the zip in `~/.cache` and moves the result to
+`~/.local/share`, which it cannot do when the two are on different
+filesystems. It stops with "Can't recursively copy directory", and with
+`--force` it has removed the installed copy by then. Pointing the cache at the
+data directory for that one command avoids it, which is what the script does
+with a directory of its own:
+
+```sh
+XDG_CACHE_HOME=~/.local/share gnome-extensions install --force droptty@gnacho.github.io.shell-extension.zip
+```
 
 ## Build and install
 

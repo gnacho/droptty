@@ -109,7 +109,7 @@ Press it again to put it away.
 The first time it runs, the extension asks whether it may check for new
 versions. With a yes it asks GitHub once a day for the latest release. GitHub
 sees the address of your connection and the name of the extension, and nothing
-else is sent. The switch is on the Terminal page of the preferences, next to a
+else is sent. The switch is on the About page of the preferences, next to a
 button that checks at once. Without a connection it tries again an hour later.
 
 A notification says when there is a new version. Update downloads it, compares

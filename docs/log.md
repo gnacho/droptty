@@ -531,3 +531,9 @@ elsewhere.
 - Waited in the first headless script for the terminal window to be on screen
   after the three toggles that gave a fixed five seconds, as long as a launch
   takes on the machine.
+- Added an About page to the preferences with the version, the update controls
+  moved from the Terminal page, links to the docs, the issues, the repository
+  and the license, a row that copies a bug report to the clipboard and a row
+  that resets the settings back to their defaults after a confirmation. The
+  marks of the 0.2.5 carry-over and of the update questions and dismissals are
+  left alone.

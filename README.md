@@ -106,7 +106,7 @@ gnome-extensions enable droptty@gnacho.github.io
 ```
 
 To update, run the installer command again, or turn on the daily check on the
-Terminal page of the preferences. An update loads the next time you log in.
+About page of the preferences. An update loads the next time you log in.
 To remove it:
 
 ```sh

@@ -36,7 +36,8 @@ import {
     shortcutKeyAction,
 } from '../src/lib/shortcutConflicts.js';
 import {checkDelay, isNewer, readRelease, supportsShell} from '../src/lib/releases.js';
-import {OLD_SCHEMA, carryOver} from '../src/lib/oldSettings.js';
+import {formatBugReport} from '../src/lib/bugReport.js';
+import {OLD_SCHEMA, carryOver, keysToReset} from '../src/lib/oldSettings.js';
 import {SIZE_INC, TOGGLE} from '../src/lib/shortcuts.js';
 import {inhibitSystemShortcuts} from '../src/lib/systemShortcuts.js';
 
@@ -646,6 +647,52 @@ eq(Object.keys(moved.values).length, 32, 'every key of 0.2.5 has somewhere to go
 eq(Object.entries(moved.values).filter(([name, type]) => nowKeys.get(name) !== type), [],
     'and it is of the same type there');
 eq(moved.values[TOGGLE], 'as', 'the toggle among them');
+
+const resetKeys = ['carried-over', 'update-check-asked', 'update-last-check', 'update-dismissed',
+    'size', 'update-check'];
+eq(keysToReset(resetKeys).join(','), 'size,update-check',
+    'a reset touches every setting and none of the marks of what already happened');
+
+const reportLines = [
+    'Droptty: 0.4.2',
+    'GNOME Shell: 51.2',
+    'Ghostty: 1.4.0 (/usr/bin/ghostty)',
+    'Extension: /ext',
+    'Settings changed from the default:',
+    '  droptty-toggle=[\'<Control>Escape\']',
+    '  size=95',
+];
+const report = formatBugReport({
+    version: '0.4.2',
+    shell: '51.2',
+    ghostty: '1.4.0',
+    ghosttyPath: '/usr/bin/ghostty',
+    extensionPath: '/ext',
+    settings: {'size': '95', 'droptty-toggle': '[\'<Control>Escape\']'},
+});
+eq(report, reportLines.join('\n'),
+    'the bug report lists the versions, where the extension is and the settings changed, sorted');
+const homeFacts = {
+    version: '0.4.2',
+    ghostty: '1.4.0',
+    ghosttyPath: '/place/ana/bin/ghostty',
+    extensionPath: '/place/ana/.local/share/gnome-shell/extensions/droptty@gnacho.github.io',
+    home: '/place/ana',
+    settings: {},
+};
+const homeReport = formatBugReport(homeFacts, text => ({'Extension': 'Extensión'}[text] ?? text));
+const homeLines = [
+    'Droptty: 0.4.2',
+    'Ghostty: 1.4.0 (~/bin/ghostty)',
+    'Extensión: ~/.local/share/gnome-shell/extensions/droptty@gnacho.github.io',
+];
+eq(homeReport, homeLines.join('\n'),
+    'the paths under home are shown with a tilde and the labels are translated');
+eq(formatBugReport({version: '0.4.2', ghostty: '', ghosttyPath: '/usr/bin/ghostty', settings: {}}),
+    'Droptty: 0.4.2\nGhostty: no answer (/usr/bin/ghostty)',
+    'a Ghostty that does not answer is said so');
+eq(formatBugReport({version: '0.4.2', settings: {}}), 'Droptty: 0.4.2\nGhostty: not found',
+    'and one that is not there');
 
 eq(isNewer('0.3.0', '0.2.5'), true, 'a newer version');
 eq(isNewer('0.10.0', '0.9.9'), true, 'compared as numbers');

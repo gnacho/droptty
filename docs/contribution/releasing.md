@@ -83,6 +83,18 @@ of the pull request again, and what was fixed is gone.
    the two `---` lines where they are, and the `## [X.Y.Z]` heading first
    between them: Release Please looks for both.
 
+## After a release
+
+Once the release workflow has attached the zip, try the update against it:
+
+```sh
+make test/release TAG=vX.Y.Z
+```
+
+An older copy updates itself to the release in a headless shell, with
+GitHub on the other end. See
+[Against a published release](testing.md#against-a-published-release).
+
 ## One-time repository setup
 
 Allow GitHub Actions to create pull requests, under Settings, Actions,

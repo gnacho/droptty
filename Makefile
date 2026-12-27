@@ -11,7 +11,7 @@ POT    := po/droptty.pot
 
 ESLINT := node_modules/.bin/eslint
 
-.PHONY: setup build install uninstall check fmt lint test clean docs/check js/check schema/check metadata/check po po/check release/check test/headless help
+.PHONY: setup build install uninstall check fmt lint test clean docs/check js/check schema/check metadata/check po po/check release/check test/headless test/release help
 
 ##@ Bootstrap
 
@@ -49,6 +49,10 @@ test: ## Run unit tests for the pure modules
 test/headless: build ## Drive the built extension in an isolated headless shell
 	@./test/headless/run.sh $(ZIP) $(UUID)
 	@./test/headless/process.sh $(ZIP) $(UUID)
+
+test/release: ## Update to the published release TAG in a headless shell
+	@test -n "$(TAG)" || { printf 'test/release: pass TAG=vX.Y.Z\n' >&2; exit 1; }
+	@./test/headless/release.sh $(UUID) $(TAG)
 
 clean: ## Remove build artifacts
 	rm -rf build dist

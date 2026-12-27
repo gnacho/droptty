@@ -105,6 +105,31 @@ window is caught in its log instead of scrolling past in the terminal. Its
 window has no GtkApplication behind it and therefore no application id, so
 the harness looks for it by title.
 
+## Against a published release
+
+```sh
+make test/release TAG=v0.3.0
+```
+
+`test/headless/release.sh` installs the zip of the latest release in a
+headless shell of its own, under a lower `version-name`, and lets it update
+itself. The daily check finds the release a minute after it is allowed to
+look. Update downloads the zip through GitHub's redirect and compares it
+with the checksum in the answer of the API. A second start of the shell on
+the same data stands in for the login, and GNOME installs the update there.
+The script then checks that what was installed is what the release holds,
+that nothing newer is found and that the terminal opens.
+
+It is the only test that talks to GitHub, so it is not part of
+`make test/headless`. `TAG` has to be the latest release, since that is the
+one the extension is told about. GitHub answers sixty requests an hour from
+an address that sends no token, and a run makes three. Its logs are in
+`build/release/`.
+
+It needs what the headless tests need, `curl`, and GNOME's Extensions
+application or Extension Manager on the machine, since GNOME installs no
+update without one of them.
+
 ## Manual check in your session
 
 After `make install`, log out and back in, enable the extension and watch

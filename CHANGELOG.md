@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.0](https://github.com/gnacho/droptty/compare/v0.4.2...v0.5.0) (2026-12-27)
+
+
+### Features
+
+* **prefs:** add an About page ([74214c7](https://github.com/gnacho/droptty/commit/74214c72dd6e59bbff791822e50eda8a6bd549e4)), refs [#96](https://github.com/gnacho/droptty/issues/96)
+
 ## [0.4.2](https://github.com/gnacho/droptty/compare/v0.4.1...v0.4.2) (2026-12-27)
 
 

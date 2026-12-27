@@ -93,17 +93,55 @@ The private environment is exported before the session bus starts. That
 matters: services the bus activates, dconf above all, inherit it, and
 without it sandbox writes would land in your real profile.
 
-The harness needs `dbus-run-session`, a GPU render node, Ghostty and
-`wl-clipboard` on the path. The headless seat has no keyboard, so the harness
-opens a Mutter RemoteDesktop session with a virtual keyboard for the run;
-without one `wl-copy` cannot take focus. It runs the shell with `--unsafe-mode` so the test can evaluate
-JavaScript inside it; that flag is never used for the real session.
+The harness needs `dbus-run-session`, a GPU render node, Ghostty,
+`gresource` and `wl-clipboard` on the path. The headless seat has no
+keyboard, so the harness opens a Mutter RemoteDesktop session with a virtual
+keyboard for the run; without one `wl-copy` cannot take focus. It runs the
+shell with `--unsafe-mode` so the test can evaluate JavaScript inside it;
+that flag is never used for the real session.
 
 The preferences host, `org.gnome.Shell.Extensions`, is started by the
 harness rather than left to bus activation, so that a failure to build the
 window is caught in its log instead of scrolling past in the terminal. Its
 window has no GtkApplication behind it and therefore no application id, so
 the harness looks for it by title.
+
+## On the oldest GNOME Shell and Ghostty
+
+```sh
+make test/container
+```
+
+Runs `make test/headless` in a container with GNOME Shell 50 and Ghostty
+1.3, the oldest of each the readme lists, as 50.5 and 1.3.1. CI has no GPU
+for the harness and a machine has one version of each, so this is where a
+change is tried on them. The first run builds the image, 2.1 GB of Arch
+as its package archive had it on one day, and so does the first run after
+`test/container/Containerfile` changes.
+
+It needs Podman run by a user in a systemd session, and a render node that
+anyone may open, which is how the rules systemd ships leave it. It has only
+been tried on a host without SELinux.
+
+Nothing runs systemd in the container. `fake-login.js` stands in for GDM and
+logind on its system bus, because the shell builds the lock screen only when
+it finds both. The container is given the cgroup namespace of the host,
+because GNOME asks systemd for a scope only when it finds itself in a unit
+of the user manager, and the second script looks at those scopes. It has no
+network.
+
+The tree is copied in without `build/`, `dist/`, `node_modules/`,
+`.agents/brain/` and the git directory, so the zip is packed inside, by the
+older tools. The logs come back to
+`build/container/`. `test/container/run.sh` takes another command to run
+there instead:
+
+```sh
+test/container/run.sh gnome-shell --version
+```
+
+When `shell-version` drops its oldest release, move the date in the
+Containerfile to a day on which Arch had the next one.
 
 ## Against a published release
 

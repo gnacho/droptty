@@ -63,6 +63,9 @@ extension on its own. `make check` refuses a metadata file that carries one.
 
 - `make check` and `make test/headless` pass locally on `main`. The
   headless harness needs a GPU render node, so it does not run in CI.
+- `make test/container` passes on `main` too. It is the same harness on
+  GNOME Shell 50 and Ghostty 1.3, the oldest the readme lists. See
+  [On the oldest GNOME Shell and Ghostty](testing.md#on-the-oldest-gnome-shell-and-ghostty).
 - `shell-version` lists stable releases plus at most one development
   release.
 - The notes in the pull request say what the release brings, each change

@@ -490,3 +490,5 @@ elsewhere.
 - Said on the contributing page how the readme pictures are taken.
 - Took the pictures of the preferences again. They showed a size of 60, and
   a new install has 80.
+- Added the container with the oldest GNOME Shell and Ghostty to the testing
+  and releasing pages, and `gresource` to what the harness needs.

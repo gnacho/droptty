@@ -80,6 +80,15 @@ step() { printf 'headless: %s\n' "$1"; }
 terminal_shown() {
   ev 'JSON.stringify(global.get_window_actors().filter(a=>a.meta_window.get_gtk_application_id()==="io.github.gnacho.Droptty").map(a=>a.visible))'
 }
+# The window is in the list a moment before it is on screen. Waits for it to
+# be showing, as long as a launch can take on the machine at hand.
+wait_terminal_shown() {
+  for _ in $(seq 120); do
+    [[ "$(terminal_shown)" == "[true]" ]] && return 0
+    sleep 0.25
+  done
+  fail "the terminal window never came on screen: $(terminal_shown)"
+}
 # Other extensions, such as panels that react to nearby windows, go by
 # Mutter's window state rather than actors, so a hidden terminal must read as
 # hidden there too. Prints [is_hidden, showing_on_its_workspace] per window.
@@ -133,7 +142,7 @@ state=$(gnome-extensions info "$uuid" | awk '/State:/ {print $2}')
 step 'extension enabled'
 
 ext_call Toggle >/dev/null
-sleep 5
+wait_terminal_shown
 json=$(ev 'JSON.stringify(global.get_window_actors().map(a=>{const w=a.meta_window;const r=w.get_frame_rect();return {app:w.get_gtk_application_id(),rect:[r.x,r.y,r.width,r.height],above:w.above,sticky:w.is_on_all_workspaces(),skip:w.skip_taskbar,visible:a.visible,minimized:w.minimized,focus:w.has_focus()}}))')
 printf '%s\n' "$json" > "$sandbox/windows-shown.json"
 python3 - "$json" <<'PY' || fail 'window is not where it should be'
@@ -595,7 +604,7 @@ left=$(ev 'String(global.get_window_actors().map(a=>a.meta_window).filter(w=>w.g
 [[ "$left" == 0 ]] || fail "the window of the process that was to linger did not close: $left left"
 pgrep -f -- 'linger.conf' >/dev/null || fail 'lingering Ghostty process expected but not found'
 ext_call Toggle >/dev/null
-sleep 5
+wait_terminal_shown
 has=$(gdbus call --session --dest org.gnome.Shell --object-path /org/gnome/Shell/Extensions/Droptty \
   --method org.freedesktop.DBus.Properties.Get io.github.gnacho.Droptty HasWindow)
 [[ "$has" == "(<true>,)" ]] || fail "toggle after a windowless process did not bring a window back: $has"
@@ -1525,7 +1534,7 @@ step 'missing Ghostty is reported and recovers'
 
 # Disabling outside a lock ends a hidden terminal without showing it again.
 ext_call Toggle >/dev/null
-sleep 5
+wait_terminal_shown
 ext_call Hide >/dev/null
 sleep 1
 mutter=$(terminal_mutter_state)

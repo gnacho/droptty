@@ -496,3 +496,6 @@ elsewhere.
   was built, and in decision record 0015 what that adds to the checksum.
 - Named on the installation page the package Ubuntu needs before GNOME
   installs updates.
+- Put in decision record 0013 what the sources of systemd and the packages
+  of Fedora and Ubuntu say `systemd-oomd` does with a scope per tab. It is
+  still not measured.

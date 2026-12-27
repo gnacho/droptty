@@ -81,6 +81,10 @@ arguments.
 - The scope of the process keeps systemd's default `OOMPolicy`, `stop`. The
   programs in the tabs are no longer in it, so one killed for memory ends its
   own tab and leaves the others and Ghostty alone.
+- Where `systemd-oomd` runs, a tab is a cgroup it can pick by itself. Before,
+  the tabs were in the scope of the process, which carries no mark of its own
+  and is picked only where something above it is marked. That is read from
+  its code and not measured, as said under Verification.
 - Where systemd does not grant a scope, Ghostty logs an error and a warning,
   the tab stays in the scope of the process, and its program starts about
   0.2 s later, after waiting for the scope.
@@ -135,3 +139,36 @@ systemd reported the scope of a tab with `MemoryHigh` and `TasksMax` taken
 from `linux-cgroup-memory-limit` and `linux-cgroup-processes-limit`, and with
 `ManagedOOMMemoryPressure=kill`, on both versions. `systemd-oomd` was not
 running, so what it does with a scope per tab was not measured.
+
+It was read instead, in the sources of systemd 255, 257 and 259 and in its
+manual, in the sources of Ghostty 1.3.1 and 1.4.0, and in the packages of two
+distributions. None of what follows was seen to happen.
+
+Ghostty sets no pressure limit of its own on the scope of a tab, so the one
+in `oomd.conf` applies, memory pressure over 60% for 30 s. The manual of
+`systemd-oomd` says a unit marked `kill` is not a candidate itself unless
+one above it is marked too. The code takes it whenever nothing is below it:
+`recursively_get_cgroup_context` in `src/oom/oomd-manager.c` starts at the
+watched cgroup and keeps it when it has no children. The scope of a tab is
+taken to have none, and no live one was looked at for it. The same file
+takes what a user's own systemd reports for the cgroups that user owns,
+which is where these scopes are. So when the pressure inside the scope of
+one tab stays over the limit, that tab is all there is to kill.
+`linux-cgroup-memory-limit` can make such pressure by itself: it becomes
+`MemoryHigh`, and the kernel's documentation of `memory.high` says a cgroup
+over it is throttled and put under heavy reclaim pressure.
+
+Fedora and Ubuntu also watch from higher up, and both shorten the 30 s to
+20 s. The `systemd-oomd-defaults` package of Fedora 44, which Workstation
+installs by default, marks every slice of the user's systemd with `kill` at
+80%. The `systemd-oomd` package of Ubuntu 24.04 and 26.04, which is in the
+desktop image of both, marks `user@.service` with `kill` at 50%. With the
+session under pressure, every cgroup with nothing below it is a candidate
+and the one with the most reclaim activity goes first. That can be one tab,
+or the scope of the process, which takes every tab with it. With
+`--linux-cgroup=never` in the extra arguments the terminal is a single
+candidate, Ghostty with all its tabs.
+
+Only a machine that runs `systemd-oomd` can tell whether the tab using the
+memory is the one picked when the pressure is in the session, and how long
+that takes.

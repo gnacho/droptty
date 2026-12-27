@@ -9,5 +9,5 @@
   "settings-schema": "org.gnome.shell.extensions.droptty",
   "gettext-domain": "droptty",
   "url": "https://github.com/gnacho/droptty",
-  "version-name": "0.2.5"
+  "version-name": "0.3.0"
 }

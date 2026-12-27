@@ -11,11 +11,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
 
-#: src/extension.js:75
+#: src/extension.js:81
 msgid "Ghostty did not start"
 msgstr "Ghostty no ha arrancado"
 
-#: src/extension.js:76
+#: src/extension.js:82
 msgid "It closed before its window opened. The system log says why."
 msgstr ""
 "Se cerró antes de abrir su ventana. El motivo está en el registro del "
@@ -203,11 +203,11 @@ msgstr ""
 "%s ya usa esta combinación. Si la asignas aquí se la queda, y esa acción "
 "deja de funcionar."
 
-#: src/lib/updater.js:87
+#: src/lib/updater.js:95
 msgid "Check for new versions of the drop-down terminal?"
 msgstr "¿Buscar versiones nuevas del terminal desplegable?"
 
-#: src/lib/updater.js:88
+#: src/lib/updater.js:96
 msgid ""
 "Once a day it can ask GitHub for the latest release. Nothing is installed "
 "without asking."
@@ -215,77 +215,86 @@ msgstr ""
 "Una vez al día puede preguntar a GitHub por la última versión. No se instala "
 "nada sin preguntar."
 
-#: src/lib/updater.js:90
+#: src/lib/updater.js:98
 msgid "Check daily"
 msgstr "Buscar a diario"
 
-#: src/lib/updater.js:91
+#: src/lib/updater.js:99
 msgid "No"
 msgstr "No"
 
-#: src/lib/updater.js:120
+#: src/lib/updater.js:128
 msgid "Could not check for new versions"
 msgstr "No se ha podido buscar versiones nuevas"
 
-#: src/lib/updater.js:133
+#: src/lib/updater.js:141
 msgid "The drop-down terminal is up to date"
 msgstr "El terminal desplegable está al día"
 
-#: src/lib/updater.js:134 src/prefs.js:103
+#: src/lib/updater.js:142 src/prefs.js:103
 #, javascript-format
 msgid "Version %s"
 msgstr "Versión %s"
 
-#: src/lib/updater.js:147
+#: src/lib/updater.js:155
 msgid "What is new"
 msgstr "Novedades"
 
-#: src/lib/updater.js:150
+#: src/lib/updater.js:161
+#, javascript-format
+msgid "You have version %s."
+msgstr "Tienes la versión %s."
+
+#: src/lib/updater.js:163
 msgid "Update"
 msgstr "Actualizar"
 
-#: src/lib/updater.js:152
-#, javascript-format
-msgid "Version %s of the drop-down terminal is out"
-msgstr "Ya está la versión %s del terminal desplegable"
-
-#: src/lib/updater.js:154
+#: src/lib/updater.js:164
 #, javascript-format
 msgid "You have version %s. The new one loads the next time you log in."
 msgstr ""
 "Tienes la versión %s. La nueva se carga la próxima vez que inicies sesión."
 
-#: src/lib/updater.js:155
+#. Translators: Extensions is the name of an application of GNOME.
+#: src/lib/updater.js:169
 #, javascript-format
-msgid "You have version %s."
-msgstr "Tienes la versión %s."
+msgid ""
+"You have version %s. Install the GNOME Extensions app to update from here."
+msgstr ""
+"Tienes la versión %s. Instala la aplicación Extensiones de GNOME para "
+"actualizar desde aquí."
 
-#: src/lib/updater.js:174
+#: src/lib/updater.js:172
+#, javascript-format
+msgid "Version %s of the drop-down terminal is out"
+msgstr "Ya está la versión %s del terminal desplegable"
+
+#: src/lib/updater.js:185
 msgid "The download does not match its checksum."
 msgstr "La descarga no coincide con su suma de comprobación."
 
-#: src/lib/updater.js:190
+#: src/lib/updater.js:201
 msgid "The drop-down terminal was not updated"
 msgstr "El terminal desplegable no se ha actualizado"
 
-#: src/lib/updater.js:192
+#: src/lib/updater.js:203
 msgid "Open the download page"
 msgstr "Abrir la página de descarga"
 
-#: src/lib/updater.js:217
+#: src/lib/updater.js:228
 msgid "The download is not the version it says it is."
 msgstr "La descarga no es la versión que dice ser."
 
-#: src/lib/updater.js:220
+#: src/lib/updater.js:231
 msgid "It does not support this version of GNOME."
 msgstr "No es compatible con esta versión de GNOME."
 
-#: src/lib/updater.js:260
+#: src/lib/updater.js:271
 #, javascript-format
 msgid "Version %s is ready"
 msgstr "La versión %s está lista"
 
-#: src/lib/updater.js:261
+#: src/lib/updater.js:272
 msgid "It loads the next time you log in."
 msgstr "Se carga la próxima vez que inicies sesión."
 

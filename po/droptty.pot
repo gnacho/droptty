@@ -9,11 +9,11 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: src/extension.js:75
+#: src/extension.js:81
 msgid "Ghostty did not start"
 msgstr ""
 
-#: src/extension.js:76
+#: src/extension.js:82
 msgid "It closed before its window opened. The system log says why."
 msgstr ""
 
@@ -195,86 +195,93 @@ msgid ""
 "action stops working."
 msgstr ""
 
-#: src/lib/updater.js:87
+#: src/lib/updater.js:95
 msgid "Check for new versions of the drop-down terminal?"
 msgstr ""
 
-#: src/lib/updater.js:88
+#: src/lib/updater.js:96
 msgid ""
 "Once a day it can ask GitHub for the latest release. Nothing is installed "
 "without asking."
 msgstr ""
 
-#: src/lib/updater.js:90
+#: src/lib/updater.js:98
 msgid "Check daily"
 msgstr ""
 
-#: src/lib/updater.js:91
+#: src/lib/updater.js:99
 msgid "No"
 msgstr ""
 
-#: src/lib/updater.js:120
+#: src/lib/updater.js:128
 msgid "Could not check for new versions"
 msgstr ""
 
-#: src/lib/updater.js:133
+#: src/lib/updater.js:141
 msgid "The drop-down terminal is up to date"
 msgstr ""
 
-#: src/lib/updater.js:134 src/prefs.js:103
+#: src/lib/updater.js:142 src/prefs.js:103
 #, javascript-format
 msgid "Version %s"
 msgstr ""
 
-#: src/lib/updater.js:147
+#: src/lib/updater.js:155
 msgid "What is new"
 msgstr ""
 
-#: src/lib/updater.js:150
-msgid "Update"
-msgstr ""
-
-#: src/lib/updater.js:152
-#, javascript-format
-msgid "Version %s of the drop-down terminal is out"
-msgstr ""
-
-#: src/lib/updater.js:154
-#, javascript-format
-msgid "You have version %s. The new one loads the next time you log in."
-msgstr ""
-
-#: src/lib/updater.js:155
+#: src/lib/updater.js:161
 #, javascript-format
 msgid "You have version %s."
 msgstr ""
 
-#: src/lib/updater.js:174
+#: src/lib/updater.js:163
+msgid "Update"
+msgstr ""
+
+#: src/lib/updater.js:164
+#, javascript-format
+msgid "You have version %s. The new one loads the next time you log in."
+msgstr ""
+
+#. Translators: Extensions is the name of an application of GNOME.
+#: src/lib/updater.js:169
+#, javascript-format
+msgid ""
+"You have version %s. Install the GNOME Extensions app to update from here."
+msgstr ""
+
+#: src/lib/updater.js:172
+#, javascript-format
+msgid "Version %s of the drop-down terminal is out"
+msgstr ""
+
+#: src/lib/updater.js:185
 msgid "The download does not match its checksum."
 msgstr ""
 
-#: src/lib/updater.js:190
+#: src/lib/updater.js:201
 msgid "The drop-down terminal was not updated"
 msgstr ""
 
-#: src/lib/updater.js:192
+#: src/lib/updater.js:203
 msgid "Open the download page"
 msgstr ""
 
-#: src/lib/updater.js:217
+#: src/lib/updater.js:228
 msgid "The download is not the version it says it is."
 msgstr ""
 
-#: src/lib/updater.js:220
+#: src/lib/updater.js:231
 msgid "It does not support this version of GNOME."
 msgstr ""
 
-#: src/lib/updater.js:260
+#: src/lib/updater.js:271
 #, javascript-format
 msgid "Version %s is ready"
 msgstr ""
 
-#: src/lib/updater.js:261
+#: src/lib/updater.js:272
 msgid "It loads the next time you log in."
 msgstr ""
 

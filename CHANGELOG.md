@@ -2,6 +2,14 @@
 
 ## [0.3.0](https://github.com/gnacho/droptty/compare/v0.2.5...v0.3.0) (2026-12-27)
 
+Up to 0.2.5 this project was called Ghostty Quick Terminal. It is now Droptty: Ghostty's name is not mine to use. To GNOME it is another extension, so it does not update over the old one. Install it as the [installation page](https://github.com/gnacho/droptty/blob/main/docs/usage/installation.md) says and remove the old one:
+
+```sh
+gnome-extensions uninstall ghostty-quick-terminal@abn.is
+```
+
+What 0.2.5 saved in its settings is copied the first time Droptty is enabled. A script that toggles the terminal over D-Bus needs the [new names](https://github.com/gnacho/droptty/blob/main/docs/usage/configuration.md#from-the-command-line).
+
 
 ### ⚠ BREAKING CHANGES
 
@@ -12,22 +20,16 @@
 
 * add opacity and Escape shortcuts and a hide animation ([7bcaccc](https://github.com/gnacho/droptty/commit/7bcaccc73920a9997694062f3a5dbda3ac84330e)), refs [#31](https://github.com/gnacho/droptty/issues/31) [#32](https://github.com/gnacho/droptty/issues/32)
 * give the fork an extension id of its own ([58afc8a](https://github.com/gnacho/droptty/commit/58afc8a57b35c8114aa1f09e62003075e6e748a3)), refs [#36](https://github.com/gnacho/droptty/issues/36)
-* keep the terminal alive and add opacity and Escape shortcuts ([13bec64](https://github.com/gnacho/droptty/commit/13bec64c8c0a45c08c925811b8c4696b6b313b65))
-* **menus:** shorten the panel menu and act on the clicked tab ([0d8d2ca](https://github.com/gnacho/droptty/commit/0d8d2caea935004e3641f5dd678815182beed7a6))
 * **menus:** shorten the panel menu and act on the clicked tab ([aa59371](https://github.com/gnacho/droptty/commit/aa593715202a8730c9afbd16b781d18ea42fc65f)), refs [#14](https://github.com/gnacho/droptty/issues/14)
-* **prefs:** set Ghostty's keybinds from the Shortcuts page ([d03a3bd](https://github.com/gnacho/droptty/commit/d03a3bddfc990c1164c42f8922a0ab7b2378c160))
 * **prefs:** set Ghostty's keybinds from the Shortcuts page ([b0bd538](https://github.com/gnacho/droptty/commit/b0bd538c540c189890795de78322eefd0fbeeea0)), refs [#16](https://github.com/gnacho/droptty/issues/16) [#17](https://github.com/gnacho/droptty/issues/17) [#18](https://github.com/gnacho/droptty/issues/18) [#19](https://github.com/gnacho/droptty/issues/19) [#20](https://github.com/gnacho/droptty/issues/20)
 * rename the project to Droptty ([d8098c4](https://github.com/gnacho/droptty/commit/d8098c4ae6baa02ea7068dce9c8ada53e147509a)), refs [#49](https://github.com/gnacho/droptty/issues/49)
-* say when there is a new version and install it ([e2d837f](https://github.com/gnacho/droptty/commit/e2d837f4d92cbcd4adef4e22c2a0a11a1c335aa5))
 * say when there is a new version and install it ([8121c35](https://github.com/gnacho/droptty/commit/8121c35a66f125da407c3d03e88efaa664af2641)), refs [#37](https://github.com/gnacho/droptty/issues/37)
 
 
 ### Bug Fixes
 
-* keep a program killed for memory from ending the other tabs ([d383a49](https://github.com/gnacho/droptty/commit/d383a49d71490cb87a2c984e25748fdbfb1aa5d3))
 * keep a program killed for memory from ending the other tabs ([2b699a4](https://github.com/gnacho/droptty/commit/2b699a403f6a345aa8a806becad4a05fc600c2e5)), refs [#43](https://github.com/gnacho/droptty/issues/43)
 * keep the terminal alive and on its monitor ([c9adebd](https://github.com/gnacho/droptty/commit/c9adebdaf6fef39e811893291191e0a5a1730f5f)), refs [#22](https://github.com/gnacho/droptty/issues/22) [#23](https://github.com/gnacho/droptty/issues/23) [#24](https://github.com/gnacho/droptty/issues/24) [#25](https://github.com/gnacho/droptty/issues/25) [#26](https://github.com/gnacho/droptty/issues/26) [#27](https://github.com/gnacho/droptty/issues/27) [#28](https://github.com/gnacho/droptty/issues/28) [#29](https://github.com/gnacho/droptty/issues/29)
-* keep the update question nobody answered ([0f8adb8](https://github.com/gnacho/droptty/commit/0f8adb864a13a5b5ac2f91615edcf477bd023c92))
 * keep the update question nobody answered ([94eb25d](https://github.com/gnacho/droptty/commit/94eb25d38775c1dfd099ac1414df907f9d0babf6)), refs [#50](https://github.com/gnacho/droptty/issues/50)
 * leave an open terminal on its monitor when no setting changed ([1623e80](https://github.com/gnacho/droptty/commit/1623e80a6ff52ad7ec6c12a122f16e8dbed6e31e)), refs [#50](https://github.com/gnacho/droptty/issues/50)
 * **panel:** keep the menu from taking the focus or staying open ([2b10fd1](https://github.com/gnacho/droptty/commit/2b10fd13f0a905c97a3cdd65ef0f320148ed8405))

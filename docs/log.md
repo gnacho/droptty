@@ -528,3 +528,6 @@ elsewhere.
 - Said on the installation page and in decision record 0017 that installing by
   hand and `make install` stop at a copy with a link inside it as well, and
   that the script now needs `find`.
+- Waited in the first headless script for the terminal window to be on screen
+  after the three toggles that gave a fixed five seconds, as long as a launch
+  takes on the machine.

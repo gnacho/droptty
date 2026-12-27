@@ -525,3 +525,6 @@ elsewhere.
   end before removing its work directory and sweeps what is left the next time
   the extension loads, and on the testing page that the second script tries it
   with a slow stand-in and a child that writes late.
+- Said on the installation page and in decision record 0017 that installing by
+  hand and `make install` stop at a copy with a link inside it as well, and
+  that the script now needs `find`.

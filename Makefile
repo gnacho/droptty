@@ -32,10 +32,15 @@ GNOME_DATA = $${XDG_DATA_HOME:-$$HOME/.local/share}/gnome-shell
 # gnome-extensions removes the installed copy and then moves the new one from
 # the cache, which it cannot do from another filesystem, so it is given a
 # cache next to the extensions. Through a link, what it removes is what is in
-# the directory the link points to.
+# the directory the link points to, and a link inside the copy does the same to
+# what that link points to.
 install: build ## Install the packed extension for the current user
 	@if [ -L "$(GNOME_DATA)/extensions/$(UUID)" ]; then \
 		printf 'install: %s is a link: remove it and run this again\n' "$(GNOME_DATA)/extensions/$(UUID)" >&2; \
+		exit 1; \
+	fi
+	@if [ -d "$(GNOME_DATA)/extensions/$(UUID)" ] && [ -n "$$(find "$(GNOME_DATA)/extensions/$(UUID)" -type l 2>/dev/null)" ]; then \
+		printf 'install: %s has a link inside: remove it and run this again\n' "$(GNOME_DATA)/extensions/$(UUID)" >&2; \
 		exit 1; \
 	fi
 	@mkdir -p "$(GNOME_DATA)"
